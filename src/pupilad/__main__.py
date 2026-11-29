@@ -9,6 +9,7 @@ COMMANDS = {
     "validate": "pupilad.ds003838.validate",
     "train": "pupilad.validation.synthetic_recovery",
     "lc-check": "pupilad.validation.lc_score",
+    "tau-bridge": "pupilad.adni.tau_bridge",
     "tobii-features": "pupilad.tobii.ingest",
     "plr-features": "pupilad.plr.ingest",
     "extract-webcam": "pupilad.webcam.video_extraction",

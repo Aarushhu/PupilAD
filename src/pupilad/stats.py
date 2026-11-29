@@ -77,6 +77,34 @@ def spearman_effect(x, y):
     }
 
 
+def rank_residuals(values, covariate_ranks):
+    design = np.column_stack([np.ones(len(covariate_ranks)), covariate_ranks])
+    ranks = stats.rankdata(values)
+    coefficients, *_ = np.linalg.lstsq(design, ranks, rcond=None)
+    return ranks - design @ coefficients
+
+
+def partial_spearman_rho(sample):
+    covariate_ranks = stats.rankdata(sample[:, 2])
+    x_residuals = rank_residuals(sample[:, 0], covariate_ranks)
+    y_residuals = rank_residuals(sample[:, 1], covariate_ranks)
+    return float(np.corrcoef(x_residuals, y_residuals)[0, 1])
+
+
+def partial_spearman_effect(x, y, covariate):
+    triples = pd.concat([pd.Series(x), pd.Series(y), pd.Series(covariate)], axis=1)
+    triples = triples.dropna().to_numpy(dtype=float)
+    rho = partial_spearman_rho(triples)
+    degrees_of_freedom = len(triples) - 3
+    t_value = rho * np.sqrt(degrees_of_freedom / (1 - rho**2))
+    return {
+        "n": int(len(triples)),
+        "rho": round(rho, 3),
+        "rho_ci95": [round(v, 3) for v in bootstrap_ci(triples, partial_spearman_rho)],
+        "p": float(2 * stats.t.sf(abs(t_value), degrees_of_freedom)),
+    }
+
+
 def repeated_measures_correlation(table, subject_column, x_column, y_column):
     table = table.dropna(subset=[x_column, y_column])
     centered_x = table[x_column] - table.groupby(subject_column)[x_column].transform("mean")
