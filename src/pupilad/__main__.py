@@ -6,6 +6,7 @@ COMMANDS = {
     "download": "pupilad.ds003838.download",
     "preprocess": "pupilad.ds003838.preprocess",
     "features": "pupilad.ds003838.features",
+    "pupil-features": "pupilad.ds003838.pupil_features",
     "validate": "pupilad.ds003838.validate",
     "train": "pupilad.validation.synthetic_recovery",
     "lc-check": "pupilad.validation.lc_score",

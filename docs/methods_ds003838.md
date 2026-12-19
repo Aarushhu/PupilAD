@@ -45,6 +45,33 @@ Per-person features (`subject_features.csv`):
 | `slope_digits_1to7_load13`, `slope_digits_8to13_load13` | 13-digit memory slopes before and after typical capacity |
 | `tlx_{mental,effort,raw}_{1,2,3,mean}` | NASA-TLX mental demand, effort, and mean of all six scales |
 
+### The 12 pupil features
+
+`pupilad pupil-features` writes `pupil_features_by_trial.csv` (11 features for each kept trial)
+and `pupil_features_by_person.csv` (all 12 for each person and condition). The code is in
+`src/pupilad/pupil_features.py`. The task window runs from the first digit to 2 s after the onset
+of the last digit. The recovery window is the 2 s after that.
+
+| Feature | Definition |
+|---|---|
+| `baseline_mm` | mean diameter in the 0.5 s before the first digit |
+| `peak_dilation_mm` | highest dilation in the task window |
+| `latency_to_peak_s` | time from the first digit to the peak |
+| `recovery_slope_mm_s` | straight-line slope of dilation in the recovery window |
+| `load_slope_mm` | slope of end-of-sequence dilation over 5, 9 and 13 digits, in mm per digit |
+| `cv` | SD / mean of diameter in the task window |
+| `auc_mm_s` | mean dilation × length of the task window |
+| `drift_mm_s` | straight-line slope of dilation over the task window |
+| `rise_time_s` | time from 10% to 90% of the peak |
+| `trough_mm` | lowest dilation in the task window |
+| `asymmetry` | mean of (left − right) / average of the two eyes |
+| `valid_ratio` | share of samples in the epoch that were originally valid |
+
+A window with fewer than half its samples valid gives a missing value, not 0. Memory minus control
+`load_slope_mm` should equal `load_slope_end_mm_per_digit` above, which checks one against the
+other. AUC, latency, rise time and trough depend on sequence length, so compare them only between
+conditions at the same load. `valid_ratio` measures recording quality, not effort.
+
 ## Statistics
 
 - Paired effects: mean with 95% bootstrap CI (10,000 resamples, seed 2027), Cohen's dz with

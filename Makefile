@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 PUPILAD = PYTHONPATH=src $(PYTHON) -m pupilad
 
-.PHONY: install download preprocess features validate train tau-bridge lcei all test format
+.PHONY: install download preprocess features pupil-features validate train tau-bridge lcei all test format
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -16,6 +16,9 @@ preprocess:
 features:
 	$(PUPILAD) features
 
+pupil-features:
+	$(PUPILAD) pupil-features
+
 validate:
 	$(PUPILAD) validate
 
@@ -28,7 +31,7 @@ tau-bridge:
 lcei:
 	$(PUPILAD) lcei
 
-all: download preprocess features validate
+all: download preprocess features pupil-features validate
 
 test:
 	$(PYTHON) -m pytest -q

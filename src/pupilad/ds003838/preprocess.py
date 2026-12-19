@@ -13,6 +13,7 @@ from pupilad.ds003838.loaders import (
     subjects_with_samples,
 )
 from pupilad.paths import DS003838_DERIVED
+from pupilad.pupil_features import eye_asymmetry
 from pupilad.signal import (
     block_means,
     interpolate_short_gaps,
@@ -141,10 +142,25 @@ def epoch_trial(trace, trial_digits):
     return record, trace_row
 
 
-def epoch_subject(subject, trace, digits):
+def trial_asymmetry(traces_by_eye, trial_digits):
+    """Left-right difference while the digits play. NaN unless both eyes were recorded."""
+    if LEFT_EYE_ID not in traces_by_eye or RIGHT_EYE_ID not in traces_by_eye:
+        return np.nan
+    left, right = traces_by_eye[LEFT_EYE_ID], traces_by_eye[RIGHT_EYE_ID]
+    onset = trial_digits["time"].iloc[0]
+    end = onset + DIGIT_SOA_S * int(trial_digits["load"].iloc[0])
+    in_task = (left.times >= onset) & (left.times < end)
+    right_mm = np.interp(
+        left.times[in_task], right.times, right.diameter_mm, left=np.nan, right=np.nan
+    )
+    return eye_asymmetry(left.diameter_mm[in_task], right_mm)
+
+
+def epoch_subject(subject, trace, digits, traces_by_eye):
     records, traces = [], []
     for trial_number, trial_digits in digits.groupby("trial"):
         record, trace_row = epoch_trial(trace, trial_digits)
+        record["asymmetry"] = trial_asymmetry(traces_by_eye, trial_digits)
         records.append({"subject": subject, "trial": trial_number, **record})
         traces.append(trace_row)
     return pd.DataFrame(records), np.array(traces, dtype=np.float32)
@@ -179,7 +195,9 @@ def preprocess_subject(subject):
     }
     eye_id = choose_eye(traces_by_eye, dominant_eye_id(subject, participants))
     trace = traces_by_eye[eye_id]
-    trials, traces = epoch_subject(subject, trace, digit_events(load_ds003838_events(subject)))
+    trials, traces = epoch_subject(
+        subject, trace, digit_events(load_ds003838_events(subject)), traces_by_eye
+    )
     output_dir = DS003838_DERIVED / "trials"
     output_dir.mkdir(parents=True, exist_ok=True)
     trials.to_csv(output_dir / f"{subject}_trials.csv", index=False)
