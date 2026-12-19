@@ -33,7 +33,9 @@ MAX_INTERPOLATED_GAP_S = 0.5
 LOWPASS_CUTOFF_HZ = 4.0
 MIN_VALID_SAMPLES = 100
 
-BASELINE_S = 0.5
+# The 5 s pre-task baseline planned in the ELN. It was 0.5 s until 19 Dec 2026. The shortest gap
+# between the last digit of one sequence and the first of the next is 12.5 s, so it always fits.
+BASELINE_S = 5.0
 DIGIT_SOA_S = 2.0
 POST_SEQUENCE_S = 2.0
 MAX_LOAD = 13

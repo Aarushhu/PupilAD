@@ -28,6 +28,8 @@ def digit_span_trial_features(trials, traces):
     """One row per kept trial. `traces` maps each subject to its trial-by-time dilation array."""
     if "asymmetry" not in trials:
         raise ValueError("no asymmetry column: run `pupilad preprocess` again to add it")
+    if any(array.shape[1] != TRACE_LENGTH for array in traces.values()):
+        raise ValueError("traces were saved with another baseline: run `pupilad preprocess` again")
     rows = []
     for subject, subject_trials in trials.groupby("subject", sort=False):
         for row, (_, trial) in enumerate(subject_trials.iterrows()):

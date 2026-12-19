@@ -119,6 +119,15 @@ def test_epoch_trial_baseline_corrects_and_keeps_good_trial():
     assert np.nanmax(np.abs(trace_row[:5])) == pytest.approx(0.0)
 
 
+def test_baseline_is_the_mean_of_the_5_seconds_before_the_first_digit():
+    digits = digit_events(make_events([("memory", 5)]))
+    onset = digits["time"].iloc[0]
+    trace = ramp_trace(onset, 5, 0.0)
+    trace.diameter_mm[trace.times < onset - 2.5] = 5.0
+    record, _ = epoch_trial(trace, digits)
+    assert record["baseline_mm"] == pytest.approx(4.5, abs=0.01)
+
+
 def test_epoch_trial_rejects_trial_with_too_much_missing_data():
     digits = digit_events(make_events([("memory", 5)]))
     record, _ = epoch_trial(ramp_trace(digits["time"].iloc[0], 5, 0.05, missing=0.5), digits)

@@ -1,8 +1,13 @@
 # ds003838 methods
 
 All parameters were set before the group results were looked at, and match the phase-1 run of
-12 Oct 2026. They live as named constants in `src/pupilad/ds003838/preprocess.py` and
+12 Oct 2026, except the baseline (see the note below). They live as named constants in `src/pupilad/ds003838/preprocess.py` and
 `src/pupilad/ds003838/features.py`.
+
+> **Baseline changed on 19 Dec 2026 from 0.5 s to 5 s**, to match the ELN plan. The change was made
+> after the 0.5 s group results had been seen, but before any 5 s group results existed. **The
+> saved results in `results/ds003838/` and `results/lcei/` still use 0.5 s** until the pipeline is
+> rerun on all participants. Report both versions in the redesign log.
 
 ## Data
 
@@ -25,8 +30,8 @@ All parameters were set before the group results were looked at, and match the p
 
 ## Epochs and features
 
-- One epoch per digit sequence, from 0.5 s before the first digit to 2 s after the last.
-- Baseline = mean of the 0.5 s before the first digit; all values are change from baseline (mm).
+- One epoch per digit sequence, from 5 s before the first digit to 2 s after the last.
+- Baseline = mean of the 5 s before the first digit; all values are change from baseline (mm).
 - Per-digit value = mean in each 2 s window after each digit onset.
 - End-of-sequence value = the window of the last digit.
 - A trial is rejected if more than 30% of its samples were originally invalid or the sequence is
@@ -54,7 +59,7 @@ of the last digit. The recovery window is the 2 s after that.
 
 | Feature | Definition |
 |---|---|
-| `baseline_mm` | mean diameter in the 0.5 s before the first digit |
+| `baseline_mm` | mean diameter in the 5 s before the first digit |
 | `peak_dilation_mm` | highest dilation in the task window |
 | `latency_to_peak_s` | time from the first digit to the peak |
 | `recovery_slope_mm_s` | straight-line slope of dilation in the recovery window |

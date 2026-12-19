@@ -160,6 +160,13 @@ def test_old_preprocessed_files_give_a_clear_error():
         digit_span_trial_features(trials.drop(columns="asymmetry"), traces)
 
 
+def test_traces_saved_with_the_old_baseline_give_a_clear_error():
+    trials, traces = digit_span_data({"memory": 0.04})
+    old = {subject: array[:, 90:] for subject, array in traces.items()}
+    with pytest.raises(ValueError, match="baseline"):
+        digit_span_trial_features(trials, old)
+
+
 def test_trace_times_cover_the_longest_trial():
     assert len(TRACE_TIMES) == TRACE_LENGTH
-    assert TRACE_TIMES[0] == -0.5 and TRACE_TIMES[-1] == pytest.approx(27.95)
+    assert TRACE_TIMES[0] == -5.0 and TRACE_TIMES[-1] == pytest.approx(27.95)
