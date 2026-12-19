@@ -40,6 +40,7 @@ TASK_CONTRASTS = {
 FEATURES = ("low_load_effort", "load_slope", "capacity_point", "efficiency")
 TRIAL_COLUMNS = ("subject", "task", "condition", "load", "response")
 MAX_CURVE_TERMS = 3
+OPTIMIZERS = ("lbfgs", "powell")
 MIN_EIGENVALUE_FRACTION = 1e-6
 LCEI_RESULTS = RESULTS_DIR / "lcei"
 EXPECTED_FALSE_ALARM_RATE = 0.05
@@ -135,6 +136,25 @@ class EffortCurve:
         return coefficients
 
 
+def fit_mixed_model(model):
+    """First converged fit, else the last one that ran, or None if every optimizer failed.
+
+    Statsmodels stops at the first optimizer that raises, so each one is tried separately. L-BFGS
+    can step onto a singular matrix on some machines where Powell still converges.
+    """
+    result = None
+    for method in OPTIMIZERS:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            try:
+                result = model.fit(reml=True, method=[method])
+            except np.linalg.LinAlgError:
+                continue
+        if result.converged:
+            break
+    return result
+
+
 def fit_effort_curve(task_effort, task):
     loads = sorted(task_effort["load"].unique())
     n_terms = min(MAX_CURVE_TERMS, len(loads))
@@ -146,19 +166,24 @@ def fit_effort_curve(task_effort, task):
     design = curve.design(task_effort["load"])
     groups = task_effort["subject"].to_numpy()
     effort = task_effort["effort"].to_numpy()
+    result = None
     for n_random in range(n_terms, 0, -1):
-        model = MixedLM(effort, design, groups=groups, exog_re=design[:, :n_random])
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            result = model.fit(reml=True, method=["lbfgs", "powell"])
+        candidate = fit_mixed_model(
+            MixedLM(effort, design, groups=groups, exog_re=design[:, :n_random])
+        )
+        if candidate is None:
+            continue
+        result = candidate
         random_cov = np.atleast_2d(np.asarray(result.cov_re, dtype=float))
         smallest = np.linalg.eigvalsh(random_cov).min()
         if result.converged and smallest > MIN_EIGENVALUE_FRACTION * result.scale:
             break
+    if result is None:
+        raise ValueError(f"the effort curve for {task} could not be fitted")
     curve.fixed = [float(value) for value in np.asarray(result.fe_params)]
     curve.random_cov = random_cov.tolist()
     curve.residual_var = float(result.scale)
-    curve.n_random = n_random
+    curve.n_random = len(random_cov)
     return curve
 
 

@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,6 +11,7 @@ from pupilad.index.lcei import (
     baseline_corrected_response,
     curve_features,
     expected_mean_distance,
+    fit_mixed_model,
     fit_norm,
     fit_reference,
     mahalanobis,
@@ -178,3 +181,27 @@ def test_held_out_healthy_percentiles_are_calibrated(reference):
     assert reference.covariance_estimator == "sample"
     assert stats.kstest(scores["reference_percentile"], "uniform").pvalue > 0.001
     assert (scores["reference_percentile"] > 0.95).mean() < 0.15
+
+
+class FakeModel:
+    """Stands in for MixedLM: each optimizer either raises or returns a result."""
+
+    def __init__(self, outcomes):
+        self.outcomes = outcomes
+
+    def fit(self, reml, method):
+        outcome = self.outcomes[method[0]]
+        if outcome is None:
+            raise np.linalg.LinAlgError("Singular matrix")
+        return outcome
+
+
+def test_second_optimizer_is_used_when_the_first_one_crashes():
+    converged = SimpleNamespace(converged=True)
+    assert fit_mixed_model(FakeModel({"lbfgs": None, "powell": converged})) is converged
+    assert fit_mixed_model(FakeModel({"lbfgs": None, "powell": None})) is None
+
+
+def test_first_optimizer_is_kept_when_it_converges():
+    first, second = SimpleNamespace(converged=True), SimpleNamespace(converged=True)
+    assert fit_mixed_model(FakeModel({"lbfgs": first, "powell": second})) is first
