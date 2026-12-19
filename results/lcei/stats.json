@@ -1,0 +1,63 @@
+{
+  "reference": "ds003838 digit span (memorize - listen), healthy adults",
+  "n_reference": 42,
+  "age_range": [
+    18.0,
+    25.0
+  ],
+  "covariates": [],
+  "features": [
+    "digit_span_low_load_effort",
+    "digit_span_load_slope",
+    "digit_span_capacity_point",
+    "digit_span_efficiency"
+  ],
+  "dropped_features": {},
+  "covariance_estimator": "sample",
+  "random_effects_per_task": {
+    "digit_span": 3
+  },
+  "group_curve_fixed_effects_standardized_load": {
+    "digit_span": [
+      0.35824295756665137,
+      0.007664991298122009,
+      -0.13383783234109595
+    ]
+  },
+  "capacity_censored_fraction": 0.38095238095238093,
+  "feature_correlation": [
+    [
+      1.0,
+      -0.538,
+      -0.331,
+      -0.279
+    ],
+    [
+      -0.538,
+      1.0,
+      0.698,
+      -0.232
+    ],
+    [
+      -0.331,
+      0.698,
+      1.0,
+      -0.134
+    ],
+    [
+      -0.279,
+      -0.232,
+      -0.134,
+      1.0
+    ]
+  ],
+  "leave_one_out_calibration": {
+    "n_subjects": 42,
+    "median_n_features": 4.0,
+    "mean_lcei": 4.823802424335189,
+    "expected_mean_lcei": 4.682926829268292,
+    "fraction_above_95th_percentile": 0.11904761904761904,
+    "expected_fraction_above_95th_percentile": 0.05,
+    "ks_uniform_p": 0.37963230472104925
+  }
+}

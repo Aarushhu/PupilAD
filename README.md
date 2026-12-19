@@ -29,6 +29,57 @@ by using the keyboard, and each task has an optional practice round. The video i
 browser. After the session the app automatically saves the scores, a pupil-size trace and a
 per-trial pupil table. Details, output files and timing accuracy are in [`docs/app.md`](docs/app.md).
 
+## LC Effort Index (LCEI)
+
+The LCEI combines several pupil effort features into one number by comparing each person with a
+healthy reference group (normative modeling; Marquand et al., 2016). The code is in
+[`src/pupilad/index/lcei.py`](src/pupilad/index/lcei.py).
+
+1. **Baseline-corrected response:** ΔP(t) = P(t) − baseline (Mathôt et al., 2018).
+2. **Effort contrast** at each load L: D(L) = response(hard) − response(easy). The contrast is
+   memorize − listen for digit span, incongruent − congruent for Stroop and target − standard
+   for an oddball task.
+3. **Effort curve:** D(L) = β₀ + β₁L + β₂L², fitted to individual trials as a mixed-effects model.
+   With only three load levels, a separate curve for each person always fits exactly and is mostly
+   noise. The mixed model pulls each person's curve toward the group curve.
+4. **Features for each task:**
+   - **Low-load effort:** fitted D at the lowest load (Granholm et al., 2017).
+   - **Load slope:** dD/dL at the middle load (Kahneman & Beatty, 1966).
+   - **Capacity point:** L* = −β₁ / (2β₂), the load at which dilation stops rising (Kremen et al.,
+     2019). A curve that never levels off is set to the edge of the tested range and flagged as
+     `capacity_censored`.
+   - **Efficiency:** (z_accuracy − z_effort) / √2 (Paas & van Merriënboer, 1993).
+5. **Normative z-scores:** z = (x − μ) / σ. μ and σ come from a linear regression on the
+   reference group, with predictive variance and optional covariates such as age
+   (`--covariates age`).
+6. **Index:** LCEI = zᵀ S⁻¹ z, where S is the covariance of the reference group's z-scores. The
+   features come from the same curve and are correlated, so a plain Σz² would count the same
+   deviation more than once. Σz² is still reported as `lcei_sum_sq`. The percentile
+   (`reference_percentile`) comes from the Hotelling T² distribution for a new person compared with
+   n reference people. The signed z-scores are kept, because squaring hides whether a person shows
+   extra effort or a reduced response.
+
+| Command | What it does |
+|---|---|
+| `make lcei` | Builds the reference from ds003838 and runs a leave-one-out calibration check, writing to `results/lcei/` |
+| `python -m pupilad lcei --trials my_trials.csv` | Scores new people against the saved reference. Columns: `subject, task, condition, load, response, correct` |
+
+**ds003838 reference** (`results/lcei/stats.json`): 42 healthy adults, digit span only, so the
+index has k = 4 features. The group's effort curve peaks at about 9.1 digits. The leave-one-out
+check looks well calibrated: mean LCEI 4.82 against an expected 4.68, and KS test against uniform
+p = 0.38. 5 of 42 people (12%) scored above the 95th percentile, where 5% would be expected.
+Capacity is at the edge of the tested range for 16 of 42 people (10 still rising at 13 digits, 6
+peaking at 5), because three load levels give little room to locate a peak.
+
+**Limitations:**
+- The reference group is 18–25 years old, so it cannot be age-matched to people at risk of MCI.
+  Scores for older people are compared with young adults, and the output flags anyone outside
+  the reference age range.
+- Stroop and oddball are supported in the code, but no reference data exist for them yet.
+  Without several load levels, only low-load effort and efficiency can be computed for a task.
+- The current task battery has no oddball task.
+- The LCEI has not been tested against any diagnosis.
+
 ## Where everything is
 
 ### Suggested reading order
@@ -60,6 +111,8 @@ per-trial pupil table. Details, output files and timing accuracy are in [`docs/a
 | Task scoring | `src/pupilad/app/scoring.py` |
 | How pupil size is found in video | `src/pupilad/webcam/pupil_detector.py` |
 | App output files, timing and consent notes | `docs/app.md` |
+| LC Effort Index equations and code | `src/pupilad/index/lcei.py`, see [LC Effort Index](#lc-effort-index-lcei) |
+| LC Effort Index reference and calibration | `results/lcei/stats.json` |
 | Risk tiers and LSTM definition | `src/pupilad/model/lstm.py` (not clinically validated) |
 | All command names | `COMMANDS` in `src/pupilad/__main__.py` |
 | All data and result paths | `src/pupilad/paths.py` |
@@ -96,6 +149,7 @@ results/
   literature_comparison.md write-up of results against published studies
   ds003838/                stats.json and the three figures
   synthetic/               saved LSTM recovery runs on synthetic data only
+  lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
   __main__.py              command-line entry point (python -m pupilad <step>)
@@ -133,6 +187,8 @@ src/pupilad/
     synthetic.py           synthetic Tobii-style export generator
   plr/
     ingest.py              pupillary light reflex features
+  index/
+    lcei.py                LC Effort Index: effort curves, normative z-scores, combined index
   model/
     lstm.py                LSTM definition and score-to-risk-tier mapping
   validation/
@@ -150,6 +206,7 @@ tests/
   test_ds003838_preprocess.py  event parsing, eye cleaning, trial epoching
   test_load_slope.py       load-slope features, statistics, risk tiers
   test_app.py              app sessions, scoring, uploads, access key
+  test_lcei.py             LC Effort Index equations and normative scoring
 
 notebooks/
   01_adni_exploration.ipynb  ADNI exploration (needs ADNI data access)
