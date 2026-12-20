@@ -25,15 +25,12 @@ DEFAULT_COLUMN_MAP = {
     "response_window_s": (0.0, 4.0),
 }
 MAX_OUT_OF_RANGE_PERCENT = 5.0
-MIN_FRACTION_IN_VELOCITY_BAND = 0.8
 UNCALIBRATED_MEDIAN_FACTOR = 2
 MIN_TRIALS_FOR_TESTS = 10
 MIN_MATCHED_SUBJECTS = 5
 EXPLORATORY_ALPHA = 0.10
 ADNI_GROUPS = ("CN", "MCI", "Dementia")
 LOAD_CITATION = LITERATURE_BENCHMARKS["dilation_amplitude_vs_cognitive_load"]["citation"]
-VELOCITY_LOW = LITERATURE_BENCHMARKS["constriction_velocity_cutoff_low"]
-VELOCITY_HIGH = LITERATURE_BENCHMARKS["constriction_velocity_cutoff_high"]
 
 
 @dataclass
@@ -46,7 +43,6 @@ class TrialFeatures:
     baseline_diameter_mm: float
     peak_dilation_amplitude_mm: float
     peak_latency_s: float
-    mean_constriction_velocity_mm_s: float
 
 
 def check(name, citation, passed, detail):
@@ -61,18 +57,13 @@ def window_mask(times, window):
 def response_features(times, diameters, response_window, baseline):
     response = window_mask(times, response_window)
     if not response.any():
-        return np.nan, np.nan, np.nan
+        return np.nan, np.nan
     response_times = times[response]
     response_diameters = diameters[response]
     peak_index = int(np.nanargmax(response_diameters))
     peak_value = float(response_diameters[peak_index])
     latency = float(response_times[peak_index] - response_window[0])
-    velocity = np.nan
-    if peak_index < len(response_diameters) - 1:
-        duration = response_times[-1] - response_times[peak_index]
-        if duration > 0:
-            velocity = float((peak_value - response_diameters[-1]) / duration)
-    return peak_value - baseline, latency, velocity
+    return peak_value - baseline, latency
 
 
 def extract_trial_features(trial, column_map):
@@ -80,7 +71,7 @@ def extract_trial_features(trial, column_map):
     diameters = trial[column_map["pupil_diameter_mm"]].to_numpy()
     baseline_mask = window_mask(times, column_map["baseline_window_s"])
     baseline = float(np.nanmean(diameters[baseline_mask])) if baseline_mask.any() else np.nan
-    amplitude, latency, velocity = response_features(
+    amplitude, latency = response_features(
         times, diameters, column_map["response_window_s"], baseline
     )
     first = trial.iloc[0]
@@ -93,7 +84,6 @@ def extract_trial_features(trial, column_map):
         baseline_diameter_mm=baseline,
         peak_dilation_amplitude_mm=amplitude,
         peak_latency_s=latency,
-        mean_constriction_velocity_mm_s=velocity,
     )
 
 
@@ -128,28 +118,8 @@ def baseline_range_check(features):
     )
 
 
-def velocity_band_check(features):
-    name = "Constriction velocity in same order of magnitude as published cutoffs"
-    citation = VELOCITY_LOW["citation"]
-    if looks_uncalibrated(features):
-        return check(
-            name, citation, None, "SKIPPED: cutoff assumes mm/s and data look uncalibrated."
-        )
-    low, high = VELOCITY_LOW["value_mm_s"], VELOCITY_HIGH["value_mm_s"]
-    velocities = features["mean_constriction_velocity_mm_s"].dropna()
-    fraction = (
-        ((velocities >= low * 0.5) & (velocities <= high * 2)).mean() if len(velocities) else 0.0
-    )
-    return check(
-        name,
-        citation,
-        fraction > MIN_FRACTION_IN_VELOCITY_BAND,
-        f"{fraction:.1%} of trials within a generous band around {low}-{high} mm/s.",
-    )
-
-
 def measurement_validity(features):
-    return [baseline_range_check(features), velocity_band_check(features)]
+    return [baseline_range_check(features)]
 
 
 def accuracy_check(features):

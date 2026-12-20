@@ -1,0 +1,35 @@
+{
+  "people_with_pupil_data": 84,
+  "trials": 13574,
+  "share_of_all_trials_kept": 0.474,
+  "trials_by_outcome": {
+    "too much missing data": 7063,
+    "kept": 6428,
+    "small baseline": 83
+  },
+  "max_missing_fraction": 0.3,
+  "min_baseline_mm": 2.3,
+  "cutoffs": {
+    "stricter (three quarters)": {
+      "min_memory_trials": 81,
+      "min_control_trials": 41,
+      "people": 21,
+      "trials_kept": 3067,
+      "share_of_their_trials_kept": 0.9
+    },
+    "current (half)": {
+      "min_memory_trials": 54,
+      "min_control_trials": 27,
+      "people": 39,
+      "trials_kept": 5001,
+      "share_of_their_trials_kept": 0.793
+    },
+    "looser (one third)": {
+      "min_memory_trials": 36,
+      "min_control_trials": 18,
+      "people": 49,
+      "trials_kept": 5711,
+      "share_of_their_trials_kept": 0.72
+    }
+  }
+}

@@ -12,8 +12,8 @@ The repository has three parts:
    load.
 2. **A task battery app.** It runs four memory and attention tasks on a laptop, phone or iPad while
    the camera records the participant's eyes, then extracts pupil size from the video.
-3. **Support tools.** These read Tobii and pupillary light reflex exports, and include an LSTM model
-   so far tested only on synthetic data.
+3. **Support tools.** These read Tobii exports and include an LSTM model so far tested only on
+   synthetic data. A pupillary light reflex reader is kept for reference but not used.
 
 ## Task battery app
 
@@ -66,8 +66,8 @@ healthy reference group (normative modeling; Marquand et al., 2016). The code is
 
 **ds003838 reference** (`results/lcei/stats.json`): 39 healthy adults, digit span only, so the
 index has k = 4 features. The group's effort curve peaks at about 9.5 digits. The leave-one-out
-check finds no clear miscalibration: mean LCEI 5.20 against an expected 4.75, and KS test against
-uniform p = 0.15. 3 of 39 people (8%) scored above the 95th percentile, where 5% would be expected.
+check finds no clear miscalibration: mean LCEI 5.29 against an expected 4.75, and KS test against
+uniform p = 0.06, which is borderline. 3 of 39 people (8%) scored above the 95th percentile, where 5% would be expected.
 Capacity is at the edge of the tested range for 11 of 39 people (7 still rising at 13 digits, 4
 peaking at 5), because three load levels give little room to locate a peak. These results use the
 5 s baseline; the earlier 0.5 s version is in [`results/baseline_0p5s/`](results/baseline_0p5s/).
@@ -114,13 +114,16 @@ docs/
 
 results/
   literature_comparison.md write-up of results against published studies
-  ds003838/                stats.json and the three figures
+  ds003838/                stats.json, the three figures and the quality-control tables
+  baseline_0p5s/           earlier results with the 0.5 s baseline
   synthetic/               saved LSTM recovery runs on synthetic data only
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
   __main__.py              command-line entry point (python -m pupilad <step>)
   paths.py                 data and results locations
+  preprocessing.py         shared cleaning steps for every pipeline, with sources
+  pupil_features.py        the 12 pupil features
   signal.py                artifact masks, gap interpolation, low-pass filter
   stats.py                 effect sizes, bootstrap intervals, Holm correction,
                            repeated-measures correlation
@@ -129,7 +132,9 @@ src/pupilad/
     events.py              decode event labels into trials, conditions and digits
     loaders.py             read raw and derived files
     preprocess.py          clean, resample and epoch each participant
+    quality.py             quality-control table
     features.py            inclusion rules and per-person features
+    pupil_features.py      the 12 features for each trial and person
     validate.py            statistics, written to stats.json
     figures.py             the three result figures
 
@@ -158,7 +163,7 @@ src/pupilad/
     synthetic.py           synthetic Tobii-style export generator
 
   plr/
-    ingest.py              pupillary light reflex features
+    ingest.py              pupillary light reflex features (not used)
 
   index/
     lcei.py                LC Effort Index: effort curves, normative z-scores, combined index
@@ -178,6 +183,7 @@ scripts/
 
 tests/
   test_signal.py           signal cleaning helpers
+  test_preprocessing.py    shared cleaning steps in all three pipelines, quality table
   test_ds003838_preprocess.py  event parsing, eye cleaning, trial epoching
   test_load_slope.py       load-slope features, statistics, risk tiers
   test_app.py              app sessions, scoring, uploads, access key

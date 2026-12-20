@@ -19,45 +19,45 @@
   },
   "group_curve_fixed_effects_standardized_load": {
     "digit_span": [
-      0.36247594817778195,
-      0.02827566652283736,
-      -0.12133200831991273
+      0.3609561123189417,
+      0.029713962179577415,
+      -0.12656931219187045
     ]
   },
   "capacity_censored_fraction": 0.3076923076923077,
   "feature_correlation": [
     [
       1.0,
-      -0.403,
-      -0.425,
-      -0.391
+      -0.396,
+      -0.411,
+      -0.373
     ],
     [
-      -0.403,
+      -0.396,
       1.0,
       0.772,
-      -0.152
+      -0.161
     ],
     [
-      -0.425,
+      -0.411,
       0.772,
       1.0,
-      -0.086
+      -0.093
     ],
     [
-      -0.391,
-      -0.152,
-      -0.086,
+      -0.373,
+      -0.161,
+      -0.093,
       1.0
     ]
   ],
   "leave_one_out_calibration": {
     "n_subjects": 39,
     "median_n_features": 4.0,
-    "mean_lcei": 5.198772859809442,
+    "mean_lcei": 5.2897275900666125,
     "expected_mean_lcei": 4.74671052631579,
     "fraction_above_95th_percentile": 0.07692307692307693,
     "expected_fraction_above_95th_percentile": 0.05,
-    "ks_uniform_p": 0.15136714643346216
+    "ks_uniform_p": 0.05875906196884251
   }
 }

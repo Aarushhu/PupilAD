@@ -13,29 +13,29 @@ from pupilad.ds003838.loaders import (
     subjects_with_samples,
 )
 from pupilad.paths import DS003838_DERIVED
-from pupilad.pupil_features import eye_asymmetry
-from pupilad.signal import (
-    block_means,
-    interpolate_short_gaps,
-    invalid_sample_mask,
-    lowpass_ignoring_nan,
-    pad_mask,
+from pupilad.preprocessing import (
+    MAX_DIAMETER_MM,
+    MIN_DIAMETER_MM,
+    baseline_too_small,
+    clean_signal,
+    subtract_baseline,
 )
+from pupilad.pupil_features import eye_asymmetry
+from pupilad.signal import block_means, invalid_sample_mask
 
 SAMPLE_RATE_HZ = 120.0
 OUTPUT_RATE_HZ = 20.0
 DECIMATION = int(SAMPLE_RATE_HZ / OUTPUT_RATE_HZ)
+# Pupil Labs suggest treating detections below 0.6 confidence as unreliable.
 MIN_CONFIDENCE = 0.6
-MIN_DIAMETER_MM = 1.5
-MAX_DIAMETER_MM = 9.0
-ARTIFACT_PAD_S = 0.1
-MAX_INTERPOLATED_GAP_S = 0.5
-LOWPASS_CUTOFF_HZ = 4.0
-MIN_VALID_SAMPLES = 100
 
 # The 5 s pre-task baseline planned in the ELN. It was 0.5 s until 19 Dec 2026. The shortest gap
 # between the last digit of one sequence and the first of the next is 12.5 s, so it always fits.
 BASELINE_S = 5.0
+# Smallest believable baseline in this dataset. Chosen by eye on 20 Dec 2026 from a histogram of
+# baselines, as Mathot et al. (2018) advise, before any results with this rule were seen. Baselines
+# below about 2.3 mm form a small separate bump. It applies to ds003838 only.
+MIN_BASELINE_MM = 2.3
 DIGIT_SOA_S = 2.0
 POST_SEQUENCE_S = 2.0
 MAX_LOAD = 13
@@ -56,14 +56,8 @@ class CleanTrace:
     valid_fraction: float
 
 
-def empty_trace(grid):
-    times = grid[::DECIMATION]
-    return CleanTrace(times, np.full(len(times), np.nan), np.ones(len(times)), 0.0)
-
-
 def clean_eye(samples):
     samples = samples.sort_values("t").drop_duplicates("t")
-    times = samples["t"].to_numpy()
     diameter = samples["diam"].to_numpy(dtype=float)
     invalid = invalid_sample_mask(
         samples["conf"].to_numpy(),
@@ -73,18 +67,12 @@ def clean_eye(samples):
         MIN_DIAMETER_MM,
         MAX_DIAMETER_MM,
     )
-    invalid = pad_mask(times, invalid, ARTIFACT_PAD_S)
-    grid = np.arange(times[0], times[-1], 1 / SAMPLE_RATE_HZ)
-    if (~invalid).sum() < MIN_VALID_SAMPLES:
-        return empty_trace(grid)
-    resampled = interpolate_short_gaps(times, diameter, invalid, grid, MAX_INTERPOLATED_GAP_S)
-    filtered = lowpass_ignoring_nan(resampled, SAMPLE_RATE_HZ, LOWPASS_CUTOFF_HZ)
-    decimated = filtered[::DECIMATION]
-    invalid_on_grid = np.interp(grid, times, invalid.astype(float))
+    signal = clean_signal(samples["t"].to_numpy(), diameter, invalid, SAMPLE_RATE_HZ)
+    decimated = signal.values[::DECIMATION]
     missing = np.maximum(
-        block_means(invalid_on_grid, DECIMATION), np.isnan(decimated).astype(float)
+        block_means(signal.invalid, DECIMATION), np.isnan(decimated).astype(float)
     )
-    return CleanTrace(grid[::DECIMATION], decimated, missing, float(1 - invalid.mean()))
+    return CleanTrace(signal.times[::DECIMATION], decimated, missing, signal.valid_fraction)
 
 
 def choose_eye(traces_by_eye, dominant_eye_id):
@@ -126,7 +114,7 @@ def epoch_trial(trace, trial_digits):
     missing = float(trace.missing_fraction[in_window].mean()) if len(segment) else 1.0
     pre_onset = relative_times < 0
     baseline = np.nanmean(segment[pre_onset]) if pre_onset.any() else np.nan
-    relative_diameter = segment - baseline
+    relative_diameter = subtract_baseline(segment, baseline)
     complete = is_complete_sequence(trial_digits)
     record = {
         "condition": condition,
@@ -135,7 +123,13 @@ def epoch_trial(trace, trial_digits):
         "n_recalled": trial_digits["recalled"].sum() if condition == "memory" else np.nan,
         "baseline_mm": baseline,
         "missing": missing,
-        "keep": bool(complete and missing <= MAX_TRIAL_MISSING_FRACTION and np.isfinite(baseline)),
+        "small_baseline": bool(baseline_too_small(baseline, MIN_BASELINE_MM)),
+        "keep": bool(
+            complete
+            and missing <= MAX_TRIAL_MISSING_FRACTION
+            and np.isfinite(baseline)
+            and not baseline_too_small(baseline, MIN_BASELINE_MM)
+        ),
         **digit_window_means(relative_times, relative_diameter, load),
     }
     trace_row = np.full(TRACE_LENGTH, np.nan, dtype=np.float32)

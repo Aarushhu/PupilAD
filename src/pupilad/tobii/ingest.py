@@ -5,6 +5,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from pupilad.preprocessing import (
+    MAX_DIAMETER_MM,
+    MIN_DIAMETER_MM,
+    baseline_mean,
+    clean_signal,
+    subtract_baseline,
+    values_at,
+)
+
 COLUMN_MAP = {
     "Recording timestamp": "timestamp_ms",
     "Pupil diameter left": "pupil_left_mm",
@@ -22,9 +31,6 @@ TASK_EVENTS = {
     "semantic_fluency": ("FLUENCY_START", "FLUENCY_END"),
 }
 BASELINE_WINDOW_S = 5.0
-MIN_VALID_PUPIL_MM = 1.5
-MAX_VALID_PUPIL_MM = 9.0
-MAX_INTERPOLATED_GAP_MS = 250
 TOBII_VALID_CODE = 0
 
 
@@ -57,8 +63,8 @@ def load_tobii_export(path):
 def invalidate_eye(recording, eye):
     diameter = recording[f"pupil_{eye}_mm"]
     invalid = (
-        (diameter < MIN_VALID_PUPIL_MM)
-        | (diameter > MAX_VALID_PUPIL_MM)
+        (diameter < MIN_DIAMETER_MM)
+        | (diameter > MAX_DIAMETER_MM)
         | (recording[f"valid_{eye}"] != TOBII_VALID_CODE)
     )
     return diameter.mask(invalid)
@@ -69,13 +75,13 @@ def clean_pupil_signal(recording):
     for eye in ("left", "right"):
         recording[f"pupil_{eye}_mm"] = invalidate_eye(recording, eye)
     recording["pupil_mm"] = recording[["pupil_left_mm", "pupil_right_mm"]].mean(axis=1)
-    sample_interval_ms = recording["timestamp_ms"].diff().median()
-    max_gap_samples = (
-        int(MAX_INTERPOLATED_GAP_MS / sample_interval_ms) if sample_interval_ms else 10
-    )
-    recording["pupil_mm"] = recording["pupil_mm"].interpolate(
-        method="linear", limit=max_gap_samples, limit_area="inside"
-    )
+    samples = recording.sort_values("timestamp_ms").drop_duplicates("timestamp_ms")
+    times = samples["timestamp_ms"].to_numpy(dtype=float) / 1000
+    if len(times) < 2:
+        return recording
+    diameter = samples["pupil_mm"].to_numpy(dtype=float)
+    signal = clean_signal(times, diameter, np.isnan(diameter), 1 / np.median(np.diff(times)))
+    recording["pupil_mm"] = values_at(signal, recording["timestamp_ms"] / 1000)
     return recording
 
 
@@ -100,15 +106,15 @@ def segment_tasks(recording):
     return segments
 
 
-def extract_task_features(baseline, task):
+def extract_task_features(baseline, task, min_baseline_mm=None):
     features = TaskFeatures()
-    if baseline["pupil_mm"].notna().sum() == 0 or task["pupil_mm"].notna().sum() == 0:
+    baseline_mm = baseline_mean(baseline["pupil_mm"], min_baseline_mm)
+    if np.isnan(baseline_mm) or task["pupil_mm"].notna().sum() == 0:
         return features
-    baseline_mean = baseline["pupil_mm"].mean()
-    dilation = task["pupil_mm"] - baseline_mean
+    dilation = pd.Series(subtract_baseline(task["pupil_mm"], baseline_mm), index=task.index)
     elapsed_ms = task["timestamp_ms"] - task["timestamp_ms"].iloc[0]
     valid = dilation.notna()
-    features.baseline_pupil_mm = baseline_mean
+    features.baseline_pupil_mm = baseline_mm
     features.mean_dilation = dilation.mean()
     features.peak_dilation = dilation.max()
     features.latency_to_peak_ms = elapsed_ms.loc[dilation.idxmax()]
@@ -120,29 +126,36 @@ def extract_task_features(baseline, task):
     return features
 
 
-def subject_feature_row(subject_id, segments):
+def subject_feature_row(subject_id, segments, min_baseline_mm=None):
     row = {"subject_id": subject_id}
     for task_name, windows in segments.items():
-        row.update(extract_task_features(windows["baseline"], windows["task"]).prefixed(task_name))
+        features = extract_task_features(windows["baseline"], windows["task"], min_baseline_mm)
+        row.update(features.prefixed(task_name))
     return row
 
 
-def process_recording(path):
+def process_recording(path, min_baseline_mm=None):
     recording = load_tobii_export(path)
     subject_id = recording["subject_id"].iloc[0] if len(recording) else Path(path).stem
-    return subject_feature_row(subject_id, segment_tasks(clean_pupil_signal(recording)))
+    segments = segment_tasks(clean_pupil_signal(recording))
+    return subject_feature_row(subject_id, segments, min_baseline_mm)
 
 
-def process_batch(paths):
-    return pd.DataFrame([process_recording(path) for path in paths])
+def process_batch(paths, min_baseline_mm=None):
+    return pd.DataFrame([process_recording(path, min_baseline_mm) for path in paths])
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pupilad tobii-features")
     parser.add_argument("exports", nargs="+", type=Path)
     parser.add_argument("--output", type=Path, default=Path("pupilad_features.csv"))
+    parser.add_argument(
+        "--min-baseline-mm",
+        type=float,
+        help="skip tasks with a smaller baseline; choose it from a histogram of the baselines",
+    )
     args = parser.parse_args(argv)
-    features = process_batch(args.exports)
+    features = process_batch(args.exports, args.min_baseline_mm)
     features.to_csv(args.output, index=False)
     print(f"Wrote {len(features)} subject rows to {args.output}")
 

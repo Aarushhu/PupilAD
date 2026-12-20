@@ -1,3 +1,9 @@
+"""NOT USED in PupilAD. Reads pupillary light reflex exports; kept for reference only.
+
+PupilAD measures task-evoked dilation, not the light reflex, and uses no velocity features.
+No other module imports this one, and no result depends on it.
+"""
+
 import argparse
 from dataclasses import asdict, dataclass
 from pathlib import Path

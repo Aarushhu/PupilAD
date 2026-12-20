@@ -128,7 +128,8 @@ Files go to `data/task_battery_logs/` with the same names and columns as the Psy
 - `{id}_webcam.mp4` and `{id}_webcam_frame_timestamps.csv`, made from the browser recording
 - `{id}_webcam_raw.webm` (or `.mp4` on Safari): the recording exactly as the browser made it
 - `{id}_fluency_audio.webm` (or `.mp4`): the Animal Sprint recording
-- `{id}_pupil_trace.csv` and `{id}_trial_pupil_table.csv`, made by the automatic analysis
+- `{id}_pupil_trace.csv` and `{id}_trial_pupil_table.csv`, made by the automatic analysis. The trial
+  table also has the cleaned pupil size and its change from the 5 s before each task, in pixels
 - `{id}_session.json`: settings, device type, screen and camera settings, recording details,
   practice scores, page events (e.g. the participant switched apps) and the pupil detection rate
 

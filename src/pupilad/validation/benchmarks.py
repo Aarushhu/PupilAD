@@ -9,18 +9,6 @@ LITERATURE_BENCHMARKS = {
             "Values outside this range usually indicate a tracking artifact."
         ),
     },
-    "constriction_velocity_cutoff_high": {
-        "value_mm_s": 4.43,
-        "type": "published_cutoff",
-        "citation": "UNVERIFIED: constriction-velocity cutoff study, source not recorded",
-        "verified": False,
-    },
-    "constriction_velocity_cutoff_low": {
-        "value_mm_s": 3.12,
-        "type": "published_cutoff",
-        "citation": "UNVERIFIED: constriction-velocity cutoff study, source not recorded",
-        "verified": False,
-    },
     "pupil_size_change_cutoff": {
         "value_mm": 1.77,
         "type": "published_cutoff",

@@ -132,3 +132,14 @@ def test_epoch_trial_rejects_trial_with_too_much_missing_data():
     digits = digit_events(make_events([("memory", 5)]))
     record, _ = epoch_trial(ramp_trace(digits["time"].iloc[0], 5, 0.05, missing=0.5), digits)
     assert not record["keep"]
+
+
+@pytest.mark.parametrize("diameter, kept", [(4.0, True), (2.0, False)])
+def test_trial_with_unrealistically_small_baseline_is_rejected(diameter, kept):
+    trace = clean_eye(synthetic_eye(diameter=diameter))
+    events = make_events([("memory", 5)])
+    events["timestamp"] -= 80.0
+    _, digits = next(iter(digit_events(events).groupby("trial")))
+    record, _ = epoch_trial(trace, digits)
+    assert record["keep"] is kept
+    assert record["small_baseline"] is not kept

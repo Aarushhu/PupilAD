@@ -5,14 +5,47 @@ import numpy as np
 import pandas as pd
 
 from pupilad.paths import DATA_DIR
+from pupilad.preprocessing import baseline_mean, clean_signal, subtract_baseline, values_at
 
 DEFAULT_LOGS_DIR = DATA_DIR / "task_battery_logs"
 BASELINE_LOOKBACK_S = 1.0
 LAST_TRIAL_DURATION_S = {"nback": 2.0, "stroop": 3.5}
+# The app shows a 5 s countdown before each task. The ELN uses it as the resting baseline.
+TASK_BASELINE_S = 5.0
+FRAME_RATE_HZ = 30.0
 
 
 def load_task_battery_csv(path):
     return pd.read_csv(path) if path.exists() else None
+
+
+def add_clean_pupil(pupil_trace):
+    """Add a column with missing frames up to 500 ms filled and a 4 Hz low-pass applied."""
+    frames = pupil_trace.dropna(subset=["psychopy_clock_time"]).drop_duplicates(
+        "psychopy_clock_time"
+    )
+    cleaned = np.full(len(pupil_trace), np.nan)
+    if len(frames) > 1:
+        diameter = frames["pupil_diameter_px"].to_numpy(dtype=float)
+        signal = clean_signal(
+            frames["psychopy_clock_time"].to_numpy(dtype=float),
+            diameter,
+            np.isnan(diameter),
+            FRAME_RATE_HZ,
+        )
+        cleaned = values_at(signal, pupil_trace["psychopy_clock_time"].fillna(-np.inf))
+    return pupil_trace.assign(pupil_clean_px=cleaned)
+
+
+def add_baseline_change(table, pupil_trace):
+    """Subtract the mean of the 5 s before the task's first trial. Sizes are still in pixels."""
+    clock = pupil_trace["psychopy_clock_time"]
+    start = (table["clock_time"] - table["timestamp_s"]).min()
+    rest = pupil_trace.loc[(clock >= start - TASK_BASELINE_S) & (clock < start), "pupil_clean_px"]
+    baseline = baseline_mean(rest)
+    return table.drop(columns="clock_time").assign(
+        baseline_px=baseline, pupil_change_px=subtract_baseline(table["pupil_clean_px"], baseline)
+    )
 
 
 def window_rows(pupil_trace, onset, window_end, trial):
@@ -28,6 +61,8 @@ def window_rows(pupil_trace, onset, window_end, trial):
             "timestamp_s": window["psychopy_clock_time"].to_numpy() - onset,
             "pupil_diameter_px": window["pupil_diameter_px"].to_numpy(),
             "correct": int(bool(trial["correct"])),
+            "pupil_clean_px": window["pupil_clean_px"].to_numpy(),
+            "clock_time": window["psychopy_clock_time"].to_numpy(),
         }
     )
 
@@ -79,6 +114,7 @@ def build_trial_table(logs_dir, subject_id):
     if pupil_trace is None:
         raise SystemExit(f"No pupil trace for {subject_id}; run extract-webcam first.")
     pupil_trace = pupil_trace.sort_values("psychopy_clock_time").reset_index(drop=True)
+    pupil_trace = add_clean_pupil(pupil_trace)
     tables = []
     for task_name in ("nback", "stroop"):
         task_log = load_task_battery_csv(logs_dir / f"{subject_id}_{task_name}.csv")
@@ -89,7 +125,16 @@ def build_trial_table(logs_dir, subject_id):
         tables += digit_span_rows(pupil_trace, digit_span_log, subject_id)
     if not tables:
         raise SystemExit("No trials could be matched to pupil samples.")
-    return pd.concat(tables, ignore_index=True)
+    table = pd.concat(tables, ignore_index=True)
+    if table.empty:
+        return table.drop(columns="clock_time").assign(baseline_px=np.nan, pupil_change_px=np.nan)
+    return pd.concat(
+        [
+            add_baseline_change(task_rows, pupil_trace)
+            for _, task_rows in table.groupby("task_name", sort=False)
+        ],
+        ignore_index=True,
+    )
 
 
 def main(argv=None):

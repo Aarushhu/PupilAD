@@ -5,6 +5,7 @@ COMMANDS = {
     "app": "pupilad.app.server",
     "download": "pupilad.ds003838.download",
     "preprocess": "pupilad.ds003838.preprocess",
+    "quality-table": "pupilad.ds003838.quality",
     "features": "pupilad.ds003838.features",
     "pupil-features": "pupilad.ds003838.pupil_features",
     "validate": "pupilad.ds003838.validate",

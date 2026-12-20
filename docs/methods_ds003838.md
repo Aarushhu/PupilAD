@@ -1,8 +1,9 @@
 # ds003838 methods
 
 All parameters were set before the group results were looked at, and match the phase-1 run of
-12 Oct 2026, except the baseline (see the note below). They live as named constants in `src/pupilad/ds003838/preprocess.py` and
-`src/pupilad/ds003838/features.py`.
+12 Oct 2026, with two exceptions: the 5 s baseline and the small-baseline rule (both below). They are
+named constants, with sources, in `src/pupilad/preprocessing.py`,
+`src/pupilad/ds003838/preprocess.py` and `src/pupilad/ds003838/features.py`.
 
 > **Baseline changed on 19 Dec 2026 from 0.5 s to 5 s**, to match the ELN plan. The change was made
 > after the 0.5 s group results had been seen, but before any 5 s group results existed. Both
@@ -13,6 +14,8 @@ All parameters were set before the group results were looked at, and match the p
 
 Both versions were run on 20 Dec 2026 from the same raw data. The 0.5 s run matched the results
 saved earlier, apart from rounding. p values are Holm-corrected.
+
+The 5 s column is from before the small-baseline rule was added.
 
 | | 0.5 s | 5 s |
 |---|---|---|
@@ -33,6 +36,21 @@ saved earlier, apart from rounding. p values are Holm-corrected.
 - The whole-sequence 13 minus 5 difference is significant only with 5 s. Because the baseline was
   changed after the first results were seen, do not present it as a confirmed finding.
 
+**Open question about the 5 s window.** In this experiment each trial has an instruction to memorize
+or listen, then a 3 s baseline period, then the digits (Pavlov et al., 2022). A 5 s window therefore
+also covers about 2 s of the instruction, when the person already learns which condition is coming.
+A 3 s window would match the experiment. Pavlov et al. used the last 2 s.
+
+### Rejecting trials with a small baseline
+
+Added on 20 Dec 2026. Mathot et al. (2018) advise plotting a histogram of each dataset's baselines
+and choosing the minimum by eye. Here, baselines below about 2.3 mm form a small separate bump, so the
+minimum is **2.3 mm**. It was fixed before any results with this rule were seen. It applies to
+ds003838 only.
+
+It rejects 83 trials. The same 39 people pass, the trials they keep go from 5,054 to 5,001, and no
+conclusion changes: memory minus control is 0.202, 0.362 and 0.265 mm at 5, 9 and 13 digits.
+
 ## Data
 
 - OpenNeuro ds003838 v1.0.6. 86 participants, 84 with pupil data (sub-017 and sub-094 have none).
@@ -50,6 +68,8 @@ saved earlier, apart from rounding. p values are Holm-corrected.
 3. Resample valid samples onto a uniform 120 Hz grid with linear interpolation; gaps longer than
    500 ms stay missing.
 4. Zero-phase 4th-order Butterworth low-pass at 4 Hz, then keep every 6th sample (20 Hz).
+   Steps 2–4 use the shared module `src/pupilad/preprocessing.py`, which the Tobii-format and webcam
+   pipelines also use.
 5. Use the dominant eye unless the other eye has at least 15 percentage points more valid data.
 
 ## Epochs and features
@@ -59,7 +79,22 @@ saved earlier, apart from rounding. p values are Holm-corrected.
 - Per-digit value = mean in each 2 s window after each digit onset.
 - End-of-sequence value = the window of the last digit.
 - A trial is rejected if more than 30% of its samples were originally invalid or the sequence is
-  incomplete. A person is excluded if fewer than 54 memory or 27 control trials survive.
+  incomplete, or if its baseline is below 2.3 mm. A person is excluded if fewer than 54 memory or 27
+  control trials survive.
+
+### Quality control
+
+`pupilad quality-table` writes `qc_by_person.csv` and `qc_summary.json` to `results/ds003838/`. Of
+13,574 trials from 84 people, 6,428 (47%) are kept, 7,063 are rejected for missing data and 83 for a
+small baseline.
+
+| Cut-off | Memory / control trials needed | People who pass | Share of their trials kept |
+|---|---|---|---|
+| Stricter (three quarters) | 81 / 41 | 21 | 90% |
+| **Current (half)** | **54 / 27** | **39** | **79%** |
+| Looser (one third) | 36 / 18 | 49 | 72% |
+
+Only the current cut-off is used for results. The others show how the sample size depends on it.
 
 Per-person features (`subject_features.csv`):
 
