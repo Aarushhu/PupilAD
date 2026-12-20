@@ -29,9 +29,10 @@ DECIMATION = int(SAMPLE_RATE_HZ / OUTPUT_RATE_HZ)
 # Pupil Labs suggest treating detections below 0.6 confidence as unreliable.
 MIN_CONFIDENCE = 0.6
 
-# The 5 s pre-task baseline planned in the ELN. It was 0.5 s until 19 Dec 2026. The shortest gap
-# between the last digit of one sequence and the first of the next is 12.5 s, so it always fits.
-BASELINE_S = 5.0
+# The 3 s baseline period of the experiment: after the memorize/listen instruction and before the
+# first digit (Pavlov et al., 2022, Sci Data 9:325). It was 0.5 s until 19 Dec 2026 and 5 s until
+# 20 Dec 2026. 5 s also covered about 2 s of the instruction.
+BASELINE_S = 3.0
 # Smallest believable baseline in this dataset. Chosen by eye on 20 Dec 2026 from a histogram of
 # baselines, as Mathot et al. (2018) advise, before any results with this rule were seen. Baselines
 # below about 2.3 mm form a small separate bump. It applies to ds003838 only.

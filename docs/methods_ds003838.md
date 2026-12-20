@@ -1,45 +1,53 @@
 # ds003838 methods
 
 All parameters were set before the group results were looked at, and match the phase-1 run of
-12 Oct 2026, with two exceptions: the 5 s baseline and the small-baseline rule (both below). They are
+12 Oct 2026, with two exceptions: the 3 s baseline and the small-baseline rule (both below). They are
 named constants, with sources, in `src/pupilad/preprocessing.py`,
 `src/pupilad/ds003838/preprocess.py` and `src/pupilad/ds003838/features.py`.
 
-> **Baseline changed on 19 Dec 2026 from 0.5 s to 5 s**, to match the ELN plan. The change was made
-> after the 0.5 s group results had been seen, but before any 5 s group results existed. Both
-> versions are saved: 5 s in `results/ds003838/` and `results/lcei/`, and 0.5 s in
-> `results/baseline_0p5s/`. Report both in the redesign log.
+> **The baseline window was changed twice after results had been seen.** It was 0.5 s until
+> 19 Dec 2026, then 5 s to match the ELN plan, then on 20 Dec 2026 the 3 s baseline period of the
+> experiment itself (Pavlov et al., 2022). All three versions are saved: 3 s in `results/ds003838/`
+> and `results/lcei/`, 5 s in `results/baseline_5s/`, and 0.5 s in `results/baseline_0p5s/`.
+> Report all three in the redesign log.
 
 ### What the baseline change did
 
-Both versions were run on 20 Dec 2026 from the same raw data. The 0.5 s run matched the results
-saved earlier, apart from rounding. p values are Holm-corrected.
+All versions were run on 20 Dec 2026 from the same raw data. The 0.5 s run matched the results
+saved earlier, apart from rounding. p values are Holm-corrected. The 5 s and 3 s columns include
+the small-baseline rule (below); the 0.5 s column is from before it was added.
 
-The 5 s column is from before the small-baseline rule was added.
+| | 0.5 s | 5 s | **3 s (current)** |
+|---|---|---|---|
+| People who pass quality control | 42 of 84 | 39 of 84 | **41 of 84** |
+| Trials kept | 5,373 | 5,001 | **5,225** |
+| Memory minus control, 5 digits (mm) | 0.214 | 0.202 | **0.215** |
+| Memory minus control, 9 digits (mm) | 0.359 | 0.362 | **0.368** |
+| Memory minus control, 13 digits (mm) | 0.232 | 0.265 | **0.249** |
+| 9 minus 5 digits, last digit (mm) | +0.145, p = 0.006 | +0.160, p = 0.001 | **+0.154, p = 0.003** |
+| 13 minus 9 digits, last digit (mm) | −0.128, p = 0.015 | −0.097, p = 0.036 | **−0.119, p = 0.025** |
+| 13 minus 5 digits, whole-sequence average (mm) | +0.056, p = 0.089 | +0.110, p = 0.002 | **+0.076, p = 0.043** |
+| Reliability of 9-digit end dilation (Spearman–Brown) | 0.72 | 0.82 | **0.85** |
+| LCEI above the 95th percentile (5% expected) | 5 of 42 (12%) | 3 of 39 (8%) | **1 of 41 (2%)** |
+| LCEI calibration, KS test against uniform | p = 0.38 | p = 0.06 | **p = 0.35** |
 
-| | 0.5 s | 5 s |
-|---|---|---|
-| People who pass quality control | 42 of 84 | 39 of 84 |
-| Trials kept | 5,373 | 5,054 |
-| Memory minus control, 5 digits (mm) | 0.214 | 0.210 |
-| Memory minus control, 9 digits (mm) | 0.359 | 0.364 |
-| Memory minus control, 13 digits (mm) | 0.232 | 0.270 |
-| 13 minus 9 digits, last digit (mm) | −0.128, p = 0.015 | −0.093, p = 0.038 |
-| 13 minus 5 digits, whole-sequence average (mm) | +0.056, p = 0.089 | +0.101, p = 0.004 |
-| Reliability of 9-digit end dilation (Spearman–Brown) | 0.72 | 0.81 |
-| LCEI above the 95th percentile (5% expected) | 5 of 42 (12%) | 3 of 39 (8%) |
+- With 5 s, sub-033, sub-065 and sub-082 did not pass: the longer window takes in more invalid
+  samples, leaving them fewer than 27 control trials (and sub-033 fewer than 54 memory trials).
+  With 3 s, sub-065 and sub-082 pass again; sub-033 still does not. The quality limits were not
+  changed.
+- The main effect and the inverted U hold in all three versions.
+- The whole-sequence 13 minus 5 difference is significant with 5 s and 3 s but not with 0.5 s.
+  Because the baseline was changed after the first results were seen, present it as a lead, not
+  a confirmed finding.
 
-- sub-033, sub-065 and sub-082 no longer pass. The longer epoch includes more invalid samples, so
-  they have fewer than 27 control trials left, and sub-033 also has fewer than 54 memory trials.
-  The quality limits were not changed.
-- The main effect and the inverted U hold in both versions.
-- The whole-sequence 13 minus 5 difference is significant only with 5 s. Because the baseline was
-  changed after the first results were seen, do not present it as a confirmed finding.
+**Why 3 s.** In this experiment each trial has an instruction to memorize or listen, then a 3 s
+baseline period, then the digits (Pavlov et al., 2022). A 5 s window also covered about 2 s of the
+instruction, when the person already knows which condition is coming. The 3 s window matches the
+experiment's own baseline period. (Pavlov et al. used the last 2 s.)
 
-**Open question about the 5 s window.** In this experiment each trial has an instruction to memorize
-or listen, then a 3 s baseline period, then the digits (Pavlov et al., 2022). A 5 s window therefore
-also covers about 2 s of the instruction, when the person already learns which condition is coming.
-A 3 s window would match the experiment. Pavlov et al. used the last 2 s.
+**A limitation no window removes.** Because the instruction comes before the baseline, people may
+already be preparing. Memory trials have a slightly smaller baseline than control trials in every
+version (−0.049 mm with 0.5 s, −0.073 mm with 5 s, −0.060 mm with 3 s).
 
 ### Rejecting trials with a small baseline
 
@@ -48,8 +56,8 @@ and choosing the minimum by eye. Here, baselines below about 2.3 mm form a small
 minimum is **2.3 mm**. It was fixed before any results with this rule were seen. It applies to
 ds003838 only.
 
-It rejects 83 trials. The same 39 people pass, the trials they keep go from 5,054 to 5,001, and no
-conclusion changes: memory minus control is 0.202, 0.362 and 0.265 mm at 5, 9 and 13 digits.
+With the 5 s baseline it rejected 83 trials; the same 39 people passed, the trials they kept went
+from 5,054 to 5,001, and no conclusion changed. With the 3 s baseline it rejects 89 trials.
 
 ## Data
 
@@ -74,8 +82,8 @@ conclusion changes: memory minus control is 0.202, 0.362 and 0.265 mm at 5, 9 an
 
 ## Epochs and features
 
-- One epoch per digit sequence, from 5 s before the first digit to 2 s after the last.
-- Baseline = mean of the 5 s before the first digit; all values are change from baseline (mm).
+- One epoch per digit sequence, from 3 s before the first digit to 2 s after the last.
+- Baseline = mean of the 3 s before the first digit; all values are change from baseline (mm).
 - Per-digit value = mean in each 2 s window after each digit onset.
 - End-of-sequence value = the window of the last digit.
 - A trial is rejected if more than 30% of its samples were originally invalid or the sequence is
@@ -85,14 +93,14 @@ conclusion changes: memory minus control is 0.202, 0.362 and 0.265 mm at 5, 9 an
 ### Quality control
 
 `pupilad quality-table` writes `qc_by_person.csv` and `qc_summary.json` to `results/ds003838/`. Of
-13,574 trials from 84 people, 6,428 (47%) are kept, 7,063 are rejected for missing data and 83 for a
+13,574 trials from 84 people, 6,567 (48%) are kept, 6,918 are rejected for missing data and 89 for a
 small baseline.
 
 | Cut-off | Memory / control trials needed | People who pass | Share of their trials kept |
 |---|---|---|---|
-| Stricter (three quarters) | 81 / 41 | 21 | 90% |
-| **Current (half)** | **54 / 27** | **39** | **79%** |
-| Looser (one third) | 36 / 18 | 49 | 72% |
+| Stricter (three quarters) | 81 / 41 | 22 | 89% |
+| **Current (half)** | **54 / 27** | **41** | **79%** |
+| Looser (one third) | 36 / 18 | 47 | 74% |
 
 Only the current cut-off is used for results. The others show how the sample size depends on it.
 
@@ -118,7 +126,7 @@ of the last digit. The recovery window is the 2 s after that.
 
 | Feature | Definition |
 |---|---|
-| `baseline_mm` | mean diameter in the 5 s before the first digit |
+| `baseline_mm` | mean diameter in the 3 s before the first digit |
 | `peak_dilation_mm` | highest dilation in the task window |
 | `latency_to_peak_s` | time from the first digit to the peak |
 | `recovery_slope_mm_s` | straight-line slope of dilation in the recovery window |

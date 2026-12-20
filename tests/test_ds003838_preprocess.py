@@ -4,6 +4,7 @@ import pytest
 
 from pupilad.ds003838.events import digit_events, is_complete_sequence, parse_event_label
 from pupilad.ds003838.preprocess import (
+    BASELINE_S,
     LEFT_EYE_ID,
     OUTPUT_RATE_HZ,
     RIGHT_EYE_ID,
@@ -119,11 +120,12 @@ def test_epoch_trial_baseline_corrects_and_keeps_good_trial():
     assert np.nanmax(np.abs(trace_row[:5])) == pytest.approx(0.0)
 
 
-def test_baseline_is_the_mean_of_the_5_seconds_before_the_first_digit():
+def test_baseline_is_the_mean_of_the_baseline_window_before_the_first_digit():
     digits = digit_events(make_events([("memory", 5)]))
     onset = digits["time"].iloc[0]
     trace = ramp_trace(onset, 5, 0.0)
-    trace.diameter_mm[trace.times < onset - 2.5] = 5.0
+    trace.diameter_mm[trace.times < onset - BASELINE_S / 2] = 5.0
+    trace.diameter_mm[trace.times < onset - BASELINE_S] = 9.0
     record, _ = epoch_trial(trace, digits)
     assert record["baseline_mm"] == pytest.approx(4.5, abs=0.01)
 

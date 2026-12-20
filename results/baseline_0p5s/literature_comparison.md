@@ -1,7 +1,8 @@
 # ds003838 validation and literature comparison (earlier version, 0.5 s baseline)
 
-> **Superseded on 20 Dec 2026** by the 5 s baseline version in
-> [`../literature_comparison.md`](../literature_comparison.md). Kept unchanged below for the record.
+> **Superseded on 19 Dec 2026** by the 5 s baseline version ([`../baseline_5s/`](../baseline_5s/)), and
+> on 20 Dec 2026 by the current 3 s version in [`../literature_comparison.md`](../literature_comparison.md).
+> Kept unchanged below for the record.
 
 Run on 26 Oct 2026 with `make preprocess features validate`. Every number below comes from
 [`ds003838/stats.json`](ds003838/stats.json). Brackets are 95% bootstrap confidence intervals

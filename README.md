@@ -64,13 +64,14 @@ healthy reference group (normative modeling; Marquand et al., 2016). The code is
 | `make lcei` | Builds the reference from ds003838 and runs a leave-one-out calibration check, writing to `results/lcei/` |
 | `python -m pupilad lcei --trials my_trials.csv` | Scores new people against the saved reference. Columns: `subject, task, condition, load, response, correct` |
 
-**ds003838 reference** (`results/lcei/stats.json`): 39 healthy adults, digit span only, so the
-index has k = 4 features. The group's effort curve peaks at about 9.5 digits. The leave-one-out
-check finds no clear miscalibration: mean LCEI 5.29 against an expected 4.75, and KS test against
-uniform p = 0.06, which is borderline. 3 of 39 people (8%) scored above the 95th percentile, where 5% would be expected.
-Capacity is at the edge of the tested range for 11 of 39 people (7 still rising at 13 digits, 4
+**ds003838 reference** (`results/lcei/stats.json`): 41 healthy adults, digit span only, so the
+index has k = 4 features. The group's effort curve peaks at about 9.2 digits. The leave-one-out
+check finds no clear miscalibration: mean LCEI 4.93 against an expected 4.70, and KS test against
+uniform p = 0.35. 1 of 41 people (2%) scored above the 95th percentile, where 5% would be expected.
+Capacity is at the edge of the tested range for 14 of 41 people (10 still rising at 13 digits, 4
 peaking at 5), because three load levels give little room to locate a peak. These results use the
-5 s baseline; the earlier 0.5 s version is in [`results/baseline_0p5s/`](results/baseline_0p5s/).
+3 s baseline period of the experiment. Earlier versions with a 0.5 s and a 5 s baseline are in
+[`results/baseline_0p5s/`](results/baseline_0p5s/) and [`results/baseline_5s/`](results/baseline_5s/).
 
 **Limitations:**
 - The reference group is 18–25 years old, so it cannot be age-matched to people at risk of MCI.
@@ -116,6 +117,7 @@ results/
   literature_comparison.md write-up of results against published studies
   ds003838/                stats.json, the three figures and the quality-control tables
   baseline_0p5s/           earlier results with the 0.5 s baseline
+  baseline_5s/             earlier results with the 5 s baseline
   synthetic/               saved LSTM recovery runs on synthetic data only
   lcei/                    LC Effort Index reference (ds003838) and calibration
 

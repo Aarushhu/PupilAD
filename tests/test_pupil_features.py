@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from pupilad.ds003838.preprocess import (
+    BASELINE_S,
     LEFT_EYE_ID,
     OUTPUT_RATE_HZ,
     RIGHT_EYE_ID,
@@ -169,4 +170,4 @@ def test_traces_saved_with_the_old_baseline_give_a_clear_error():
 
 def test_trace_times_cover_the_longest_trial():
     assert len(TRACE_TIMES) == TRACE_LENGTH
-    assert TRACE_TIMES[0] == -5.0 and TRACE_TIMES[-1] == pytest.approx(27.95)
+    assert TRACE_TIMES[0] == -BASELINE_S and TRACE_TIMES[-1] == pytest.approx(27.95)
