@@ -64,12 +64,13 @@ healthy reference group (normative modeling; Marquand et al., 2016). The code is
 | `make lcei` | Builds the reference from ds003838 and runs a leave-one-out calibration check, writing to `results/lcei/` |
 | `python -m pupilad lcei --trials my_trials.csv` | Scores new people against the saved reference. Columns: `subject, task, condition, load, response, correct` |
 
-**ds003838 reference** (`results/lcei/stats.json`): 42 healthy adults, digit span only, so the
-index has k = 4 features. The group's effort curve peaks at about 9.1 digits. The leave-one-out
-check looks well calibrated: mean LCEI 4.82 against an expected 4.68, and KS test against uniform
-p = 0.38. 5 of 42 people (12%) scored above the 95th percentile, where 5% would be expected.
-Capacity is at the edge of the tested range for 16 of 42 people (10 still rising at 13 digits, 6
-peaking at 5), because three load levels give little room to locate a peak.
+**ds003838 reference** (`results/lcei/stats.json`): 39 healthy adults, digit span only, so the
+index has k = 4 features. The group's effort curve peaks at about 9.5 digits. The leave-one-out
+check finds no clear miscalibration: mean LCEI 5.20 against an expected 4.75, and KS test against
+uniform p = 0.15. 3 of 39 people (8%) scored above the 95th percentile, where 5% would be expected.
+Capacity is at the edge of the tested range for 11 of 39 people (7 still rising at 13 digits, 4
+peaking at 5), because three load levels give little room to locate a peak. These results use the
+5 s baseline; the earlier 0.5 s version is in [`results/baseline_0p5s/`](results/baseline_0p5s/).
 
 **Limitations:**
 - The reference group is 18–25 years old, so it cannot be age-matched to people at risk of MCI.

@@ -5,9 +5,33 @@ All parameters were set before the group results were looked at, and match the p
 `src/pupilad/ds003838/features.py`.
 
 > **Baseline changed on 19 Dec 2026 from 0.5 s to 5 s**, to match the ELN plan. The change was made
-> after the 0.5 s group results had been seen, but before any 5 s group results existed. **The
-> saved results in `results/ds003838/` and `results/lcei/` still use 0.5 s** until the pipeline is
-> rerun on all participants. Report both versions in the redesign log.
+> after the 0.5 s group results had been seen, but before any 5 s group results existed. Both
+> versions are saved: 5 s in `results/ds003838/` and `results/lcei/`, and 0.5 s in
+> `results/baseline_0p5s/`. Report both in the redesign log.
+
+### What the baseline change did
+
+Both versions were run on 20 Dec 2026 from the same raw data. The 0.5 s run matched the results
+saved earlier, apart from rounding. p values are Holm-corrected.
+
+| | 0.5 s | 5 s |
+|---|---|---|
+| People who pass quality control | 42 of 84 | 39 of 84 |
+| Trials kept | 5,373 | 5,054 |
+| Memory minus control, 5 digits (mm) | 0.214 | 0.210 |
+| Memory minus control, 9 digits (mm) | 0.359 | 0.364 |
+| Memory minus control, 13 digits (mm) | 0.232 | 0.270 |
+| 13 minus 9 digits, last digit (mm) | −0.128, p = 0.015 | −0.093, p = 0.038 |
+| 13 minus 5 digits, whole-sequence average (mm) | +0.056, p = 0.089 | +0.101, p = 0.004 |
+| Reliability of 9-digit end dilation (Spearman–Brown) | 0.72 | 0.81 |
+| LCEI above the 95th percentile (5% expected) | 5 of 42 (12%) | 3 of 39 (8%) |
+
+- sub-033, sub-065 and sub-082 no longer pass. The longer epoch includes more invalid samples, so
+  they have fewer than 27 control trials left, and sub-033 also has fewer than 54 memory trials.
+  The quality limits were not changed.
+- The main effect and the inverted U hold in both versions.
+- The whole-sequence 13 minus 5 difference is significant only with 5 s. Because the baseline was
+  changed after the first results were seen, do not present it as a confirmed finding.
 
 ## Data
 
