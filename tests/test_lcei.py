@@ -17,6 +17,8 @@ from pupilad.index.lcei import (
     mahalanobis,
     reference_percentile,
     score,
+    split_half_assignment,
+    split_half_reliability,
     validate_trials,
 )
 
@@ -205,3 +207,33 @@ def test_second_optimizer_is_used_when_the_first_one_crashes():
 def test_first_optimizer_is_kept_when_it_converges():
     first, second = SimpleNamespace(converged=True), SimpleNamespace(converged=True)
     assert fit_mixed_model(FakeModel({"lbfgs": first, "powell": second})) is first
+
+
+def test_split_half_alternates_within_each_cell():
+    trials = simulate(3, seed=11)
+    cells = ["subject", "task", "condition", "load"]
+    for rng in (None, np.random.default_rng(0)):
+        halves = trials.assign(half=split_half_assignment(trials, rng))
+        counts = halves.groupby(cells)["half"].agg(["sum", "count"])
+        assert ((counts["count"] - 2 * counts["sum"]).abs() <= 1).all()
+
+
+def test_split_half_reliability_is_high_for_stable_differences(reference):
+    trials = pd.concat(
+        [simulate(10, seed=21, prefix="N"), simulate(10, seed=22, prefix="M", low_load_shift=0.25)]
+    )
+    result, halves = split_half_reliability(trials, reference, n_random=5)
+    assert result["odd_even"]["lcei"]["spearman_brown"] > 0.7
+    assert result["random_splits"]["lcei"]["n_splits"] == 5
+    assert len(halves) == 20
+
+
+def test_split_half_reliability_is_low_without_real_differences(reference):
+    rng = np.random.default_rng(31)
+    trials = simulate(20, seed=32, prefix="N")
+    # Same expected response for everyone: any difference between people is trial noise.
+    trials["response"] = rng.normal(0, 0.05, len(trials)) + np.where(
+        trials["condition"] == "memorize", 0.25, 0.0
+    )
+    result, _ = split_half_reliability(trials, reference, n_random=5)
+    assert result["random_splits"]["z_digit_span_low_load_effort"]["median_spearman_brown"] < 0.7

@@ -73,6 +73,16 @@ peaking at 5), because three load levels give little room to locate a peak. Thes
 3 s baseline period of the experiment. Earlier versions with a 0.5 s and a 5 s baseline are in
 [`results/baseline_0p5s/`](results/baseline_0p5s/) and [`results/baseline_5s/`](results/baseline_5s/).
 
+**Split-half reliability** (ELN rubric row 3, `split_half_reliability` in `results/lcei/stats.json`):
+each person's trials are split in two, balanced within every condition and load, and both halves
+are scored against the same reference. Spearman–Brown corrected, the LCEI reaches 0.64 for the
+odd/even split (Pearson r = 0.47, Spearman ρ = 0.24) and a median of 0.45 over 200 random splits
+(middle 95%: 0.06–0.73), below the 0.70 target. Its four features range from 0.35 to 0.65 (random-split
+medians). A few people with high scores drive the odd/even correlation, which is why the
+Spearman ρ is much lower. Effort contrasts (memorize minus listen) are less reliable than
+the raw dilations reported in `results/literature_comparison.md`, because the subtraction
+removes the shared part of each person's signal.
+
 **Limitations:**
 - The reference group is 18–25 years old, so it cannot be age-matched to people at risk of MCI.
   Scores for older people are compared with young adults, and the output flags anyone outside

@@ -516,13 +516,91 @@ def calibration_summary(scores, n_reference):
     }
 
 
+def split_half_assignment(trials, rng=None):
+    """Half (0 or 1) for each trial, alternating within each subject, task, condition and load.
+
+    Without `rng` the split is odd/even in the order the trials appear (recording order for
+    ds003838). With `rng` the order within each cell is shuffled first, giving a random split.
+    Balancing within cells keeps both halves' effort curves defined at every load.
+    """
+    cells = ["subject", "task", "condition", "load"]
+    if rng is None:
+        position = trials.groupby(cells, sort=False, dropna=False).cumcount()
+    else:
+        shuffled = trials.assign(_order=rng.random(len(trials)))
+        position = (
+            shuffled.groupby(cells, sort=False, dropna=False)["_order"].rank(method="first") - 1
+        )
+    return (position.to_numpy() % 2).astype(int)
+
+
+def half_correlations(first, second, columns):
+    """Pearson r, Spearman rho and Spearman-Brown corrected r between two halves' scores."""
+    joined = first[columns].join(second[columns], lsuffix="_a", rsuffix="_b", how="inner")
+    out = {}
+    for column in columns:
+        pair = joined[[f"{column}_a", f"{column}_b"]].dropna()
+        if len(pair) < 3:
+            continue
+        r = float(stats.pearsonr(pair.iloc[:, 0], pair.iloc[:, 1])[0])
+        out[column] = {
+            "n": int(len(pair)),
+            "pearson_r": r,
+            "spearman_rho": float(stats.spearmanr(pair.iloc[:, 0], pair.iloc[:, 1])[0]),
+            # Spearman-Brown: reliability of the full-length score from the half-length one.
+            "spearman_brown": 2 * r / (1 + r),
+        }
+    return out
+
+
+def split_half_reliability(
+    trials, reference, covariate_table=None, n_random=200, seed=0, contrasts=TASK_CONTRASTS
+):
+    """Split-half reliability of the LCEI and each z-scored feature (ELN rubric row 3).
+
+    Both halves are scored against the same reference, then correlated across people. Returns
+    the odd/even split, a summary over `n_random` random splits, and the odd/even half scores.
+    """
+    trials = validate_trials(trials, contrasts).reset_index(drop=True)
+    columns = ["lcei", "lcei_sum_sq", *[f"z_{name}" for name in reference.features]]
+
+    def scored_halves(halves):
+        return [
+            score(trials[halves == half], reference, covariate_table, contrasts) for half in (0, 1)
+        ]
+
+    first, second = scored_halves(split_half_assignment(trials))
+    odd_even = half_correlations(first, second, columns)
+
+    rng = np.random.default_rng(seed)
+    random_runs = [
+        half_correlations(*scored_halves(split_half_assignment(trials, rng)), columns)
+        for _ in range(n_random)
+    ]
+    random_summary = {}
+    for column in columns:
+        values = np.array([run[column]["spearman_brown"] for run in random_runs if column in run])
+        raw = np.array([run[column]["pearson_r"] for run in random_runs if column in run])
+        if len(values):
+            random_summary[column] = {
+                "n_splits": int(len(values)),
+                "median_pearson_r": float(np.median(raw)),
+                "median_spearman_brown": float(np.median(values)),
+                "spearman_brown_2_5_percentile": float(np.percentile(values, 2.5)),
+                "spearman_brown_97_5_percentile": float(np.percentile(values, 97.5)),
+            }
+    halves = first[columns].join(second[columns], lsuffix="_odd", rsuffix="_even", how="outer")
+    return {"odd_even": odd_even, "random_splits": random_summary, "seed": seed}, halves
+
+
 def ds003838_trials():
     """Digit span trials from ds003838: memorize vs. listen at loads 5, 9 and 13 digits."""
-    kept = pd.read_csv(DS003838_DERIVED / "kept_trials.csv")
+    kept = pd.read_csv(DS003838_DERIVED / "kept_trials.csv").sort_values(["subject", "trial"])
     is_memory = kept["condition"] == "memory"
     return pd.DataFrame(
         {
             "subject": kept["subject"],
+            "trial": kept["trial"],
             "task": "digit_span",
             "condition": np.where(is_memory, "memorize", "listen"),
             "load": kept["load"],
@@ -562,6 +640,9 @@ def build_ds003838_reference(covariates, run_loo, output_dir):
             in_sample[[f"z_{name}" for name in reference.features]].corr().to_numpy(), 3
         ).tolist(),
     }
+    reliability, halves = split_half_reliability(trials, reference, covariate_table)
+    halves.to_csv(output_dir / "split_half_scores.csv")
+    summary["split_half_reliability"] = reliability
     if run_loo:
         held_out = leave_one_out(trials, covariate_table, covariates)
         held_out.to_csv(output_dir / "leave_one_out_scores.csv")
