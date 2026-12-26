@@ -1,0 +1,16 @@
+profile,model,repeats,auc_median,auc_2_5,auc_97_5,share_reaching_target
+amnestic_mci,v1_lcei,50,0.564,0.298,0.856,0.040
+amnestic_mci,targeted_digit_span_low_load_effort,50,0.645,0.281,0.819,0.020
+amnestic_mci,targeted_digit_span_load_slope,50,0.557,0.282,0.750,0.000
+amnestic_mci,behaviour_only,50,0.514,0.236,0.670,0.000
+amnestic_mci,pupil_plus_behaviour,50,0.582,0.297,0.853,0.040
+multi_domain_mci,v1_lcei,50,0.576,0.339,0.777,0.000
+multi_domain_mci,targeted_digit_span_low_load_effort,50,0.494,0.242,0.639,0.000
+multi_domain_mci,targeted_digit_span_load_slope,50,0.523,0.245,0.766,0.000
+multi_domain_mci,behaviour_only,50,0.645,0.279,0.846,0.020
+multi_domain_mci,pupil_plus_behaviour,50,0.615,0.207,0.838,0.020
+none,v1_lcei,50,0.504,0.242,0.677,0.000
+none,targeted_digit_span_low_load_effort,50,0.441,0.229,0.740,0.000
+none,targeted_digit_span_load_slope,50,0.502,0.284,0.697,0.000
+none,behaviour_only,50,0.484,0.213,0.673,0.000
+none,pupil_plus_behaviour,50,0.500,0.242,0.711,0.000

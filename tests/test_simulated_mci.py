@@ -49,3 +49,20 @@ def test_profiles_follow_granholm_2017_directions():
     assert multi[9] < 0 and multi[13] < 0  # effort stops scaling with load
     assert profile_mm("amnestic_mci", 2.0)[5] == pytest.approx(2 * amnestic[5])
     assert set(PROFILES_D) == {"amnestic_mci", "multi_domain_mci"}
+
+
+def test_lower_recall_drops_the_recall_share_by_about_the_target():
+    from pupilad.ds003838.simulated_mci import lower_recall
+
+    loads = np.tile([5, 9, 13], 400)
+    trials = pd.DataFrame({"condition": "memory", "load": loads,
+                           "n_recalled": np.round(loads * 0.56).astype(float)})
+    trials.loc[::4, "condition"] = "control"
+    trials.loc[trials["condition"] == "control", "n_recalled"] = np.nan
+    lowered = lower_recall(trials, 0.06, np.random.default_rng(0))
+    memory = trials["condition"] == "memory"
+    before = (trials.loc[memory, "n_recalled"] / trials.loc[memory, "load"]).mean()
+    after = (lowered.loc[memory, "n_recalled"] / lowered.loc[memory, "load"]).mean()
+    assert before - after == pytest.approx(0.06, abs=0.01)
+    assert lowered.loc[~memory, "n_recalled"].isna().all()
+    assert (lowered.loc[memory, "n_recalled"] <= trials.loc[memory, "n_recalled"]).all()

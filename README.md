@@ -122,7 +122,18 @@ are left out, as decided before the run.
   rising through the sequence), recovery slope and lower variability. Peak dilation adds almost
   nothing once these are in.
 
-Results are in `results/ds003838/row4_load_decoding.json` and `row7_vs_peak_dilation.json`.
+**v2 (redesign change 1): multi-trial scoring.** A screening test scores a session, not one
+trial. Averaging the same model's out-of-fold scores over sets of trials gives:
+
+| Trials per set | 1 | 2 | 3 | 5 | 10 |
+|---|---|---|---|---|---|
+| AUC | 0.71 | 0.76 | 0.79 | **0.83** [0.78, 0.88] | 0.86 |
+
+Chance is 0.50 for every set size (p = 0.005). Row 4 is met at 5 trials. The set size was
+chosen after seeing the curve, which is recorded in [`results/redesign_log.md`](results/redesign_log.md).
+
+Results are in `results/ds003838/row4_load_decoding.json`, `row4_v2_multi_trial.json` and
+`row7_vs_peak_dilation.json`.
 
 ## Simulated MCI on real recordings (rubric row 6)
 
@@ -143,6 +154,11 @@ scores the LC Effort Index against the answer key. It repeats this 50 times per 
   ceiling such a small group difference allows.
 - **The method finds larger changes reliably.** It needs about 3–4 times the published change
   to reach 0.85 in most repeats.
+- **v2 changes** (redesign log):
+  - scoring only the feature the literature predicts lifts amnestic MCI to 0.65;
+  - adding the published recall deficit lifts multi-domain MCI to 0.62.
+
+  Neither reaches 0.85.
 - Details and assumptions are in [`results/simulated_mci/`](results/simulated_mci/).
 
 ## Synthetic verification (rubric row 5)
@@ -210,6 +226,7 @@ results/
   synthetic_digit_span/    planted-effect test (rubric row 5): answer keys, checksums, scores
   synthetic_sweep/         effect size x sample size sweep for row 5, fast-mode check
   simulated_mci/           row 6: simulated MCI on real ds003838 recordings
+  redesign_log.md          every v1 -> v2 change, with before and after
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/

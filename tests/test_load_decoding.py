@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import pandas as pd
 
 from pupilad.ds003838.load_decoding import FEATURE_SETS, run
@@ -38,3 +39,27 @@ def test_rows_4_and_7_on_a_planted_difference():
     assert main["cross_validation"]["auc"] > 0.8 and row4["met"]
     assert set(main["auc_by_load"]) == {5, 9, 13}
     assert row7["difference"] > 0.05 and row7["p_a_not_better"] < 0.05 and row7["met"]
+
+
+def test_trial_blocks_average_within_person_and_condition():
+    from pupilad.ds003838.load_decoding import trial_blocks
+
+    y = np.array([1] * 7 + [0] * 4 + [1] * 5)
+    groups = np.array(["A"] * 11 + ["B"] * 5)
+    scores = np.where(groups == "A", 0.2, 0.9) + 0.1 * y
+    by, bs, bg = trial_blocks(y, scores, groups, k=3)
+    # A: 7 memorize -> 2 sets, 4 listen -> 1 set; B: 5 memorize -> 1 set. Leftovers dropped.
+    assert sorted(zip(bg, by)) == [("A", 0), ("A", 1), ("A", 1), ("B", 1)]
+    np.testing.assert_allclose(bs[(bg == "A") & (by == 1)], 0.3)
+    np.testing.assert_allclose(bs[bg == "B"], 1.0)
+
+
+def test_multi_trial_one_trial_sets_match_single_trial_auc():
+    from pupilad.ds003838.load_decoding import multi_trial
+
+    trials = fake_trials()
+    result = multi_trial(trials, block_sizes=(1, 4), n_bootstrap=50, n_permutations=5)
+    row4, _ = run(trials, n_bootstrap=50, n_permutations=0)
+    single = row4["feature_sets"]["evoked"]["cross_validation"]["auc"]
+    assert result["by_block_size"][1]["auc"] == pytest.approx(single)
+    assert result["by_block_size"][4]["auc"] >= result["by_block_size"][1]["auc"]

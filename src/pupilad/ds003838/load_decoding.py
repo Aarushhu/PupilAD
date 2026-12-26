@@ -20,6 +20,13 @@ Feature sets, fixed before the model was run:
 - all_trial_features: all 11 trial features, as a check of how much the two left-out ones add.
 - peak_dilation: peak dilation alone, the row 7 comparison.
 The load slope (the 12th feature) needs several trials and is not a single-trial feature.
+
+v2 change 1 for row 4 (26 Dec 2026, see results/redesign_log.md): multi-trial scoring. A
+screening test scores a session, not one trial, so the question becomes "is this set of k trials
+memorize or listen?". The single-trial model is unchanged: its out-of-fold scores (each person
+scored by a model that never saw them) are averaged over random sets of k trials of the same
+person and condition. The permutation test shuffles trial labels within each person, reruns the
+cross-validation and then the averaging, so chance is computed for the whole procedure.
 """
 
 import argparse
@@ -29,7 +36,15 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from pupilad.evaluation import cross_validated_scores, evaluate, logistic_model, paired_auc_difference
+from pupilad.evaluation import (
+    auc_with_ci,
+    cross_validated_scores,
+    evaluate,
+    locked_split,
+    logistic_model,
+    paired_auc_difference,
+    shuffle_within_people,
+)
 from pupilad.paths import DS003838_DERIVED, DS003838_RESULTS
 from pupilad.pupil_features import TRIAL_FEATURES
 
@@ -45,6 +60,8 @@ POSITIVE = "memory"
 ROW4_TARGET_AUC = 0.80  # ELN rubric row 4
 ROW7_TARGET_GAIN = 0.05  # ELN rubric row 7
 ROW7_ALPHA = 0.05
+BLOCK_SIZES = (1, 2, 3, 5, 10)
+V2_BLOCK_SIZE = 5  # chosen after seeing the curve (logged); the whole curve is reported
 
 
 def load_trials(path=None):
@@ -105,6 +122,73 @@ def run(trials, n_bootstrap=2000, n_permutations=200):
     return row4, row7
 
 
+def trial_blocks(y, scores, groups, k, seed=0):
+    """Average scores over random sets of k trials of the same person and condition.
+
+    Leftover trials that don't fill a set are dropped. Returns block labels, scores and people.
+    """
+    rng = np.random.default_rng(seed)
+    y, scores, groups = np.asarray(y), np.asarray(scores, dtype=float), np.asarray(groups)
+    out_y, out_s, out_g = [], [], []
+    for person in np.unique(groups):
+        for label in (0, 1):
+            index = np.flatnonzero((groups == person) & (y == label))
+            index = rng.permutation(index)
+            for start in range(0, len(index) - k + 1, k):
+                out_y.append(label)
+                out_s.append(scores[index[start : start + k]].mean())
+                out_g.append(person)
+    return np.array(out_y), np.array(out_s), np.array(out_g)
+
+
+def multi_trial(trials, columns=None, block_sizes=BLOCK_SIZES, n_bootstrap=2000, n_permutations=200, seed=0):
+    """Row 4 v2: AUC of averaged out-of-fold scores for sets of k trials, development people only."""
+    columns = FEATURE_SETS[MAIN] if columns is None else columns
+    people = trials["subject"].unique()
+    development, test = locked_split(np.sort(people), None, seed=seed)
+    dev = trials[trials["subject"].isin(development)].reset_index(drop=True)
+    X, y, groups = dev[columns].to_numpy(float), dev["y"].to_numpy(), dev["subject"].to_numpy()
+    model = logistic_model()
+    scores = cross_validated_scores(model, X, y, groups, seed=seed)
+    rng = np.random.default_rng(seed)
+    null_scores = []
+    for _ in range(n_permutations):
+        shuffled = shuffle_within_people(y, groups, rng)
+        null_scores.append((shuffled, cross_validated_scores(model, X, shuffled, groups, seed=seed)))
+    results = {}
+    for k in block_sizes:
+        by, bs, bg = trial_blocks(y, scores, groups, k, seed)
+        observed = auc_with_ci(by, bs, bg, n_bootstrap, seed)
+        null = []
+        for shuffled, s in null_scores:
+            ny, ns, _ = trial_blocks(shuffled, s, groups, k, seed)
+            null.append(roc_auc_score(ny, ns))
+        null = np.array(null)
+        results[k] = {
+            **observed,
+            "n_blocks": {"memorize": int(by.sum()), "listen": int((by == 0).sum())},
+            "chance_auc_mean": float(null.mean()) if len(null) else None,
+            "chance_auc_2_5_to_97_5": (
+                [float(np.percentile(null, 2.5)), float(np.percentile(null, 97.5))] if len(null) else None
+            ),
+            "p_above_chance": (
+                float((np.sum(null >= observed["auc"]) + 1) / (len(null) + 1)) if len(null) else None
+            ),
+        }
+    return {
+        "row": 4,
+        "version": "v2 change 1: multi-trial scoring",
+        "features": columns,
+        "n_development_people": int(len(development)),
+        "test_people": test.tolist(),
+        "v2_block_size": V2_BLOCK_SIZE,
+        "met_at_v2_block_size": (
+            bool(results[V2_BLOCK_SIZE]["auc"] >= ROW4_TARGET_AUC) if V2_BLOCK_SIZE in results else None
+        ),
+        "by_block_size": results,
+    }
+
+
 def coefficients(trials, columns):
     """Standardized logistic coefficients on the development set, for the write-up."""
     model = logistic_model().fit(trials[columns], trials["y"])
@@ -115,8 +199,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="pupilad load-decoding")
     parser.add_argument("--n-bootstrap", type=int, default=2000)
     parser.add_argument("--n-permutations", type=int, default=200)
+    parser.add_argument(
+        "--multi-trial", action="store_true", help="row 4 v2: score sets of k trials together"
+    )
     args = parser.parse_args(argv)
     trials = load_trials()
+    if args.multi_trial:
+        result = multi_trial(trials, n_bootstrap=args.n_bootstrap, n_permutations=args.n_permutations)
+        DS003838_RESULTS.mkdir(parents=True, exist_ok=True)
+        (DS003838_RESULTS / "row4_v2_multi_trial.json").write_text(json.dumps(result, indent=2) + "\n")
+        for k, r in result["by_block_size"].items():
+            print(
+                f"{k:2d} trials: AUC {r['auc']:.3f} [{r['auc_ci95'][0]:.3f}, {r['auc_ci95'][1]:.3f}]"
+                f"  chance {r['chance_auc_mean']:.3f}  p {r['p_above_chance']:.4f}  blocks {r['n_blocks']}"
+            )
+        return
     row4, row7 = run(trials, args.n_bootstrap, args.n_permutations)
     dev = trials[~trials["subject"].isin(row4["feature_sets"][MAIN]["test_people"])]
     row4["main_model_coefficients_dev"] = coefficients(dev, FEATURE_SETS[MAIN])

@@ -26,6 +26,19 @@ Assumptions (stated, not from the paper):
 - Only memorize trials change. The change has the shape the synthetic generator uses: a linear
   rise across the digits to its full size at the last digit, then a return toward baseline
   (time constant 1.5 s).
+
+v2 changes (26 Dec 2026, see results/redesign_log.md), run on the same patient draws as v1 so
+each comparison is paired:
+- change 2, targeted feature: score only the feature the literature predicts. Amnestic MCI is
+  extra effort at low load (low-load effort); multi-domain MCI is effort that stops scaling with
+  load (load slope).
+- change 3, pupil plus behaviour: patients also recall fewer digits, using Granholm et al.
+  (2017) Table 1 maximum forward digit span (normal 7.0 (1.3), amnestic MCI 6.8 (1.0), d = 0.16;
+  multi-domain MCI 6.1 (1.4), d = 0.69). d is converted with the between-person SD of the share
+  of digits recalled in ds003838 (0.088). Each recalled digit of a patient is kept with the
+  probability that lowers that person's recall share by this amount. The model gets the four
+  index features plus recall accuracy. Caveat: Granholm et al. used digit span among the tests
+  that define MCI, so this behavioural gap is partly built into their groups.
 """
 
 import argparse
@@ -52,6 +65,14 @@ PROFILES_D = {
     "multi_domain_mci": {5: 0.070, 9: -0.464, 13: -0.341},
 }
 EFFECT_SD_MM = {load: float(np.sqrt(EFFECT_COV_MM2[i][i])) for i, load in enumerate(LOADS)}
+# Cohen's d of maximum forward digit span, normal vs patient (Granholm et al., 2017, Table 1).
+BEHAVIOUR_D = {"amnestic_mci": 0.16, "multi_domain_mci": 0.69}
+RECALL_SHARE_SD = 0.0879  # ds003838: between-person SD of the share of digits recalled (41 people)
+TARGETED_FEATURE = {
+    "amnestic_mci": "digit_span_low_load_effort",
+    "multi_domain_mci": "digit_span_load_slope",
+}
+ACCURACY = "recall_accuracy"
 N_REPEATS = 50
 SCALES = (0.0, 1.0, 2.0, 3.0, 4.0)  # multiples of the published amnestic-MCI change
 N_SCALE_REPEATS = 20
@@ -85,6 +106,17 @@ def plant_subject(trials, traces, change_by_load):
             if np.isfinite(value):
                 trials.at[trials.index[row], column] += value
     return trials, traces
+
+
+def lower_recall(trials, drop, rng):
+    """Thin each memorize trial's recalled digits so the person's recall share falls by `drop`."""
+    trials = trials.copy()
+    memory = trials["condition"] == "memory"
+    share = (trials.loc[memory, "n_recalled"] / trials.loc[memory, "load"]).mean()
+    keep = float(np.clip(1 - drop / share, 0, 1)) if share > 0 else 1.0
+    recalled = trials.loc[memory, "n_recalled"].fillna(0).astype(int).to_numpy()
+    trials.loc[memory, "n_recalled"] = rng.binomial(recalled, keep)
+    return trials
 
 
 def kept_with_d_end(trials):
@@ -168,6 +200,80 @@ def run_one(job):
     return row
 
 
+def cv_auc(table, columns):
+    result, _ = evaluate(table[columns], table["y"], table.index, n_bootstrap=0, n_permutations=0)
+    return result["cross_validation"]["auc"]
+
+
+def run_one_v2(job):
+    """v1 and v2 models on one draw of patients (profile None = no change, the null)."""
+    profile, repeat, seed = job
+    data = _DATA
+    subjects = data["subjects"]
+    rng = np.random.default_rng(seed)
+    patients = set(rng.choice(subjects, len(subjects) // 2, replace=False))
+    behaviour_rng = np.random.default_rng([seed, 1])
+    pupil_only, both = [], []
+    for s in subjects:
+        trials = data["trials"][s]
+        if s in patients and profile:
+            trials, _ = plant_subject(trials, data["traces"][s], profile_mm(profile))
+            pupil_only.append(kept_with_d_end(trials))
+            drop = BEHAVIOUR_D[profile] * RECALL_SHARE_SD
+            both.append(kept_with_d_end(lower_recall(trials, drop, behaviour_rng)))
+        else:
+            pupil_only.append(kept_with_d_end(trials))
+            both.append(pupil_only[-1])
+    row = {"profile": profile or "none", "repeat": repeat, "seed": seed}
+    for name, kept in (("pupil", pupil_only), ("both", both)):
+        lcei_trials = ds003838_trial_table(pd.concat(kept, ignore_index=True))
+        scores = score(lcei_trials, fit_reference(lcei_trials))
+        accuracy = lcei_trials[lcei_trials["condition"] == "memorize"].groupby("subject")["correct"].mean()
+        table = scores[INDEX_FEATURES].assign(**{ACCURACY: accuracy})
+        table["y"] = [int(s in patients) for s in table.index]
+        table = table.dropna(subset=INDEX_FEATURES)
+        if name == "pupil":
+            row["v1_lcei_auc"] = cv_auc(table, INDEX_FEATURES)
+            for target_profile, feature in TARGETED_FEATURE.items():
+                row[f"targeted_{feature}_auc"] = cv_auc(table, [feature])
+        else:
+            row["behaviour_only_auc"] = cv_auc(table, [ACCURACY])
+            row["pupil_plus_behaviour_auc"] = cv_auc(table, [*INDEX_FEATURES, ACCURACY])
+    return row
+
+
+def jobs_v2(first_seed=6000, n_null=50):
+    """Same seeds as the v1 literature-size repeats, so patients match; plus null draws."""
+    out, seed = [], first_seed
+    for profile in PROFILES_D:
+        for repeat in range(N_REPEATS):
+            out.append((profile, repeat, seed))
+            seed += 1
+    for repeat in range(n_null):
+        out.append((None, repeat, 9000 + repeat))
+    return out
+
+
+def summarise_v2(runs):
+    columns = [c for c in runs.columns if c.endswith("_auc")]
+    rows = []
+    for profile, g in runs.groupby("profile"):
+        for column in columns:
+            values = g[column]
+            rows.append(
+                {
+                    "profile": profile,
+                    "model": column.removesuffix("_auc"),
+                    "repeats": len(values),
+                    "auc_median": values.median(),
+                    "auc_2_5": values.quantile(0.025),
+                    "auc_97_5": values.quantile(0.975),
+                    "share_reaching_target": (values >= ROW6_TARGET_AUC).mean(),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def jobs(first_seed=6000):
     out, seed = [], first_seed
     for profile in PROFILES_D:
@@ -213,8 +319,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="pupilad simulated-mci")
     parser.add_argument("--workers", type=int, default=7)
     parser.add_argument("--out", type=Path, default=RESULTS)
+    parser.add_argument("--v2", action="store_true", help="v2 changes 2 and 3 (targeted, behaviour)")
     args = parser.parse_args(argv)
     data = load_real_data()
+    if args.v2:
+        with ProcessPoolExecutor(args.workers, initializer=_init, initargs=(data,)) as pool:
+            runs = pd.DataFrame(list(pool.map(run_one_v2, jobs_v2())))
+        args.out.mkdir(parents=True, exist_ok=True)
+        runs.to_csv(args.out / "v2_runs.csv", index=False, float_format="%.4f")
+        summary = summarise_v2(runs)
+        summary.to_csv(args.out / "v2_summary.csv", index=False, float_format="%.3f")
+        print(summary.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+        return
     job_list = jobs()
     with ProcessPoolExecutor(args.workers, initializer=_init, initargs=(data,)) as pool:
         runs = pd.DataFrame(list(pool.map(run_one, job_list)))

@@ -92,6 +92,23 @@ Share of repeats meeting row 7 (gain ≥ 0.05, p < 0.05): 22% (amnestic) and 20%
 4. **Small samples swing widely.** A single split of 32 people ranges from 0.30 to 0.85 at the
    same planted size. Any one number from a 41-person dataset needs this spread next to it.
 
+## v2 changes (see `../redesign_log.md`)
+
+These run on the same 50 patient draws per profile as v1, so every comparison is paired. v1
+reproduces exactly on those draws.
+
+| Model | Amnestic MCI | Multi-domain MCI | No change (null) |
+|---|---|---|---|
+| v1: 4 index features | 0.56 | 0.58 | 0.50 |
+| Change 2: targeted feature (low-load effort / load slope) | **0.65** | 0.52 | 0.44 / 0.50 |
+| Recall accuracy alone (behaviour planted) | 0.51 | **0.65** | 0.48 |
+| Change 3: 4 index features + recall accuracy | 0.58 | 0.62 | 0.50 |
+
+Each change helps the profile it targets, a little. None comes near 0.85. Behaviour uses
+Granholm et al. (2017) Table 1 maximum forward span (d = 0.16 amnestic, 0.69 multi-domain), and
+digit span was one of the tests used to define MCI in that study. Results are in
+`v2_summary.csv` and `v2_runs.csv`.
+
 ## Limits
 
 - **The planted change is simplified.** It is added to memorize trials only, with one shape,
