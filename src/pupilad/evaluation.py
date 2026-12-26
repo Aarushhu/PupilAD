@@ -16,10 +16,18 @@ The same code scores every model and every design version:
    In small samples with no real signal, cross-validated AUC can fall well below 0.5 (Airola et
    al., 2011, Comput Stat Data Anal 55:1828-1844), so "chance" is the permutation distribution,
    not 0.5 exactly.
+
+Two designs are supported. Between-person (one label per person, e.g. patient vs control): the
+split is stratified by label and the permutation test shuffles labels between people.
+Within-person (every person has trials of both kinds, e.g. memorize vs listen): the split is by
+person without stratification, and the permutation test shuffles labels within each person,
+keeping each person's number of trials of each kind. In both, folds keep a person's trials
+together.
 """
 
 import numpy as np
 from sklearn.base import clone
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
@@ -35,8 +43,14 @@ SEED = 0  # held constant across design versions (ELN: Conditions Held Constant)
 
 
 def logistic_model():
-    """Logistic regression on standardized features: the simple, interpretable default."""
-    return make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+    """Logistic regression on standardized features: the simple, interpretable default.
+
+    Missing feature values are filled with the training-fold median (no effect when none are
+    missing).
+    """
+    return make_pipeline(
+        SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=1000)
+    )
 
 
 def person_labels(labels, groups):
@@ -52,8 +66,14 @@ def person_labels(labels, groups):
     return people, np.array(per_person)
 
 
+def labels_vary_within_people(labels, groups):
+    """True when at least one person has observations with different labels."""
+    table = np.unique(np.column_stack([np.asarray(groups).astype(str), np.asarray(labels).astype(str)]), axis=0)
+    return len(table) > len(np.unique(np.asarray(groups)))
+
+
 def locked_split(people, person_y, test_fraction=TEST_FRACTION, seed=SEED):
-    """Stratified split of people into development and locked test sets."""
+    """Split of people into development and locked test sets, stratified when `person_y` is given."""
     development, test = train_test_split(
         np.asarray(people), test_size=test_fraction, stratify=person_y, random_state=seed
     )
@@ -136,16 +156,37 @@ def shuffle_person_labels(y, groups, rng):
     return np.array([shuffled[g] for g in groups])
 
 
-def permutation_test(model, X, y, groups, observed_auc, n_permutations=N_PERMUTATIONS, seed=SEED):
+def shuffle_within_people(y, groups, rng):
+    """Shuffle labels among each person's own observations."""
+    y, groups = np.asarray(y), np.asarray(groups)
+    shuffled = y.copy()
+    for person in np.unique(groups):
+        index = np.flatnonzero(groups == person)
+        shuffled[index] = y[rng.permutation(index)]
+    return shuffled
+
+
+def permutation_test(
+    model,
+    X,
+    y,
+    groups,
+    observed_auc,
+    n_permutations=N_PERMUTATIONS,
+    seed=SEED,
+    within_person=False,
+):
     """Chance distribution of the cross-validated AUC and the one-sided p-value of `observed_auc`."""
     rng = np.random.default_rng(seed)
+    shuffle = shuffle_within_people if within_person else shuffle_person_labels
     null = []
     for _ in range(n_permutations):
-        shuffled = shuffle_person_labels(y, groups, rng)
+        shuffled = shuffle(y, groups, rng)
         scores = cross_validated_scores(model, X, shuffled, groups, seed=seed)
         null.append(roc_auc_score(shuffled, scores))
     null = np.array(null)
     return {
+        "shuffled": "within each person" if within_person else "between people",
         "n_permutations": int(n_permutations),
         "chance_auc_mean": float(null.mean()),
         "chance_auc_2_5_to_97_5": [
@@ -153,6 +194,39 @@ def permutation_test(model, X, y, groups, observed_auc, n_permutations=N_PERMUTA
             float(np.percentile(null, 97.5)),
         ],
         "p_above_chance": float((np.sum(null >= observed_auc) + 1) / (n_permutations + 1)),
+    }
+
+
+def paired_auc_difference(y, scores_a, scores_b, groups, n_bootstrap=N_BOOTSTRAP, seed=SEED):
+    """AUC(a) - AUC(b) on the same observations, with a paired bootstrap over people.
+
+    p is one-sided for "a beats b": the share of bootstrap differences at or below zero, with the
+    usual +1 correction.
+    """
+    y = np.asarray(y)
+    scores_a, scores_b = np.asarray(scores_a, dtype=float), np.asarray(scores_b, dtype=float)
+    groups = np.asarray(groups)
+    people = np.unique(groups)
+    index_by_person = {person: np.flatnonzero(groups == person) for person in people}
+    rng = np.random.default_rng(seed)
+    differences = []
+    for _ in range(n_bootstrap):
+        sample = np.concatenate([index_by_person[p] for p in rng.choice(people, len(people))])
+        if len(np.unique(y[sample])) == 2:
+            differences.append(
+                roc_auc_score(y[sample], scores_a[sample]) - roc_auc_score(y[sample], scores_b[sample])
+            )
+    differences = np.array(differences)
+    return {
+        "auc_a": float(roc_auc_score(y, scores_a)),
+        "auc_b": float(roc_auc_score(y, scores_b)),
+        "difference": float(roc_auc_score(y, scores_a) - roc_auc_score(y, scores_b)),
+        "difference_ci95": [
+            float(np.percentile(differences, 2.5)),
+            float(np.percentile(differences, 97.5)),
+        ],
+        "p_a_not_better": float((np.sum(differences <= 0) + 1) / (len(differences) + 1)),
+        "n_bootstrap": int(len(differences)),
     }
 
 
@@ -172,7 +246,11 @@ def evaluate(
     """
     model = logistic_model() if model is None else model
     X, y, groups = np.asarray(X, dtype=float), np.asarray(y).astype(int), np.asarray(groups)
-    people, person_y = person_labels(y, groups)
+    within = labels_vary_within_people(y, groups)
+    if within:
+        people, person_y = np.unique(groups), None
+    else:
+        people, person_y = person_labels(y, groups)
     development, test = locked_split(people, person_y, seed=seed)
     in_dev = np.isin(groups, development)
     scores = cross_validated_scores(model, X[in_dev], y[in_dev], groups[in_dev], seed=seed)
@@ -180,12 +258,21 @@ def evaluate(
     youden, youden_index = youden_threshold(y[in_dev], scores)
     cv_auc = auc_with_ci(y[in_dev], scores, groups[in_dev], n_bootstrap, seed)
     result = {
+        "design": "within_person" if within else "between_person",
         "n_people": {"development": int(len(development)), "test": int(len(test))},
+        "n_observations": {"development": int(in_dev.sum()), "test": int((~in_dev).sum())},
         "cross_validation": {
             **cv_auc,
             "permutation_test": (
                 permutation_test(
-                    model, X[in_dev], y[in_dev], groups[in_dev], cv_auc["auc"], n_permutations, seed
+                    model,
+                    X[in_dev],
+                    y[in_dev],
+                    groups[in_dev],
+                    cv_auc["auc"],
+                    n_permutations,
+                    seed,
+                    within_person=within,
                 )
                 if n_permutations
                 else None

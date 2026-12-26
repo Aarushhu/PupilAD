@@ -92,6 +92,38 @@ removes the shared part of each person's signal.
 - The current task battery has no oddball task.
 - The LCEI has not been tested against any diagnosis.
 
+## Load decoding and peak dilation (rubric rows 4 and 7)
+
+`pupilad load-decoding` asks whether the pupil features of a single ds003838 trial tell
+memorizing from listening (row 4), and whether they do better than peak dilation alone (row 7).
+It uses the shared evaluation code:
+- the locked 80/20 split by person (32 development people, 4,054 trials; 9 test people kept
+  closed);
+- 5-fold cross-validation grouped by person;
+- a CI that resamples people;
+- a chance level from shuffling labels within each person.
+
+The main model is logistic regression on the 9 trial features that describe the response.
+Baseline diameter (measured after the instruction, so partly anticipation) and data quality
+are left out, as decided before the run.
+
+| Model | Cross-validated AUC [95% CI] | Chance | p |
+|---|---|---|---|
+| Response features (main) | 0.71 [0.68, 0.74] | 0.50 | 0.005 |
+| All 11 trial features | 0.71 [0.67, 0.74] | 0.50 | 0.005 |
+| Peak dilation alone | 0.59 [0.56, 0.63] | 0.50 | 0.005 |
+
+- **Row 4 is not met.** The AUC of 0.71 is below the 0.80 target, but well above chance and
+  similar at 5, 9 and 13 digits (0.69, 0.73, 0.70). At the 85% sensitivity threshold,
+  specificity is 0.37.
+- **Row 7 is met.** The response features beat peak dilation by 0.12 [0.08, 0.15], paired
+  bootstrap p = 0.0005, against a target of 0.05.
+- **What drives the model:** the largest standardized coefficients are drift (the pupil keeps
+  rising through the sequence), recovery slope and lower variability. Peak dilation adds almost
+  nothing once these are in.
+
+Results are in `results/ds003838/row4_load_decoding.json` and `row7_vs_peak_dilation.json`.
+
 ## Synthetic verification (rubric row 5)
 
 The real datasets have only healthy people, so a made-up dataset with a planted effect checks
@@ -177,6 +209,7 @@ src/pupilad/
     features.py            inclusion rules and per-person features
     pupil_features.py      the 12 features for each trial and person
     validate.py            statistics, written to stats.json
+    load_decoding.py       rows 4 and 7: memorize vs listen, vs peak dilation (load-decoding)
     figures.py             the three result figures
 
   app/                     task battery app

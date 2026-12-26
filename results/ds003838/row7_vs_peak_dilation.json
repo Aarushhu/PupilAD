@@ -1,0 +1,19 @@
+{
+  "row": 7,
+  "question": "Does the full feature set beat peak dilation alone?",
+  "target": "AUC gain >= 0.05 with p < 0.05",
+  "met": true,
+  "compared": {
+    "a": "evoked",
+    "b": "peak_dilation"
+  },
+  "auc_a": 0.7088442439935386,
+  "auc_b": 0.5918611931829298,
+  "difference": 0.11698305081060878,
+  "difference_ci95": [
+    0.08382384460132965,
+    0.14987947557552297
+  ],
+  "p_a_not_better": 0.0004997501249375312,
+  "n_bootstrap": 2000
+}

@@ -1,0 +1,280 @@
+{
+  "row": 4,
+  "question": "Do single-trial pupil features tell memorize trials from listen trials?",
+  "target": "cross-validated AUC >= 0.8",
+  "met": false,
+  "n_trials": 5225,
+  "n_people": 41,
+  "trials_by_condition": {
+    "memory": 3455,
+    "control": 1770
+  },
+  "main_feature_set": "evoked",
+  "left_out_of_main": [
+    "baseline_mm",
+    "valid_ratio"
+  ],
+  "model": "logistic regression (median fill, standardized features)",
+  "feature_sets": {
+    "evoked": {
+      "design": "within_person",
+      "n_people": {
+        "development": 32,
+        "test": 9
+      },
+      "n_observations": {
+        "development": 4054,
+        "test": 1171
+      },
+      "cross_validation": {
+        "auc": 0.7088442439935386,
+        "auc_ci95": [
+          0.6760077692580821,
+          0.7400863247836809
+        ],
+        "permutation_test": {
+          "shuffled": "within each person",
+          "n_permutations": 200,
+          "chance_auc_mean": 0.49822016526329294,
+          "chance_auc_2_5_to_97_5": [
+            0.4714987944682507,
+            0.5204526029811094
+          ],
+          "p_above_chance": 0.004975124378109453
+        },
+        "at_85_sensitivity_threshold": {
+          "threshold": 0.5483920708102279,
+          "sensitivity": 0.8504847129008203,
+          "specificity": 0.3717201166180758,
+          "ppv": 0.725739739102768,
+          "npv": 0.5598243688254665,
+          "f1": 0.7831759656652362,
+          "counts": {
+            "tp": 2281,
+            "fp": 862,
+            "fn": 401,
+            "tn": 510
+          }
+        },
+        "youden_index": 0.3222645082321839,
+        "at_youden_threshold": {
+          "threshold": 0.7064608683678842,
+          "sensitivity": 0.5853840417598807,
+          "specificity": 0.7368804664723032,
+          "ppv": 0.8130502330398757,
+          "npv": 0.47621290626471974,
+          "f1": 0.6806850205939735,
+          "counts": {
+            "tp": 1570,
+            "fp": 361,
+            "fn": 1112,
+            "tn": 1011
+          }
+        }
+      },
+      "test_people": [
+        "sub-029",
+        "sub-042",
+        "sub-043",
+        "sub-070",
+        "sub-073",
+        "sub-077",
+        "sub-080",
+        "sub-087",
+        "sub-088"
+      ],
+      "locked_test": null,
+      "features": [
+        "peak_dilation_mm",
+        "latency_to_peak_s",
+        "recovery_slope_mm_s",
+        "cv",
+        "auc_mm_s",
+        "drift_mm_s",
+        "rise_time_s",
+        "trough_mm",
+        "asymmetry"
+      ],
+      "auc_by_load": {
+        "5": 0.6949181822544268,
+        "9": 0.7266832326938779,
+        "13": 0.7047622737266221
+      }
+    },
+    "all_trial_features": {
+      "design": "within_person",
+      "n_people": {
+        "development": 32,
+        "test": 9
+      },
+      "n_observations": {
+        "development": 4054,
+        "test": 1171
+      },
+      "cross_validation": {
+        "auc": 0.7055287599219937,
+        "auc_ci95": [
+          0.6744138014255318,
+          0.7366465782032271
+        ],
+        "permutation_test": {
+          "shuffled": "within each person",
+          "n_permutations": 200,
+          "chance_auc_mean": 0.4990872798464225,
+          "chance_auc_2_5_to_97_5": [
+            0.4774287007868024,
+            0.5222230918573885
+          ],
+          "p_above_chance": 0.004975124378109453
+        },
+        "at_85_sensitivity_threshold": {
+          "threshold": 0.5433041655942568,
+          "sensitivity": 0.8504847129008203,
+          "specificity": 0.3680758017492711,
+          "ppv": 0.724587039390089,
+          "npv": 0.5573951434878587,
+          "f1": 0.7825042881646654,
+          "counts": {
+            "tp": 2281,
+            "fp": 867,
+            "fn": 401,
+            "tn": 505
+          }
+        },
+        "youden_index": 0.31064890002021905,
+        "at_youden_threshold": {
+          "threshold": 0.6840205975384642,
+          "sensitivity": 0.6196868008948546,
+          "specificity": 0.6909620991253644,
+          "ppv": 0.7967401725790988,
+          "npv": 0.4817073170731707,
+          "f1": 0.6971476510067114,
+          "counts": {
+            "tp": 1662,
+            "fp": 424,
+            "fn": 1020,
+            "tn": 948
+          }
+        }
+      },
+      "test_people": [
+        "sub-029",
+        "sub-042",
+        "sub-043",
+        "sub-070",
+        "sub-073",
+        "sub-077",
+        "sub-080",
+        "sub-087",
+        "sub-088"
+      ],
+      "locked_test": null,
+      "features": [
+        "baseline_mm",
+        "peak_dilation_mm",
+        "latency_to_peak_s",
+        "recovery_slope_mm_s",
+        "cv",
+        "auc_mm_s",
+        "drift_mm_s",
+        "rise_time_s",
+        "trough_mm",
+        "asymmetry",
+        "valid_ratio"
+      ],
+      "auc_by_load": {
+        "5": 0.6862997264743991,
+        "9": 0.7227996249962196,
+        "13": 0.7066896531685537
+      }
+    },
+    "peak_dilation": {
+      "design": "within_person",
+      "n_people": {
+        "development": 32,
+        "test": 9
+      },
+      "n_observations": {
+        "development": 4054,
+        "test": 1171
+      },
+      "cross_validation": {
+        "auc": 0.5918611931829298,
+        "auc_ci95": [
+          0.5601067985882511,
+          0.626185383146062
+        ],
+        "permutation_test": {
+          "shuffled": "within each person",
+          "n_permutations": 200,
+          "chance_auc_mean": 0.4961082752851859,
+          "chance_auc_2_5_to_97_5": [
+            0.47698913418035804,
+            0.5166231781143266
+          ],
+          "p_above_chance": 0.004975124378109453
+        },
+        "at_85_sensitivity_threshold": {
+          "threshold": 0.6051579921508617,
+          "sensitivity": 0.8501118568232662,
+          "specificity": 0.24489795918367346,
+          "ppv": 0.6875753920386007,
+          "npv": 0.45528455284552843,
+          "f1": 0.7602534178059352,
+          "counts": {
+            "tp": 2280,
+            "fp": 1036,
+            "fn": 402,
+            "tn": 336
+          }
+        },
+        "youden_index": 0.15047351634805417,
+        "at_youden_threshold": {
+          "threshold": 0.630241522447846,
+          "sensitivity": 0.7080536912751678,
+          "specificity": 0.4424198250728863,
+          "ppv": 0.7128378378378378,
+          "npv": 0.4366906474820144,
+          "f1": 0.7104377104377104,
+          "counts": {
+            "tp": 1899,
+            "fp": 765,
+            "fn": 783,
+            "tn": 607
+          }
+        }
+      },
+      "test_people": [
+        "sub-029",
+        "sub-042",
+        "sub-043",
+        "sub-070",
+        "sub-073",
+        "sub-077",
+        "sub-080",
+        "sub-087",
+        "sub-088"
+      ],
+      "locked_test": null,
+      "features": [
+        "peak_dilation_mm"
+      ],
+      "auc_by_load": {
+        "5": 0.5622966553097558,
+        "9": 0.6191846692002944,
+        "13": 0.5969912541525826
+      }
+    }
+  },
+  "main_model_coefficients_dev": {
+    "peak_dilation_mm": -0.013,
+    "latency_to_peak_s": 0.137,
+    "recovery_slope_mm_s": 0.319,
+    "cv": -0.299,
+    "auc_mm_s": 0.229,
+    "drift_mm_s": 0.403,
+    "rise_time_s": 0.139,
+    "trough_mm": 0.058,
+    "asymmetry": 0.044
+  }
+}

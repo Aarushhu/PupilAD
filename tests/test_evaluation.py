@@ -99,3 +99,64 @@ def test_shuffling_keeps_each_person_on_one_label():
     shuffled = shuffle_person_labels(y, groups, np.random.default_rng(0))
     names, labels = person_labels(shuffled, groups)
     assert labels.sum() == 10
+
+
+def within_people(n, shift, seed, trials=20):
+    """Every person has trials of both labels; feature 0 carries the label when shift > 0."""
+    rng = np.random.default_rng(seed)
+    groups = np.repeat([f"P{i:03d}" for i in range(n)], trials)
+    y = np.tile(np.repeat([0, 1], trials // 2), n)
+    X = rng.normal(0, 1, (len(y), 3))
+    X += rng.normal(0, 2, (n, 1)).repeat(trials, axis=0)  # person offsets, unrelated to label
+    X[:, 0] += shift * y
+    return X, y, groups
+
+
+def test_within_person_design_is_detected_and_keeps_people_together():
+    X, y, groups = within_people(30, 1.5, seed=1)
+    result, _ = evaluate(X, y, groups, n_bootstrap=50, n_permutations=10)
+    assert result["design"] == "within_person"
+    test = set(result["test_people"])
+    assert len(test) == 6 and result["n_observations"]["test"] == 6 * 20
+    assert result["cross_validation"]["auc"] > 0.7
+    chance = result["cross_validation"]["permutation_test"]
+    assert chance["shuffled"] == "within each person"
+    assert chance["p_above_chance"] == pytest.approx(1 / 11)
+
+
+def test_within_person_shuffle_gives_chance():
+    X, y, groups = within_people(30, 0.0, seed=2)
+    result, _ = evaluate(X, y, groups, n_bootstrap=50, n_permutations=20)
+    assert 0.35 < result["cross_validation"]["permutation_test"]["chance_auc_mean"] < 0.65
+
+
+def test_shuffle_within_people_keeps_each_persons_label_counts():
+    from pupilad.evaluation import shuffle_within_people
+
+    _, y, groups = within_people(5, 0.0, seed=3)
+    shuffled = shuffle_within_people(y, groups, np.random.default_rng(0))
+    for person in np.unique(groups):
+        assert shuffled[groups == person].sum() == y[groups == person].sum()
+    assert not np.array_equal(shuffled, y)
+
+
+def test_paired_auc_difference_finds_a_better_score_and_not_an_equal_one():
+    from pupilad.evaluation import paired_auc_difference
+
+    rng = np.random.default_rng(4)
+    groups = np.repeat([f"P{i:02d}" for i in range(40)], 10)
+    y = np.tile([0, 1], 200)
+    weak = rng.normal(0, 1, 400) + 0.3 * y
+    strong = weak + 1.0 * y
+    better = paired_auc_difference(y, strong, weak, groups, n_bootstrap=300)
+    assert better["difference"] > 0.1 and better["p_a_not_better"] < 0.01
+    same = paired_auc_difference(y, weak, weak, groups, n_bootstrap=300)
+    assert same["difference"] == 0 and same["p_a_not_better"] == 1.0
+
+
+def test_logistic_model_fills_missing_values():
+    from pupilad.evaluation import logistic_model
+
+    X = np.array([[0.0, 1.0], [1.0, np.nan], [0.2, 0.9], [0.9, 0.1]] * 5)
+    y = np.array([0, 1, 0, 1] * 5)
+    assert logistic_model().fit(X, y).predict_proba(X).shape == (20, 2)
