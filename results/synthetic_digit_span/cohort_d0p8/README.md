@@ -2,7 +2,7 @@
 
 **Every person in this dataset is computer-generated. No real person's recording is included.**
 
-- Generator: `src/pupilad/synthetic/digit_span.py`, SHA-256 fingerprint `42188967a92ddccb` (first 16 characters, line endings normalized)
+- Generator: `src/pupilad/synthetic/digit_span.py`, SHA-256 fingerprint `270be4a60760f57d` (first 16 characters, line endings normalized)
 - Command: `pupilad synthetic-digitspan --out <folder> --n-per-group 40 --effect-d 0.8 --seed 102`
 - The same command always produces the same files; compare them with `checksums.sha256`.
 

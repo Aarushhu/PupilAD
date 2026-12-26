@@ -73,7 +73,7 @@ The same command always writes the same files. Each cohort folder here keeps the
 
 The recordings themselves (1.7 GB per cohort) are not in git; regenerate them and compare against
 `checksums.sha256`. On 25 Dec 2026 the three cohorts were generated twice, and all 242 data files
-per cohort were identical. The generator's fingerprint is `42188967a92ddccb`, from commit `70f4195`.
+per cohort were identical. The generator's fingerprint is `270be4a60760f57d`, from commit `3d1c678` (files written with LF line endings so the checksums verify on any OS).
 
 ## Limits
 

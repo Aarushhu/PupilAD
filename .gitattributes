@@ -1,0 +1,2 @@
+# Synthetic dataset metadata: keep exact bytes so sha256sum -c works on every OS.
+results/synthetic_digit_span/cohort_*/** -text
