@@ -104,6 +104,10 @@ reproduces exactly on those draws.
 | Recall accuracy alone (behaviour planted) | 0.51 | **0.65** | 0.48 |
 | Change 3: 4 index features + recall accuracy | 0.58 | 0.62 | 0.50 |
 
+A normative Isolation Forest (redesign change 5) learns what healthy people look like from the
+training fold and flags anyone unusual. It gives 0.54 for amnestic MCI, 0.54 for multi-domain
+MCI and 0.51 with no change, below v1.
+
 Each change helps the profile it targets, a little. None comes near 0.85. Behaviour uses
 Granholm et al. (2017) Table 1 maximum forward span (d = 0.16 amnestic, 0.69 multi-domain), and
 digit span was one of the tests used to define MCI in that study. Results are in

@@ -57,6 +57,25 @@ class CleanTrace:
     valid_fraction: float
 
 
+def thin_samples(samples, input_rate_hz):
+    """Keep every n-th sample of each eye, as a camera at `input_rate_hz` would record.
+
+    Used for the 30 Hz robustness check (ELN rubric row 9): webcams record at about 30 frames per
+    second. Everything after this step is unchanged; cleaning still interpolates onto the same
+    120 Hz grid, low-passes at 4 Hz and steps down to 20 Hz. This tests the sampling rate only,
+    not the lower precision of a webcam.
+    """
+    step = SAMPLE_RATE_HZ / input_rate_hz
+    if step < 1 or abs(step - round(step)) > 1e-9:
+        raise ValueError(f"input rate must divide {SAMPLE_RATE_HZ:g} Hz, got {input_rate_hz:g}")
+    step = int(round(step))
+    if step == 1:
+        return samples
+    samples = samples.sort_values("t", kind="stable")
+    position = samples.groupby("eye").cumcount()
+    return samples[position % step == 0]
+
+
 def clean_eye(samples):
     samples = samples.sort_values("t").drop_duplicates("t")
     diameter = samples["diam"].to_numpy(dtype=float)
@@ -182,9 +201,9 @@ def quality_summary(subject, participants, eye_id, trace, trials):
     }
 
 
-def preprocess_subject(subject):
+def preprocess_subject(subject, input_rate_hz=SAMPLE_RATE_HZ):
     participants = load_ds003838_participants()
-    samples = load_ds003838_samples(subject)
+    samples = thin_samples(load_ds003838_samples(subject), input_rate_hz)
     traces_by_eye = {
         eye_id: clean_eye(eye_samples)
         for eye_id, eye_samples in samples.groupby("eye")
@@ -207,9 +226,15 @@ def preprocess_subject(subject):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pupilad preprocess")
     parser.add_argument("--subjects", nargs="*")
+    parser.add_argument(
+        "--input-rate-hz",
+        type=float,
+        default=SAMPLE_RATE_HZ,
+        help="keep only this many samples per second per eye (30 for the webcam-rate check)",
+    )
     args = parser.parse_args(argv)
     for subject in args.subjects or subjects_with_samples():
-        print(json.dumps(preprocess_subject(subject)), flush=True)
+        print(json.dumps(preprocess_subject(subject, args.input_rate_hz)), flush=True)
 
 
 if __name__ == "__main__":

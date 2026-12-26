@@ -16,6 +16,8 @@ v1 result, the cause, the single change made, and the v2 result.
 | 1 | 26 Dec 2026 | 4 Load decoding (AUC ≥ 0.80) | 0.71 [0.68, 0.74], one trial at a time (`94b3cef`) | One trial is 2–3 s of a noisy signal | Score sets of trials: average the unchanged model's out-of-fold scores over k trials of the same person and condition | **k = 5: 0.83 [0.78, 0.88]**, chance 0.50, p = 0.005. Curve: k = 1, 2, 3, 5, 10 → 0.71, 0.76, 0.79, 0.83, 0.86 | Yes at k = 5 (CI lower bound 0.78) |
 | 2 | 26 Dec 2026 | 6 Simulated MCI (AUC ≥ 0.85) | 0.56 amnestic, 0.58 multi-domain; 4 index features (`b06615a`) | 3 of the 4 features carry no planted change and add noise | Score only the feature the literature predicts: low-load effort for amnestic MCI, load slope for multi-domain MCI | Amnestic: **0.65** (paired median gain +0.04, better in 66% of draws). Multi-domain: 0.52 (no gain) | No |
 | 3 | 26 Dec 2026 | 6 Simulated MCI (AUC ≥ 0.85) | as above | One measure with d ≈ 0.46 caps the AUC near 0.63 | Add behaviour: patients also recall fewer digits (Granholm 2017 Table 1: d = 0.16 amnestic, 0.69 multi-domain); model gets the 4 index features plus recall accuracy | Amnestic: 0.58 (+0.02). Multi-domain: **0.62** (+0.03, better in 64% of draws); behaviour alone 0.65 | No |
+| 4 | 26 Dec 2026 | 4 Load decoding | 0.71 (1 trial), 0.83 (5 trials), logistic regression | A linear model on 9 summary numbers may miss patterns | Nonlinear and time-course models: gradient boosting (same features), logistic regression on 1 s bins of the time course, a small BiLSTM on the whole time course | Gradient boosting 0.711 / 0.847; time-course logistic 0.715 / 0.844; BiLSTM 0.708 / 0.834 (1 / 5 trials). Paired differences from v1: −0.001 to +0.006, all CIs include 0 | No gain; keep logistic regression |
+| 5 | 26 Dec 2026 | 6 Simulated MCI | 0.56 / 0.58 | A screening tool compares people with a healthy reference, not with labelled patients | Normative Isolation Forest: fitted on the training fold's healthy people only, flags unusual people | 0.54 / 0.54 (lower than v1 in about 6 of 10 draws) | No gain; keep v1 |
 
 ## Notes on each change
 
@@ -43,6 +45,26 @@ v1 result, the cause, the single change made, and the v2 result.
 - **Caveat:** Granholm et al. used digit span among the tests that define MCI, so the
   behavioural gap is partly built into their groups.
 - **Results:** `results/simulated_mci/v2_summary.csv` and `v2_runs.csv`.
+
+**4. Nonlinear and time-course models (row 4)**
+- **Setup:** all models use the same 32 development people, the same folds and the same trial
+  sets as v1. Gradient boosting and the BiLSTM settings were fixed in advance (shallow trees;
+  16 hidden units, 20 epochs).
+- **Result:** reading the whole pupil curve gives the same answer as 9 summary numbers, so the
+  summary features already capture what separates memorizing from listening.
+- **Limits of the BiLSTM result:** it took 56 minutes on CPU, so it has no permutation test, and
+  its CI uses 200 bootstrap resamples. Results: `results/ds003838/row4_v2_models.json`.
+
+**5. Isolation Forest (row 6)**
+- **Why it was tried:** a normative model is the realistic screening design.
+- **Result:** with 16 healthy training people per fold and a small one-directional change, it
+  does worse than the classifier. Results: `results/simulated_mci/v2_summary.csv`.
+
+## Checks that are not redesigns
+
+- **Row 9 (30 Hz):** the v1 and v2 models rerun on the same recordings at a quarter of the
+  sampling rate show no drop (row 4: −0.001; row 6: −0.02 to 0.00). See
+  `results/sampling_rate/`.
 
 ## Still to try (one at a time)
 

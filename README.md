@@ -132,7 +132,15 @@ trial. Averaging the same model's out-of-fold scores over sets of trials gives:
 Chance is 0.50 for every set size (p = 0.005). Row 4 is met at 5 trials. The set size was
 chosen after seeing the curve, which is recorded in [`results/redesign_log.md`](results/redesign_log.md).
 
-Results are in `results/ds003838/row4_load_decoding.json`, `row4_v2_multi_trial.json` and
+**Nonlinear models (redesign change 4):** none beats logistic regression. On the same people,
+folds and trials:
+- gradient boosting: 0.71 for 1 trial, 0.85 for 5 trials;
+- logistic regression on the time course: 0.72 and 0.84;
+- a small BiLSTM reading the whole pupil curve: 0.71 and 0.83.
+
+All paired differences from v1 include zero.
+
+Results are in `results/ds003838/row4_load_decoding.json`, `row4_v2_multi_trial.json`, `row4_v2_models.json` and
 `row7_vs_peak_dilation.json`.
 
 ## Simulated MCI on real recordings (rubric row 6)
@@ -160,6 +168,17 @@ scores the LC Effort Index against the answer key. It repeats this 50 times per 
 
   Neither reaches 0.85.
 - Details and assumptions are in [`results/simulated_mci/`](results/simulated_mci/).
+
+## 30 Hz check (rubric row 9)
+
+Webcams record at about 30 Hz. `pupilad preprocess --input-rate-hz 30` keeps every 4th sample of
+the ds003838 recordings and runs the unchanged pipeline. On the same people, trials and splits:
+- **row 4:** AUC 0.711 → 0.712 for 1 trial, and 0.834 → 0.836 for 5 trials;
+- **row 6:** median drop between −0.02 and 0.00 at every planted size.
+
+**Row 9 (drop ≤ 0.05) is met.** The task-evoked pupil response is slow (the pipeline keeps
+changes below 4 Hz), so 30 samples a second capture it fully. This checks the sampling rate
+only, not webcam image quality. See [`results/sampling_rate/`](results/sampling_rate/).
 
 ## Synthetic verification (rubric row 5)
 
@@ -227,6 +246,7 @@ results/
   synthetic_sweep/         effect size x sample size sweep for row 5, fast-mode check
   simulated_mci/           row 6: simulated MCI on real ds003838 recordings
   redesign_log.md          every v1 -> v2 change, with before and after
+  sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -250,6 +270,8 @@ src/pupilad/
     validate.py            statistics, written to stats.json
     load_decoding.py       rows 4 and 7: memorize vs listen, vs peak dilation (load-decoding)
     simulated_mci.py       row 6: simulated MCI on real recordings (simulated-mci)
+    model_comparison.py    row 4: nonlinear and time-course models (model-comparison)
+    sampling_rate.py       row 9: 30 Hz vs 120 Hz (sampling-rate)
     figures.py             the three result figures
 
   app/                     task battery app
@@ -290,6 +312,7 @@ src/pupilad/
 
   model/
     lstm.py                LSTM definition and score-to-risk-tier mapping
+    nonlinear.py           gradient boosting, time-course BiLSTM, normative Isolation Forest
 
   validation/
     benchmarks.py          published reference values and ADNI CSF summary

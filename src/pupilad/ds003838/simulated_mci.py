@@ -39,6 +39,9 @@ each comparison is paired:
   probability that lowers that person's recall share by this amount. The model gets the four
   index features plus recall accuracy. Caveat: Granholm et al. used digit span among the tests
   that define MCI, so this behavioural gap is partly built into their groups.
+- change 4, Isolation Forest: instead of learning patient vs healthy, learn what healthy people
+  look like (training-fold healthy people only) and flag anyone unusual, as a normative
+  screening tool would.
 """
 
 import argparse
@@ -55,6 +58,7 @@ from pupilad.ds003838.preprocess import digit_window_means
 from pupilad.ds003838.pupil_features import TRACE_TIMES, digit_span_trial_features
 from pupilad.evaluation import evaluate, paired_auc_difference
 from pupilad.index.lcei import ds003838_trial_table, fit_reference, score
+from pupilad.model.nonlinear import NormativeIsolationForest
 from pupilad.paths import RESULTS_DIR
 from pupilad.synthetic.digit_span import EFFECT_COV_MM2, LOADS, evoked_course
 from pupilad.synthetic.score import INDEX_FEATURES
@@ -131,9 +135,13 @@ def peak_contrast(trial_features):
     return (means["memory"] - means["control"]).rename("peak_dilation_contrast")
 
 
-def load_real_data():
-    quality = mark_inclusion(load_ds003838_quality())
-    subjects = quality.loc[quality["included"], "subject"].tolist()
+def load_real_data(subjects=None):
+    """Cleaned data of the people who pass quality control, or of `subjects` if given (used to
+    keep the same people when comparing sampling rates, rubric row 9)."""
+    if subjects is None:
+        quality = mark_inclusion(load_ds003838_quality())
+        subjects = quality.loc[quality["included"], "subject"].tolist()
+    subjects = sorted(subjects)
     trials = load_ds003838_trials(subjects)
     traces = load_ds003838_traces(subjects)
     by_subject = {s: trials[trials["subject"] == s].reset_index(drop=True) for s in subjects}
@@ -200,8 +208,10 @@ def run_one(job):
     return row
 
 
-def cv_auc(table, columns):
-    result, _ = evaluate(table[columns], table["y"], table.index, n_bootstrap=0, n_permutations=0)
+def cv_auc(table, columns, model=None):
+    result, _ = evaluate(
+        table[columns], table["y"], table.index, model=model, n_bootstrap=0, n_permutations=0
+    )
     return result["cross_validation"]["auc"]
 
 
@@ -234,11 +244,16 @@ def run_one_v2(job):
         table = table.dropna(subset=INDEX_FEATURES)
         if name == "pupil":
             row["v1_lcei_auc"] = cv_auc(table, INDEX_FEATURES)
+            # v2 change 4: a normative Isolation Forest (healthy training people only).
+            row["isolation_forest_auc"] = cv_auc(table, INDEX_FEATURES, NormativeIsolationForest())
             for target_profile, feature in TARGETED_FEATURE.items():
                 row[f"targeted_{feature}_auc"] = cv_auc(table, [feature])
         else:
             row["behaviour_only_auc"] = cv_auc(table, [ACCURACY])
             row["pupil_plus_behaviour_auc"] = cv_auc(table, [*INDEX_FEATURES, ACCURACY])
+            row["isolation_forest_pupil_plus_behaviour_auc"] = cv_auc(
+                table, [*INDEX_FEATURES, ACCURACY], NormativeIsolationForest()
+            )
     return row
 
 
@@ -320,8 +335,13 @@ def main(argv=None):
     parser.add_argument("--workers", type=int, default=7)
     parser.add_argument("--out", type=Path, default=RESULTS)
     parser.add_argument("--v2", action="store_true", help="v2 changes 2 and 3 (targeted, behaviour)")
+    parser.add_argument("--subjects-from", type=Path, help="quality.csv whose included people to use")
     args = parser.parse_args(argv)
-    data = load_real_data()
+    subjects = None
+    if args.subjects_from:
+        quality = pd.read_csv(args.subjects_from)
+        subjects = quality.loc[quality["included"], "subject"].tolist()
+    data = load_real_data(subjects)
     if args.v2:
         with ProcessPoolExecutor(args.workers, initializer=_init, initargs=(data,)) as pool:
             runs = pd.DataFrame(list(pool.map(run_one_v2, jobs_v2())))
