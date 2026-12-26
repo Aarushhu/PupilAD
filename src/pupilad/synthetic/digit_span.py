@@ -260,6 +260,15 @@ def generator_fingerprint():
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def write_text_lf(path, text):
+    """Write UTF-8 text with LF line endings, so the files are byte-identical on every OS."""
+    Path(path).write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+
+
+def write_tsv(table, path):
+    table.to_csv(path, sep="\t", index=False, lineterminator="\n")
+
+
 def generate(out, settings):
     """Write a complete synthetic cohort to `out`. The same settings always give the same files."""
     out = Path(out)
@@ -284,12 +293,12 @@ def generate(out, settings):
         ):
             folder = out / "raw" / subject / kind
             folder.mkdir(parents=True, exist_ok=True)
-            table.to_csv(folder / f"{subject}_task-memory_{name}.tsv", sep="\t", index=False)
-    pd.DataFrame(participants).to_csv(out / "raw" / "participants.tsv", sep="\t", index=False)
-    pd.DataFrame(truth).to_csv(out / "ground_truth.tsv", sep="\t", index=False)
+            write_tsv(table, folder / f"{subject}_task-memory_{name}.tsv")
+    write_tsv(pd.DataFrame(participants), out / "raw" / "participants.tsv")
+    write_tsv(pd.DataFrame(truth), out / "ground_truth.tsv")
     settings_dict = {**asdict(settings), "planted_mm": settings.planted_mm}
-    (out / "generator_settings.json").write_text(json.dumps(settings_dict, indent=2))
-    (out / "README.md").write_text(data_card(settings))
+    write_text_lf(out / "generator_settings.json", json.dumps(settings_dict, indent=2) + "\n")
+    write_text_lf(out / "README.md", data_card(settings))
     write_checksums(out)
     return out
 
@@ -307,7 +316,7 @@ def write_checksums(out):
         f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(out).as_posix()}"
         for p in paths
     ]
-    (out / "checksums.sha256").write_text("\n".join(lines) + "\n")
+    write_text_lf(out / "checksums.sha256", "\n".join(lines) + "\n")
 
 
 def data_card(settings):

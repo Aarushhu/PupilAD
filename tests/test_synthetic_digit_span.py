@@ -47,3 +47,17 @@ def test_samples_look_like_pupil_labs_exports(cohort):
     rate = 1 / np.median(np.diff(samples.loc[samples["eye"] == 1, "t"]))
     assert rate == pytest.approx(120, rel=0.01)
     assert 0 < samples["blink"].mean() < 0.15
+
+
+def test_checksums_verify_and_text_files_use_lf(cohort):
+    """The listed hashes must match the files, and no text file may depend on the OS line ending."""
+    import hashlib
+
+    raw = (cohort / "checksums.sha256").read_bytes()
+    assert b"\r" not in raw
+    for line in raw.decode().splitlines():
+        digest, name = line.split("  ", 1)
+        data = (cohort / name).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == digest
+        if not name.endswith(".parquet"):
+            assert b"\r" not in data, name
