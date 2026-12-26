@@ -1,0 +1,50 @@
+[
+  {
+    "cohort": "cohort_d0",
+    "effect_d": 0.0,
+    "same_people_and_answer_key": true,
+    "people_scored_full": 72,
+    "people_scored_fast": 72,
+    "kept_trials_per_person_full": 147.1,
+    "kept_trials_per_person_fast": 146.8,
+    "full_pipeline_cv_auc": 0.217,
+    "fast_mode_cv_auc_median": 0.409,
+    "fast_mode_cv_auc_range": [
+      0.286,
+      0.549
+    ],
+    "full_auc_percentile_in_fast": 0.0
+  },
+  {
+    "cohort": "cohort_d0p8",
+    "effect_d": 0.8,
+    "same_people_and_answer_key": true,
+    "people_scored_full": 71,
+    "people_scored_fast": 71,
+    "kept_trials_per_person_full": 146.6,
+    "kept_trials_per_person_fast": 147.7,
+    "full_pipeline_cv_auc": 0.67,
+    "fast_mode_cv_auc_median": 0.575,
+    "fast_mode_cv_auc_range": [
+      0.47,
+      0.669
+    ],
+    "full_auc_percentile_in_fast": 1.0
+  },
+  {
+    "cohort": "cohort_d2",
+    "effect_d": 2.0,
+    "same_people_and_answer_key": true,
+    "people_scored_full": 69,
+    "people_scored_fast": 69,
+    "kept_trials_per_person_full": 145.9,
+    "kept_trials_per_person_fast": 145.8,
+    "full_pipeline_cv_auc": 0.802,
+    "fast_mode_cv_auc_median": 0.819,
+    "fast_mode_cv_auc_range": [
+      0.708,
+      0.906
+    ],
+    "full_auc_percentile_in_fast": 0.4
+  }
+]

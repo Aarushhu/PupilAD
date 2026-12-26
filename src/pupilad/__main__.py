@@ -12,6 +12,7 @@ COMMANDS = {
     "train": "pupilad.validation.synthetic_recovery",
     "synthetic-digitspan": "pupilad.synthetic.digit_span",
     "synthetic-score": "pupilad.synthetic.score",
+    "synthetic-sweep": "pupilad.synthetic.sweep",
     "lc-check": "pupilad.validation.lc_score",
     "lcei": "pupilad.index.lcei",
     "tau-bridge": "pupilad.adni.tau_bridge",

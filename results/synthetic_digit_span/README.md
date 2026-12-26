@@ -52,8 +52,9 @@ The model and its inputs were fixed before any synthetic results were seen.
   - each person's measured effect also carries trial-to-trial noise;
   - three of the four features carry no planted signal and add noise to the model.
 
-  Testing more effect sizes and sample sizes, and trying a model that uses fewer features, are
-  the next steps.
+  The sweep in [`../synthetic_sweep/`](../synthetic_sweep/) (480 cohorts) shows the median
+  reaches 0.95 at d = 3 for every sample size. More people narrow the spread but barely raise
+  the median.
 - **Quality control did not use the labels.** It excluded only the people who were generated
   with poor tracking (8, 9 and 11 people), from both groups.
 

@@ -111,6 +111,12 @@ The pipeline finds nothing when nothing is planted and finds both planted effect
 reach the 0.95 target. Details, including why the d = 0 AUC is below 0.5, are in
 [`results/synthetic_digit_span/`](results/synthetic_digit_span/).
 
+A sweep of 480 cohorts (d = 0 to 4; 40, 80 and 160 people per group; 20 repeats each) shows
+where the target is reached. The median AUC is 0.87–0.89 at d = 2, 0.95–0.96 at d = 3 and 0.99
+at d = 4. Sample size narrows the spread but barely moves the median, because each person's
+measured effort carries trial-to-trial noise. The sweep uses a fast mode checked against the
+full pipeline; see [`results/synthetic_sweep/`](results/synthetic_sweep/).
+
 ## Where everything is
 
 
@@ -149,6 +155,7 @@ results/
   baseline_5s/             earlier results with the 5 s baseline
   synthetic/               saved LSTM recovery runs on synthetic data only
   synthetic_digit_span/    planted-effect test (rubric row 5): answer keys, checksums, scores
+  synthetic_sweep/         effect size x sample size sweep for row 5, fast-mode check
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -203,6 +210,7 @@ src/pupilad/
     digit_span.py          computer-generated recordings with a planted effect
                            (synthetic-digitspan)
     score.py               score a synthetic cohort against its answer key (synthetic-score)
+    sweep.py               fast-mode effect size x sample size sweep (synthetic-sweep)
 
   index/
     lcei.py                LC Effort Index: effort curves, normative z-scores, combined index

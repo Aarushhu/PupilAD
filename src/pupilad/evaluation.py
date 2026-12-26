@@ -72,7 +72,10 @@ def cross_validated_scores(model, X, y, groups, n_folds=N_FOLDS, seed=SEED):
 
 
 def auc_with_ci(y, scores, groups=None, n_bootstrap=N_BOOTSTRAP, seed=SEED):
-    """AUC and a percentile bootstrap 95% CI. Resamples people when `groups` is given."""
+    """AUC and a percentile bootstrap 95% CI. Resamples people when `groups` is given.
+
+    `n_bootstrap=0` skips the CI (auc_ci95 is None), for sweeps that use repeats instead.
+    """
     y, scores = np.asarray(y), np.asarray(scores, dtype=float)
     groups = np.arange(len(y)) if groups is None else np.asarray(groups)
     people = np.unique(groups)
@@ -85,7 +88,11 @@ def auc_with_ci(y, scores, groups=None, n_bootstrap=N_BOOTSTRAP, seed=SEED):
             values.append(roc_auc_score(y[sample], scores[sample]))
     return {
         "auc": float(roc_auc_score(y, scores)),
-        "auc_ci95": [float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))],
+        "auc_ci95": (
+            [float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))]
+            if values
+            else None
+        ),
     }
 
 
