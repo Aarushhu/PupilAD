@@ -12,6 +12,7 @@ COMMANDS = {
     "load-decoding": "pupilad.ds003838.load_decoding",
     "model-comparison": "pupilad.ds003838.model_comparison",
     "sampling-rate": "pupilad.ds003838.sampling_rate",
+    "shap": "pupilad.explain.shap_row8",
     "simulated-mci": "pupilad.ds003838.simulated_mci",
     "oddball-preprocess": "pupilad.oddball.preprocess",
     "oddball-replicate": "pupilad.oddball.replicate",

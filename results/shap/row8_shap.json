@@ -1,0 +1,312 @@
+{
+  "row": 8,
+  "question": "Do effort features rank in the model's top 3 by mean |SHAP|?",
+  "not_effort": [
+    "baseline_mm",
+    "valid_ratio",
+    "asymmetry"
+  ],
+  "n_trials_explained": 4054,
+  "n_people": 32,
+  "test_people_used": false,
+  "main_model": "logistic_all_trial_features",
+  "met": true,
+  "models": {
+    "logistic_all_trial_features": {
+      "features": [
+        "baseline_mm",
+        "peak_dilation_mm",
+        "latency_to_peak_s",
+        "recovery_slope_mm_s",
+        "cv",
+        "auc_mm_s",
+        "drift_mm_s",
+        "rise_time_s",
+        "trough_mm",
+        "asymmetry",
+        "valid_ratio"
+      ],
+      "ranking": [
+        {
+          "feature": "drift_mm_s",
+          "mean_abs_shap": 0.2949148116965168
+        },
+        {
+          "feature": "trough_mm",
+          "mean_abs_shap": 0.2625581229021498
+        },
+        {
+          "feature": "recovery_slope_mm_s",
+          "mean_abs_shap": 0.2439030372792049
+        },
+        {
+          "feature": "auc_mm_s",
+          "mean_abs_shap": 0.18091787979264504
+        },
+        {
+          "feature": "baseline_mm",
+          "mean_abs_shap": 0.17351647405580634
+        },
+        {
+          "feature": "peak_dilation_mm",
+          "mean_abs_shap": 0.1619434332706499
+        },
+        {
+          "feature": "latency_to_peak_s",
+          "mean_abs_shap": 0.12494664726080151
+        },
+        {
+          "feature": "rise_time_s",
+          "mean_abs_shap": 0.0932566491866421
+        },
+        {
+          "feature": "asymmetry",
+          "mean_abs_shap": 0.04431465549973966
+        },
+        {
+          "feature": "cv",
+          "mean_abs_shap": 0.04267491354240595
+        },
+        {
+          "feature": "valid_ratio",
+          "mean_abs_shap": 0.03032247646780562
+        }
+      ],
+      "top": [
+        "drift_mm_s",
+        "trough_mm",
+        "recovery_slope_mm_s"
+      ],
+      "top_all_effort": true,
+      "direction_spearman": {
+        "baseline_mm": 0.9736212096696649,
+        "peak_dilation_mm": -0.9432698301459471,
+        "latency_to_peak_s": 0.9729291393190237,
+        "recovery_slope_mm_s": 0.9947381226999504,
+        "cv": -0.1632016032967846,
+        "auc_mm_s": 0.9893634513734753,
+        "drift_mm_s": 0.9984403992792945,
+        "rise_time_s": 0.95300359128764,
+        "trough_mm": 0.9680480135401318,
+        "asymmetry": 0.9771066494603587,
+        "valid_ratio": 0.03771393501249192
+      }
+    },
+    "logistic_evoked": {
+      "features": [
+        "peak_dilation_mm",
+        "latency_to_peak_s",
+        "recovery_slope_mm_s",
+        "cv",
+        "auc_mm_s",
+        "drift_mm_s",
+        "rise_time_s",
+        "trough_mm",
+        "asymmetry"
+      ],
+      "ranking": [
+        {
+          "feature": "drift_mm_s",
+          "mean_abs_shap": 0.28944487174277755
+        },
+        {
+          "feature": "recovery_slope_mm_s",
+          "mean_abs_shap": 0.24613427764752316
+        },
+        {
+          "feature": "cv",
+          "mean_abs_shap": 0.21361534298515122
+        },
+        {
+          "feature": "auc_mm_s",
+          "mean_abs_shap": 0.162642411656261
+        },
+        {
+          "feature": "latency_to_peak_s",
+          "mean_abs_shap": 0.11718743822454086
+        },
+        {
+          "feature": "rise_time_s",
+          "mean_abs_shap": 0.09075197650482929
+        },
+        {
+          "feature": "trough_mm",
+          "mean_abs_shap": 0.053394485371306755
+        },
+        {
+          "feature": "peak_dilation_mm",
+          "mean_abs_shap": 0.03811941477766233
+        },
+        {
+          "feature": "asymmetry",
+          "mean_abs_shap": 0.032426455368070824
+        }
+      ],
+      "top": [
+        "drift_mm_s",
+        "recovery_slope_mm_s",
+        "cv"
+      ],
+      "top_all_effort": true,
+      "direction_spearman": {
+        "peak_dilation_mm": -0.15113230693039237,
+        "latency_to_peak_s": 0.9699211031257287,
+        "recovery_slope_mm_s": 0.9946258007333713,
+        "cv": -0.9868997186262615,
+        "auc_mm_s": 0.9868412185062877,
+        "drift_mm_s": 0.9982433271712339,
+        "rise_time_s": 0.9511581107903151,
+        "trough_mm": 0.5703172480851451,
+        "asymmetry": 0.938462484930243
+      }
+    },
+    "gradient_boosting_all_trial_features": {
+      "features": [
+        "baseline_mm",
+        "peak_dilation_mm",
+        "latency_to_peak_s",
+        "recovery_slope_mm_s",
+        "cv",
+        "auc_mm_s",
+        "drift_mm_s",
+        "rise_time_s",
+        "trough_mm",
+        "asymmetry",
+        "valid_ratio"
+      ],
+      "ranking": [
+        {
+          "feature": "drift_mm_s",
+          "mean_abs_shap": 0.5130795399878636
+        },
+        {
+          "feature": "recovery_slope_mm_s",
+          "mean_abs_shap": 0.24092550148754105
+        },
+        {
+          "feature": "cv",
+          "mean_abs_shap": 0.2197957853737073
+        },
+        {
+          "feature": "trough_mm",
+          "mean_abs_shap": 0.14785217331010037
+        },
+        {
+          "feature": "latency_to_peak_s",
+          "mean_abs_shap": 0.13485988439684643
+        },
+        {
+          "feature": "baseline_mm",
+          "mean_abs_shap": 0.1262415203341671
+        },
+        {
+          "feature": "auc_mm_s",
+          "mean_abs_shap": 0.1251079000752359
+        },
+        {
+          "feature": "rise_time_s",
+          "mean_abs_shap": 0.08073800199748922
+        },
+        {
+          "feature": "asymmetry",
+          "mean_abs_shap": 0.07550943638960195
+        },
+        {
+          "feature": "peak_dilation_mm",
+          "mean_abs_shap": 0.06906399902745503
+        },
+        {
+          "feature": "valid_ratio",
+          "mean_abs_shap": 0.06885081107323295
+        }
+      ],
+      "top": [
+        "drift_mm_s",
+        "recovery_slope_mm_s",
+        "cv"
+      ],
+      "top_all_effort": true,
+      "direction_spearman": {
+        "baseline_mm": 0.7934246619770118,
+        "peak_dilation_mm": 0.46613805698640826,
+        "latency_to_peak_s": 0.2533826522230317,
+        "recovery_slope_mm_s": 0.931616337455812,
+        "cv": -0.9537909616710384,
+        "auc_mm_s": 0.7949689975526885,
+        "drift_mm_s": 0.9670494389262776,
+        "rise_time_s": 0.3330279896137934,
+        "trough_mm": 0.9119573827879516,
+        "asymmetry": 0.40093386081514176,
+        "valid_ratio": -0.0024761509022099048
+      }
+    },
+    "gradient_boosting_evoked": {
+      "features": [
+        "peak_dilation_mm",
+        "latency_to_peak_s",
+        "recovery_slope_mm_s",
+        "cv",
+        "auc_mm_s",
+        "drift_mm_s",
+        "rise_time_s",
+        "trough_mm",
+        "asymmetry"
+      ],
+      "ranking": [
+        {
+          "feature": "drift_mm_s",
+          "mean_abs_shap": 0.5142609634604426
+        },
+        {
+          "feature": "cv",
+          "mean_abs_shap": 0.26708473744285843
+        },
+        {
+          "feature": "recovery_slope_mm_s",
+          "mean_abs_shap": 0.25178108822743644
+        },
+        {
+          "feature": "latency_to_peak_s",
+          "mean_abs_shap": 0.14520538816054315
+        },
+        {
+          "feature": "auc_mm_s",
+          "mean_abs_shap": 0.1274934039307396
+        },
+        {
+          "feature": "trough_mm",
+          "mean_abs_shap": 0.12042565043137764
+        },
+        {
+          "feature": "asymmetry",
+          "mean_abs_shap": 0.0856042596789365
+        },
+        {
+          "feature": "peak_dilation_mm",
+          "mean_abs_shap": 0.0841226310449205
+        },
+        {
+          "feature": "rise_time_s",
+          "mean_abs_shap": 0.08269100885814043
+        }
+      ],
+      "top": [
+        "drift_mm_s",
+        "cv",
+        "recovery_slope_mm_s"
+      ],
+      "top_all_effort": true,
+      "direction_spearman": {
+        "peak_dilation_mm": 0.5854097044275354,
+        "latency_to_peak_s": 0.2300237885297757,
+        "recovery_slope_mm_s": 0.9208566107884611,
+        "cv": -0.9590534997828299,
+        "auc_mm_s": 0.7332961393970652,
+        "drift_mm_s": 0.966325547083032,
+        "rise_time_s": 0.43088996781236416,
+        "trough_mm": 0.7766034207016081,
+        "asymmetry": 0.2605744579895122
+      }
+    }
+  }
+}

@@ -194,6 +194,23 @@ incongruent vs neutral, each corrected with its letter-scanning baseline.
 
 See [`results/stroop/`](results/stroop/).
 
+## Explainability (rubric row 8)
+
+`pupilad shap` explains the row 4 memorize-vs-listen models with SHAP. Each development trial
+is explained by the fold model that never saw that person, and the locked test people aren't
+used. The models get all 11 trial features, so the three that are not effort (baseline size,
+data quality and eye asymmetry) have a chance to rank high. Which features count as effort was
+fixed before the run.
+
+| Model | Top 3 by mean \|SHAP\| |
+|---|---|
+| Logistic regression | drift, trough, recovery slope |
+| Gradient boosting | drift, recovery slope, cv |
+
+**Row 8 (effort features in the top 3) is met for both models.** Baseline ranks 5th–6th and
+data quality last. Signs of single features shouldn't be over-read, because several overlap
+(peak dilation, area and trough move together). See [`results/shap/`](results/shap/).
+
 ## Synthetic verification (rubric row 5)
 
 The real datasets have only healthy people, so a made-up dataset with a planted effect checks
@@ -262,6 +279,7 @@ results/
   redesign_log.md          every v1 -> v2 change, with before and after
   sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
   stroop/                  row 1: Stroop replication (Ziaka & Protopapas, OSF fxgkd)
+  shap/                    row 8: SHAP ranking of the row 4 models, figure
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -288,6 +306,7 @@ src/pupilad/
     model_comparison.py    row 4: nonlinear and time-course models (model-comparison)
     sampling_rate.py       row 9: 30 Hz vs 120 Hz (sampling-rate)
     figures.py             the three result figures
+  explain/                 row 8: SHAP (shap)
   stroop/                  row 1: Stroop loader, cleaning and replication
   oddball/                 row 1: auditory oddball loader, cleaning and replication
 
