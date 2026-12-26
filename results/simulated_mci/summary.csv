@@ -1,0 +1,7 @@
+profile,scale,repeats,lcei_auc_median,lcei_auc_2_5,lcei_auc_97_5,share_reaching_target,repeats_with_peak,peak_auc_median,gain_median,gain_2_5,gain_97_5,share_gain_met
+amnestic_mci,0.000,20,0.506,0.332,0.648,0.000,,,,,,
+amnestic_mci,1.000,70,0.557,0.295,0.848,0.029,50.000,0.469,0.117,-0.186,0.349,0.220
+amnestic_mci,2.000,20,0.744,0.468,0.905,0.150,,,,,,
+amnestic_mci,3.000,20,0.830,0.701,0.944,0.450,,,,,,
+amnestic_mci,4.000,20,0.928,0.836,0.993,0.900,,,,,,
+multi_domain_mci,1.000,50,0.576,0.339,0.777,0.000,50.000,0.516,0.031,-0.282,0.283,0.200

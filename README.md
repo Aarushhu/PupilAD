@@ -124,6 +124,27 @@ are left out, as decided before the run.
 
 Results are in `results/ds003838/row4_load_decoding.json` and `row7_vs_peak_dilation.json`.
 
+## Simulated MCI on real recordings (rubric row 6)
+
+`pupilad simulated-mci` adds the MCI change reported by Granholm et al. (2017) to the real
+recordings of a random half of the 41 ds003838 people, then runs the unchanged pipeline and
+scores the LC Effort Index against the answer key. It repeats this 50 times per profile.
+
+**Nobody in ds003838 has MCI.** These are real recordings with a simulated change.
+
+| Planted change | Median AUC [2.5–97.5%] |
+|---|---|
+| None | 0.51 [0.33, 0.65] |
+| Amnestic MCI, published size (d = 0.46 at low load) | 0.56 [0.30, 0.85] |
+| Multi-domain MCI, published size | 0.58 [0.34, 0.78] |
+| Amnestic MCI × 2 / × 3 / × 4 | 0.74 / 0.83 / 0.93 |
+
+- **Row 6 (AUC ≥ 0.85) is not met at the published effect size.** That is close to the
+  ceiling such a small group difference allows.
+- **The method finds larger changes reliably.** It needs about 3–4 times the published change
+  to reach 0.85 in most repeats.
+- Details and assumptions are in [`results/simulated_mci/`](results/simulated_mci/).
+
 ## Synthetic verification (rubric row 5)
 
 The real datasets have only healthy people, so a made-up dataset with a planted effect checks
@@ -188,6 +209,7 @@ results/
   synthetic/               saved LSTM recovery runs on synthetic data only
   synthetic_digit_span/    planted-effect test (rubric row 5): answer keys, checksums, scores
   synthetic_sweep/         effect size x sample size sweep for row 5, fast-mode check
+  simulated_mci/           row 6: simulated MCI on real ds003838 recordings
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -210,6 +232,7 @@ src/pupilad/
     pupil_features.py      the 12 features for each trial and person
     validate.py            statistics, written to stats.json
     load_decoding.py       rows 4 and 7: memorize vs listen, vs peak dilation (load-decoding)
+    simulated_mci.py       row 6: simulated MCI on real recordings (simulated-mci)
     figures.py             the three result figures
 
   app/                     task battery app

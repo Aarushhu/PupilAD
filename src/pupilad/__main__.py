@@ -10,6 +10,7 @@ COMMANDS = {
     "pupil-features": "pupilad.ds003838.pupil_features",
     "validate": "pupilad.ds003838.validate",
     "load-decoding": "pupilad.ds003838.load_decoding",
+    "simulated-mci": "pupilad.ds003838.simulated_mci",
     "train": "pupilad.validation.synthetic_recovery",
     "synthetic-digitspan": "pupilad.synthetic.digit_span",
     "synthetic-score": "pupilad.synthetic.score",

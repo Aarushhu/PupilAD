@@ -595,7 +595,13 @@ def split_half_reliability(
 
 def ds003838_trials():
     """Digit span trials from ds003838: memorize vs. listen at loads 5, 9 and 13 digits."""
-    kept = pd.read_csv(DS003838_DERIVED / "kept_trials.csv").sort_values(["subject", "trial"])
+    return ds003838_trial_table(pd.read_csv(DS003838_DERIVED / "kept_trials.csv"))
+
+
+def ds003838_trial_table(kept):
+    """LCEI trial table from kept ds003838 trials (columns subject, trial, condition, load,
+    d_end, n_recalled)."""
+    kept = kept.sort_values(["subject", "trial"])
     is_memory = kept["condition"] == "memory"
     return pd.DataFrame(
         {
