@@ -92,6 +92,25 @@ removes the shared part of each person's signal.
 - The current task battery has no oddball task.
 - The LCEI has not been tested against any diagnosis.
 
+## Synthetic verification (rubric row 5)
+
+The real datasets have only healthy people, so a made-up dataset with a planted effect checks
+that the pipeline finds a real difference and doesn't invent one. `pupilad synthetic-digitspan`
+writes 80 computer-generated people in the ds003838 file layout. Half of them get extra low-load
+effort of a chosen Cohen's d, and the answer key is kept in a separate file the pipeline never
+reads. The unchanged pipeline runs on the files, then `pupilad synthetic-score` checks the result
+against the answer key.
+
+| Planted effect | AUC [95% CI] | Chance AUC | p |
+|---|---|---|---|
+| none (d = 0) | 0.22 [0.10, 0.35] | 0.49 | 1.0 |
+| d = 0.8 | 0.67 [0.52, 0.81] | 0.48 | 0.03 |
+| d = 2.0 | 0.80 [0.67, 0.91] | 0.48 | 0.005 |
+
+The pipeline finds nothing when nothing is planted and finds both planted effects. It does not
+reach the 0.95 target. Details, including why the d = 0 AUC is below 0.5, are in
+[`results/synthetic_digit_span/`](results/synthetic_digit_span/).
+
 ## Where everything is
 
 
@@ -129,6 +148,7 @@ results/
   baseline_0p5s/           earlier results with the 0.5 s baseline
   baseline_5s/             earlier results with the 5 s baseline
   synthetic/               saved LSTM recovery runs on synthetic data only
+  synthetic_digit_span/    planted-effect test (rubric row 5): answer keys, checksums, scores
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -139,6 +159,8 @@ src/pupilad/
   signal.py                artifact masks, gap interpolation, low-pass filter
   stats.py                 effect sizes, bootstrap intervals, Holm correction,
                            repeated-measures correlation
+  evaluation.py            shared model evaluation: locked split, grouped CV, AUC, threshold,
+                           shuffled-label test
   ds003838/                public dataset analysis (all real-data results come from here)
     download.py            fetch pupil, events and behaviour files
     events.py              decode event labels into trials, conditions and digits
@@ -176,6 +198,11 @@ src/pupilad/
 
   plr/
     ingest.py              pupillary light reflex features (not used)
+
+  synthetic/
+    digit_span.py          computer-generated recordings with a planted effect
+                           (synthetic-digitspan)
+    score.py               score a synthetic cohort against its answer key (synthetic-score)
 
   index/
     lcei.py                LC Effort Index: effort curves, normative z-scores, combined index

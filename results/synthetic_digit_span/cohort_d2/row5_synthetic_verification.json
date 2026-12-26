@@ -1,0 +1,89 @@
+{
+  "cohort": "cohort_d2",
+  "effect_d": 2.0,
+  "planted_mm": 0.452990066116245,
+  "seed": 103,
+  "features": [
+    "digit_span_low_load_effort",
+    "digit_span_load_slope",
+    "digit_span_capacity_point",
+    "digit_span_efficiency"
+  ],
+  "model": "logistic regression (standardized features)",
+  "n_generated": 80,
+  "n_scored": 69,
+  "excluded_by_quality_control": {
+    "n": 11,
+    "by_group": {
+      "planted": 7,
+      "healthy": 4
+    },
+    "poor_tracking": 11
+  },
+  "n_people": {
+    "development": 55,
+    "test": 14
+  },
+  "cross_validation": {
+    "auc": 0.8023872679045093,
+    "auc_ci95": [
+      0.6696617988956699,
+      0.9058375046347794
+    ],
+    "permutation_test": {
+      "n_permutations": 200,
+      "chance_auc_mean": 0.47822281167108754,
+      "chance_auc_2_5_to_97_5": [
+        0.2758289124668435,
+        0.653978779840849
+      ],
+      "p_above_chance": 0.004975124378109453
+    },
+    "at_85_sensitivity_threshold": {
+      "threshold": 0.2238948074616708,
+      "sensitivity": 0.8846153846153846,
+      "specificity": 0.4827586206896552,
+      "ppv": 0.6052631578947368,
+      "npv": 0.8235294117647058,
+      "f1": 0.71875,
+      "counts": {
+        "tp": 23,
+        "fp": 15,
+        "fn": 3,
+        "tn": 14
+      }
+    },
+    "youden_index": 0.5079575596816975,
+    "at_youden_threshold": {
+      "threshold": 0.7141142361459274,
+      "sensitivity": 0.5769230769230769,
+      "specificity": 0.9310344827586207,
+      "ppv": 0.8823529411764706,
+      "npv": 0.7105263157894737,
+      "f1": 0.6976744186046512,
+      "counts": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 11,
+        "tn": 27
+      }
+    }
+  },
+  "test_people": [
+    "sub-S001",
+    "sub-S002",
+    "sub-S003",
+    "sub-S007",
+    "sub-S018",
+    "sub-S022",
+    "sub-S030",
+    "sub-S038",
+    "sub-S044",
+    "sub-S045",
+    "sub-S048",
+    "sub-S049",
+    "sub-S062",
+    "sub-S079"
+  ],
+  "locked_test": null
+}
