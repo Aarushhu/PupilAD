@@ -72,3 +72,13 @@ v1 result, the cause, the single change made, and the v2 result.
 - **Row 6:** check Zeeman 2023 and David 2025 for larger or different effects.
 - **Row 3:** an index without the capacity point.
 - **Row 2:** fill short blink gaps before counting missing data.
+
+## Stage 2 synthetic: forest size and the overlap count (26 Dec 2026)
+
+- **Before:** CausalForestDML with 400 trees. Row 12 per-person stability: median r 0.69–0.95,
+  not met for cognitive training, atomoxetine and placebo. Atomoxetine was analysed with 38% of
+  people inside the overlap range, and balance failed (max SMD 0.49).
+- **Change:** 2,000 trees. The 50-per-arm rule (row 11) is also applied after overlap trimming.
+- **After:** rows 10 and 12 met for all 4 interventions analysed. Atomoxetine is routed to
+  published effect sizes (32 treated inside the overlap range).
+- Synthetic data only; made after seeing the first run, so it is logged here.

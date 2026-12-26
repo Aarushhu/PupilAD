@@ -211,6 +211,17 @@ fixed before the run.
 data quality last. Signs of single features shouldn't be over-read, because several overlap
 (peak dilation, area and trough move together). See [`results/shap/`](results/shap/).
 
+## Stage 2 on synthetic data (rubric rows 10–12)
+
+The ADNI approval is not on record, so `pupilad stage2-synthetic` runs the Stage 2 method on
+1,200 made-up people. They have confounded intervention reports and planted effects on
+pTau217 change. The method is a causal forest (EconML) with an overlap check, a balance check
+and a 10-seed stability check. **Rows 10 (SMD < 0.1), 11 (≥ 50 per arm) and 12 (r ≥ 0.80)
+are met on this synthetic data.** The rare intervention is correctly sent to published effect
+sizes. Every CI covers its planted effect, and the no-effect placebo comes out null. These
+are not estimates for real interventions. See
+[`results/stage2_synthetic/`](results/stage2_synthetic/).
+
 ## Synthetic verification (rubric row 5)
 
 The real datasets have only healthy people, so a made-up dataset with a planted effect checks
@@ -280,6 +291,7 @@ results/
   sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
   stroop/                  row 1: Stroop replication (Ziaka & Protopapas, OSF fxgkd)
   shap/                    row 8: SHAP ranking of the row 4 models, figure
+  stage2_synthetic/        rows 10-12: causal forest on made-up people with planted effects
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -307,6 +319,7 @@ src/pupilad/
     sampling_rate.py       row 9: 30 Hz vs 120 Hz (sampling-rate)
     figures.py             the three result figures
   explain/                 row 8: SHAP (shap)
+  stage2/                  rows 10-12: synthetic Stage 2 (stage2-synthetic)
   stroop/                  row 1: Stroop loader, cleaning and replication
   oddball/                 row 1: auditory oddball loader, cleaning and replication
 

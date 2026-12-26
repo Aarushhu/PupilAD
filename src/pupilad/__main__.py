@@ -13,6 +13,7 @@ COMMANDS = {
     "model-comparison": "pupilad.ds003838.model_comparison",
     "sampling-rate": "pupilad.ds003838.sampling_rate",
     "shap": "pupilad.explain.shap_row8",
+    "stage2-synthetic": "pupilad.stage2.synthetic",
     "simulated-mci": "pupilad.ds003838.simulated_mci",
     "oddball-preprocess": "pupilad.oddball.preprocess",
     "oddball-replicate": "pupilad.oddball.replicate",

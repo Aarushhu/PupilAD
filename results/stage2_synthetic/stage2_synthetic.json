@@ -1,0 +1,358 @@
+{
+  "synthetic": true,
+  "note": "made-up people and planted effects; not an estimate of any real intervention",
+  "n_people": 1200,
+  "seed": 0,
+  "rows": {
+    "10_balance_met": true,
+    "11_enough_people": {
+      "exercise": true,
+      "cognitive_training": true,
+      "sleep": true,
+      "atomoxetine": false,
+      "placebo": true
+    },
+    "12_stability_met": true
+  },
+  "interventions": {
+    "exercise": {
+      "n": {
+        "treated": 538,
+        "untreated": 662
+      },
+      "row11_enough_people": true,
+      "overlap": {
+        "range": [
+          0.05,
+          0.95
+        ],
+        "share_kept": 0.9958333333333333
+      },
+      "n_after_overlap": {
+        "treated": 538,
+        "untreated": 657
+      },
+      "row10_balance": {
+        "smd_before": {
+          "age": -0.5372380924517993,
+          "female": 0.017492824829061938,
+          "education": 0.5013438172446905,
+          "apoe4": 0.01102857383805054,
+          "ptau_baseline": -0.404940144765583,
+          "cognition": 0.46926744381777646,
+          "lcei": -0.35048057431208,
+          "cognitive_training": 0.052168328865216274,
+          "sleep": 0.011968657211564199,
+          "atomoxetine": -0.03585503640715199,
+          "placebo": -0.11767257985930851
+        },
+        "smd_after": {
+          "age": 0.017690498726865643,
+          "female": 0.0828215036880433,
+          "education": -0.025955198238855386,
+          "apoe4": 0.05732848374676377,
+          "ptau_baseline": 0.046396866735081546,
+          "cognition": -0.010110846362390237,
+          "lcei": 0.016098534081972756,
+          "cognitive_training": 0.003865430674871814,
+          "sleep": -0.023076637144887172,
+          "atomoxetine": -0.0273455062801833,
+          "placebo": 0.04754067796546244
+        },
+        "max_abs_smd_before": 0.5372380924517993,
+        "max_abs_smd_after": 0.0828215036880433
+      },
+      "row10_met": true,
+      "average_effect": {
+        "estimate": -0.21232303200317826,
+        "ci95": [
+          -0.41002384138515346,
+          -0.014622222621203051
+        ],
+        "planted": -0.26282649377966766
+      },
+      "row12_stability": {
+        "n_seeds": 10,
+        "median_pair_r": 0.9719739973813135,
+        "min_pair_r": 0.9553481055209091,
+        "average_effect_by_seed": [
+          -0.21232303200317826,
+          -0.22311984643168947,
+          -0.2201421999294476,
+          -0.2257008189223835,
+          -0.20858330348249973,
+          -0.18539465330649,
+          -0.22686362057607523,
+          -0.19841591125828978,
+          -0.21569664619590045,
+          -0.2159341836636463
+        ]
+      },
+      "row12_met": true,
+      "recovery": {
+        "ci_covers_planted": true,
+        "ci_excludes_zero": true,
+        "per_person_r_with_planted": 0.8028791246480408
+      }
+    },
+    "cognitive_training": {
+      "n": {
+        "treated": 376,
+        "untreated": 824
+      },
+      "row11_enough_people": true,
+      "overlap": {
+        "range": [
+          0.05,
+          0.95
+        ],
+        "share_kept": 1.0
+      },
+      "n_after_overlap": {
+        "treated": 376,
+        "untreated": 824
+      },
+      "row10_balance": {
+        "smd_before": {
+          "age": 0.11832282473160326,
+          "female": 0.048943499120138546,
+          "education": 0.4494660085216967,
+          "apoe4": 0.02543717872209318,
+          "ptau_baseline": 0.12871516204274924,
+          "cognition": -0.20006482307768678,
+          "lcei": 0.17032929285018306,
+          "exercise": 0.05774565557563647,
+          "sleep": 0.019553113613248622,
+          "atomoxetine": 0.06634906908608945,
+          "placebo": 0.0
+        },
+        "smd_after": {
+          "age": -0.008205754458419829,
+          "female": 0.026277162019356155,
+          "education": 0.0015982925084245187,
+          "apoe4": 0.041270242802248974,
+          "ptau_baseline": -0.018242075767590526,
+          "cognition": -0.006478596384973288,
+          "lcei": -0.009513425229135576,
+          "exercise": -0.01060790859815985,
+          "sleep": -0.027809022653400104,
+          "atomoxetine": 0.0010684470380969676,
+          "placebo": -0.01998505497431924
+        },
+        "max_abs_smd_before": 0.4494660085216967,
+        "max_abs_smd_after": 0.041270242802248974
+      },
+      "row10_met": true,
+      "average_effect": {
+        "estimate": -0.06730512842721019,
+        "ci95": [
+          -0.2568083594454133,
+          0.12219810259099291
+        ],
+        "planted": -0.1
+      },
+      "row12_stability": {
+        "n_seeds": 10,
+        "median_pair_r": 0.8780397024814951,
+        "min_pair_r": 0.6610543113030928,
+        "average_effect_by_seed": [
+          -0.06730512842721019,
+          -0.09325040733429786,
+          -0.07884893598529892,
+          -0.08333975265704495,
+          -0.06545130433469919,
+          -0.08981445718353384,
+          -0.1012017069289152,
+          -0.09189788952751395,
+          -0.1011187816674552,
+          -0.09932902910835821
+        ]
+      },
+      "row12_met": true,
+      "recovery": {
+        "ci_covers_planted": true,
+        "ci_excludes_zero": false,
+        "per_person_r_with_planted": null
+      }
+    },
+    "sleep": {
+      "n": {
+        "treated": 659,
+        "untreated": 541
+      },
+      "row11_enough_people": true,
+      "overlap": {
+        "range": [
+          0.05,
+          0.95
+        ],
+        "share_kept": 1.0
+      },
+      "n_after_overlap": {
+        "treated": 659,
+        "untreated": 541
+      },
+      "row10_balance": {
+        "smd_before": {
+          "age": -0.24888158835468668,
+          "female": 0.15236947037725823,
+          "education": 0.024792457019242365,
+          "apoe4": -0.0059562861166534715,
+          "ptau_baseline": -0.04300978294676572,
+          "cognition": 0.013413858985317826,
+          "lcei": -0.046359430912692685,
+          "exercise": 0.017234742195168677,
+          "cognitive_training": 0.018229799838923935,
+          "atomoxetine": -0.12072186905123451,
+          "placebo": -0.06336950743722564
+        },
+        "smd_after": {
+          "age": -0.02999928164419733,
+          "female": 0.08112528381996488,
+          "education": -0.009691054096540542,
+          "apoe4": -0.0271338368227377,
+          "ptau_baseline": 0.018547486791764253,
+          "cognition": -0.0007738299805094148,
+          "lcei": -0.0009581470531142599,
+          "exercise": -0.04370526115241147,
+          "cognitive_training": 0.01929527501652986,
+          "atomoxetine": -0.05775655371289881,
+          "placebo": -0.03251034072243497
+        },
+        "max_abs_smd_before": 0.24888158835468668,
+        "max_abs_smd_after": 0.08112528381996488
+      },
+      "row10_met": true,
+      "average_effect": {
+        "estimate": -0.12827365192862697,
+        "ci95": [
+          -0.3152971475254352,
+          0.058749843668181256
+        ],
+        "planted": -0.18533333333333332
+      },
+      "row12_stability": {
+        "n_seeds": 10,
+        "median_pair_r": 0.9359033252908605,
+        "min_pair_r": 0.8682930373299546,
+        "average_effect_by_seed": [
+          -0.12827365192862697,
+          -0.1263054338037317,
+          -0.14642667345483149,
+          -0.12631904842006347,
+          -0.13911691354538958,
+          -0.15529761643579762,
+          -0.15391066673621848,
+          -0.148712054128078,
+          -0.16114979594367232,
+          -0.14184660444158903
+        ]
+      },
+      "row12_met": true,
+      "recovery": {
+        "ci_covers_planted": true,
+        "ci_excludes_zero": false,
+        "per_person_r_with_planted": 0.1321696481050283
+      }
+    },
+    "atomoxetine": {
+      "n": {
+        "treated": 64,
+        "untreated": 1136
+      },
+      "row11_enough_people": false,
+      "overlap": {
+        "range": [
+          0.05,
+          0.95
+        ],
+        "share_kept": 0.38083333333333336
+      },
+      "n_after_overlap": {
+        "treated": 32,
+        "untreated": 425
+      },
+      "action": "too few people inside the overlap range: use published effect sizes (plan, Step 6)"
+    },
+    "placebo": {
+      "n": {
+        "treated": 450,
+        "untreated": 750
+      },
+      "row11_enough_people": true,
+      "overlap": {
+        "range": [
+          0.05,
+          0.95
+        ],
+        "share_kept": 0.9975
+      },
+      "n_after_overlap": {
+        "treated": 450,
+        "untreated": 747
+      },
+      "row10_balance": {
+        "smd_before": {
+          "age": 0.4181052492927498,
+          "female": 0.03226193104988477,
+          "education": -0.028963778036770884,
+          "apoe4": 0.10833994394746758,
+          "ptau_baseline": 0.4757803447266584,
+          "cognition": -0.20176430785918267,
+          "lcei": 0.284724705265969,
+          "exercise": -0.12570090717467058,
+          "cognitive_training": -0.002708993256181465,
+          "sleep": -0.06697686867747558,
+          "atomoxetine": 0.06140162538517492
+        },
+        "smd_after": {
+          "age": 0.005591482113757896,
+          "female": 0.02273462384352991,
+          "education": 0.030151604958069556,
+          "apoe4": 0.024872515126013697,
+          "ptau_baseline": -0.0033456668691656407,
+          "cognition": 0.031574091630399814,
+          "lcei": -0.013269237463174594,
+          "exercise": 0.025884303961318123,
+          "cognitive_training": -0.0348379818633425,
+          "sleep": -0.014538671633627289,
+          "atomoxetine": -0.00377049981827732
+        },
+        "max_abs_smd_before": 0.4757803447266584,
+        "max_abs_smd_after": 0.0348379818633425
+      },
+      "row10_met": true,
+      "average_effect": {
+        "estimate": 0.022353201961587046,
+        "ci95": [
+          -0.17394215433098342,
+          0.2186485582541575
+        ],
+        "planted": 0.0
+      },
+      "row12_stability": {
+        "n_seeds": 10,
+        "median_pair_r": 0.9102808659874726,
+        "min_pair_r": 0.7307964404470751,
+        "average_effect_by_seed": [
+          0.022353201961587046,
+          -0.005833939594860329,
+          0.004897514813780143,
+          0.0005304725262530917,
+          0.0014109069564788015,
+          -0.008411041867699469,
+          0.010899771515331311,
+          -0.008490042176521896,
+          -0.0010339264703012245,
+          0.008070794905571544
+        ]
+      },
+      "row12_met": true,
+      "recovery": {
+        "ci_covers_planted": true,
+        "ci_excludes_zero": false,
+        "per_person_r_with_planted": null
+      }
+    }
+  }
+}
