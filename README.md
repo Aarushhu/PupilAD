@@ -180,6 +180,20 @@ the ds003838 recordings and runs the unchanged pipeline. On the same people, tri
 changes below 4 Hz), so 30 samples a second capture it fully. This checks the sampling rate
 only, not webcam image quality. See [`results/sampling_rate/`](results/sampling_rate/).
 
+## Stroop replication (rubric row 1)
+
+`pupilad stroop-preprocess` and `pupilad stroop-replicate` rerun the Ziaka & Protopapas Stroop
+study (OSF fxgkd, 42 people, EyeLink 1000 Hz) with this project's cleaning. The contrast is
+incongruent vs neutral, each corrected with its letter-scanning baseline.
+- **All 9 testable effects replicate.** The Stroop effect is +0.025 / +0.044 / +0.044 mm in
+  the single-item, sparse top-to-bottom and sparse left-to-right tasks (p = .004 / .014 / .006;
+  published p = .011 / .014 / .006). So do the scanning effect and the decrease over blocks.
+- Our block means match the authors' own table at r ≥ 0.996.
+- The dense multi-item task can't be rebuilt, because its incongruent raw file isn't in the
+  OSF archive.
+
+See [`results/stroop/`](results/stroop/).
+
 ## Synthetic verification (rubric row 5)
 
 The real datasets have only healthy people, so a made-up dataset with a planted effect checks
@@ -247,6 +261,7 @@ results/
   simulated_mci/           row 6: simulated MCI on real ds003838 recordings
   redesign_log.md          every v1 -> v2 change, with before and after
   sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
+  stroop/                  row 1: Stroop replication (Ziaka & Protopapas, OSF fxgkd)
   lcei/                    LC Effort Index reference (ds003838) and calibration
 
 src/pupilad/
@@ -273,6 +288,8 @@ src/pupilad/
     model_comparison.py    row 4: nonlinear and time-course models (model-comparison)
     sampling_rate.py       row 9: 30 Hz vs 120 Hz (sampling-rate)
     figures.py             the three result figures
+  stroop/                  row 1: Stroop loader, cleaning and replication
+  oddball/                 row 1: auditory oddball loader, cleaning and replication
 
   app/                     task battery app
     server.py              web server, sessions, saved files, automatic analysis

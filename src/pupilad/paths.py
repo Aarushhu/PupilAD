@@ -12,3 +12,11 @@ DS003838_RESULTS = RESULTS_DIR / "ds003838"
 ADNI_RAW = DATA_DIR / "adni"
 ADNI_DERIVED = DATA_DIR / "adni" / "derived"
 ADNI_TAU_RESULTS = RESULTS_DIR / "adni_tau"
+
+STROOP_RAW = DATA_DIR / "stroop" / "raw"
+STROOP_DERIVED = DATA_DIR / "stroop" / "derived"
+STROOP_RESULTS = RESULTS_DIR / "stroop"
+
+ODDBALL_RAW = DATA_DIR / "oddball" / "raw"
+ODDBALL_DERIVED = DATA_DIR / "oddball" / "derived"
+ODDBALL_RESULTS = RESULTS_DIR / "oddball"
