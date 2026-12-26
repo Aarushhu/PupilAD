@@ -192,7 +192,7 @@ incongruent vs neutral, each corrected with its letter-scanning baseline.
 - The dense multi-item task can't be rebuilt, because its incongruent raw file isn't in the
   OSF archive.
 
-See [`results/stroop/`](results/stroop/).
+See [`results/stroop/`](results/stroop/) and the figure `row1_stroop_effect.png` (`pupilad stroop-figure`).
 
 ## Explainability (rubric row 8)
 

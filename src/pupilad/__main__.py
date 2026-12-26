@@ -19,6 +19,7 @@ COMMANDS = {
     "oddball-replicate": "pupilad.oddball.replicate",
     "stroop-preprocess": "pupilad.stroop.preprocess",
     "stroop-replicate": "pupilad.stroop.replicate",
+    "stroop-figure": "pupilad.stroop.figure",
     "train": "pupilad.validation.synthetic_recovery",
     "synthetic-digitspan": "pupilad.synthetic.digit_span",
     "synthetic-score": "pupilad.synthetic.score",
