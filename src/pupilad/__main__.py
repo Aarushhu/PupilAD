@@ -10,6 +10,8 @@ COMMANDS = {
     "pupil-features": "pupilad.ds003838.pupil_features",
     "validate": "pupilad.ds003838.validate",
     "train": "pupilad.validation.synthetic_recovery",
+    "synthetic-digitspan": "pupilad.synthetic.digit_span",
+    "synthetic-score": "pupilad.synthetic.score",
     "lc-check": "pupilad.validation.lc_score",
     "lcei": "pupilad.index.lcei",
     "tau-bridge": "pupilad.adni.tau_bridge",
