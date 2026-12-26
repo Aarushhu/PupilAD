@@ -120,8 +120,21 @@ digit span was one of the tests used to define MCI in that study. Results are in
 - **Populations and devices differ.** The reference population (men aged 56–66, handheld 30 Hz
   pupillometer) differs from ds003838 (young adults, Pupil Labs at 120 Hz).
 - **Alzheimer's disease profile not included:** no usable published task-evoked effect sizes
-  were found. El Haj et al. (2022) report absolute pupil size, with patients and controls
-  tested in different rooms.
+  were found for digit span. El Haj et al. (2022) report absolute pupil size, with patients
+  and controls tested in different rooms.
+- **Two more papers checked (26 Dec 2026). Neither gives a larger effect:**
+  - Zeeman et al. (2023), Am J Alzheimers Dis Other Demen, is a scoping review of 8 studies.
+    It found smaller task-evoked dilation in Alzheimer's dementia and no consistent difference
+    in MCI. It gives no pooled effect size, so there is nothing to plant.
+  - David et al. (2025), Brain Communications, doi:10.1093/braincomms/fcaf236 (PMC12280328):
+    an auditory oddball with 37 AD patients and 29 controls in the pupil analysis. The group
+    main effect was F(1,64) = 3.61, p = .06, partial eta^2 = 0.05, with controls larger.
+    That is d = 2 x sqrt(0.05 / 0.95) = 0.46, the same size as the Granholm amnestic-MCI
+    change. By AUC = Phi(d / sqrt 2), one measure of that size can't pass about 0.63. The
+    group x trial-type interaction was F(6,384) = 4.65, p < .001, so some trial types differ
+    more, but only box plots are given per trial type.
+  - This fits the row 5 sweep: 0.85 needs d of about 2 per person, and the published
+    group differences are under 0.5.
 
 ## Reproduce
 
