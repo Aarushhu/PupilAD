@@ -11,7 +11,7 @@ redesigns logged in [`redesign_log.md`](redesign_log.md).
 | 3 | Split-half reliability of the LC Effort Index | r ≥ 0.70 | 0.64 odd/even; 0.45 median of 200 random splits | same (decision pending) | ⬜ short |
 | 4 | Memorize vs listen from the pupil | AUC ≥ 0.80 | 0.709 (1 trial) | 0.831 [0.778, 0.878] for sets of 5 trials | ✅ met (v2) |
 | 5 | Planted effect found in synthetic data | AUC ≥ 0.95 | 0.80 at d = 2 (one cohort) | sweep: median 0.95 at d = 3, 0.87–0.89 at d = 2 | ✅ met at d = 3 |
-| 6 | Simulated MCI detected | AUC ≥ 0.85 | 0.56 / 0.58 at published effect sizes | 0.65 (targeted feature, amnestic) / 0.62 (pupil + recall, multi-domain) | ⬜ short |
+| 6 | Simulated MCI/AD detected | AUC ≥ 0.85 | 0.56 / 0.58 at published effect sizes (digit span MCI) | digit span MCI: 0.65 / 0.62; oddball AD (David 2025): 0.67–0.70; 0.85 reached at 2–3× the published change | ⬜ short |
 | 7 | Full features beat peak dilation | gain ≥ 0.05, p < .05 | +0.117 [0.084, 0.150], p = .0005 | same | ✅ met |
 | 8 | Effort features in the model's top 3 (SHAP) | top 3 | drift, trough, recovery slope (logistic); drift, recovery slope, cv (boosting) | same | ✅ met |
 | 9 | Result holds at 30 Hz | AUC drop ≤ 0.05 | −0.001 (no drop) | same | ✅ met |
@@ -29,8 +29,9 @@ redesigns logged in [`redesign_log.md`](redesign_log.md).
   A plain mean of the 4 z-scores is steadier (median 0.59 over random splits, 0.78 odd/even)
   but still short.
 - **Row 6:** published MCI and AD effects are about d = 0.5 (Granholm 2017; David 2025). A
-  single measure of that size can't pass an AUC of about 0.63. The 0.85 target needs a change
-  3–4 times the published size.
+  single measure of that size can't pass an AUC of about 0.63. Pooling the oddball's 6
+  responses reaches 0.67–0.70. The 0.85 target needs 2–3 times the published change
+  (oddball) or 3–4 times (digit span).
 
 ## Sources for each row
 
@@ -41,7 +42,7 @@ redesigns logged in [`redesign_log.md`](redesign_log.md).
 | 3 | [`lcei/stats.json`](lcei/stats.json) |
 | 4, 7 | [`ds003838/`](ds003838/) |
 | 5 | [`synthetic_digit_span/`](synthetic_digit_span/), [`synthetic_sweep/`](synthetic_sweep/) |
-| 6 | [`simulated_mci/`](simulated_mci/) |
+| 6 | [`simulated_mci/`](simulated_mci/), [`oddball/`](oddball/) |
 | 8 | [`shap/`](shap/) |
 | 9 | [`sampling_rate/`](sampling_rate/) |
 | 10–12 | [`stage2_synthetic/`](stage2_synthetic/) |

@@ -18,6 +18,7 @@ COMMANDS = {
     "oddball-preprocess": "pupilad.oddball.preprocess",
     "oddball-replicate": "pupilad.oddball.replicate",
     "oddball-figure": "pupilad.oddball.figure",
+    "oddball-simulated-ad": "pupilad.oddball.simulated_ad",
     "stroop-preprocess": "pupilad.stroop.preprocess",
     "stroop-replicate": "pupilad.stroop.replicate",
     "stroop-figure": "pupilad.stroop.figure",

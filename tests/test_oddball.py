@@ -89,3 +89,22 @@ def test_people_with_too_few_kept_tones_are_left_out():
     trials = fake_trials(n_per_group=3)
     trials.loc[trials["subject"] == "young0", "kept"] = False
     assert "young0" not in set(person_means(trials)["subject"])
+
+
+def test_simulated_ad_lowers_only_the_planted_people_and_tasks():
+    from pupilad.oddball.simulated_ad import DAVID_2025_D, FEATURES, person_table, plant
+
+    means = person_means(fake_trials(n_per_group=10))
+    table = person_table(means)
+    patients = table.index[:5]
+    planted = plant(table, patients, 1.0)
+    active = ("active", "standard")
+    drop = DAVID_2025_D * table[active].std(ddof=1)
+    assert np.allclose(planted.loc[patients, active], table.loc[patients, active] - drop)
+    assert planted.loc[table.index[5:]].equals(table.loc[table.index[5:]])
+    assert planted[("passive", "standard")].equals(table[("passive", "standard")])
+    both = plant(table, patients, 1.0, ("active", "passive"))
+    assert (
+        both.loc[patients, ("passive", "rare_3")] < table.loc[patients, ("passive", "rare_3")]
+    ).all()
+    assert len(FEATURES) == 6 and np.isclose(DAVID_2025_D, 0.459, atol=0.001)

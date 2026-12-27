@@ -82,3 +82,13 @@ v1 result, the cause, the single change made, and the v2 result.
 - **After:** rows 10 and 12 met for all 4 interventions analysed. Atomoxetine is routed to
   published effect sizes (32 treated inside the overlap range).
 - Synthetic data only; made after seeing the first run, so it is logged here.
+
+## Row 6 oddball AD profile: conservative variant (26 Dec 2026)
+
+- **Before:** the David 2025 change (d = 0.46) was planted in the active-task responses only.
+  Median AUC at the published size was 0.70.
+- **Why change:** the untouched passive responses give the model a within-person reference
+  that real AD patients may not have, if AD lowers every pupil response.
+- **Change:** added an "all tones" variant that lowers all 6 responses. Both are reported.
+- **After:** 0.67 at the published size (0.83 at ×2, 0.89 at ×3). Row 6 is still not met at
+  the published size.

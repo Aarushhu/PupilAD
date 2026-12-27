@@ -1,0 +1,116 @@
+{
+  "row": 6,
+  "profile": "Alzheimer's disease, David et al. (2025): smaller oddball pupil responses",
+  "planted_d_per_scale_1": 0.45883146774112354,
+  "n_people": 56,
+  "n_draws_per_scale": 50,
+  "target_auc": 0.85,
+  "met_at_published_size": false,
+  "variants": {
+    "all_6": "drop in active responses only; all 6 responses as features",
+    "target_only": "drop in active responses only; active target response as the feature",
+    "all_tones": "drop in all 6 responses (conservative); all 6 as features"
+  },
+  "by_scale": {
+    "0.0": {
+      "all_6": {
+        "median_auc": 0.47933884297520657,
+        "p5": 0.30454545454545456,
+        "p95": 0.6530991735537189,
+        "share_reaching_target": 0.0
+      },
+      "target_only": {
+        "median_auc": 0.40909090909090906,
+        "p5": 0.30268595041322316,
+        "p95": 0.6260330578512396,
+        "share_reaching_target": 0.0
+      },
+      "all_tones": {
+        "median_auc": 0.47933884297520657,
+        "p5": 0.30454545454545456,
+        "p95": 0.6530991735537189,
+        "share_reaching_target": 0.0
+      }
+    },
+    "1.0": {
+      "all_6": {
+        "median_auc": 0.7035123966942148,
+        "p5": 0.45661157024793386,
+        "p95": 0.8449380165289255,
+        "share_reaching_target": 0.06
+      },
+      "target_only": {
+        "median_auc": 0.6084710743801653,
+        "p5": 0.30010330578512395,
+        "p95": 0.7626033057851237,
+        "share_reaching_target": 0.0
+      },
+      "all_tones": {
+        "median_auc": 0.6652892561983471,
+        "p5": 0.3450413223140496,
+        "p95": 0.8172520661157023,
+        "share_reaching_target": 0.04
+      }
+    },
+    "2.0": {
+      "all_6": {
+        "median_auc": 0.84400826446281,
+        "p5": 0.7181818181818183,
+        "p95": 0.9517561983471075,
+        "share_reaching_target": 0.48
+      },
+      "target_only": {
+        "median_auc": 0.7530991735537189,
+        "p5": 0.6322314049586777,
+        "p95": 0.856198347107438,
+        "share_reaching_target": 0.06
+      },
+      "all_tones": {
+        "median_auc": 0.8305785123966942,
+        "p5": 0.6734504132231405,
+        "p95": 0.9085743801652892,
+        "share_reaching_target": 0.42
+      }
+    },
+    "3.0": {
+      "all_6": {
+        "median_auc": 0.9132231404958677,
+        "p5": 0.8176652892561983,
+        "p95": 0.9981404958677685,
+        "share_reaching_target": 0.9
+      },
+      "target_only": {
+        "median_auc": 0.8543388429752066,
+        "p5": 0.7745867768595041,
+        "p95": 0.9359504132231404,
+        "share_reaching_target": 0.52
+      },
+      "all_tones": {
+        "median_auc": 0.8915289256198347,
+        "p5": 0.7830578512396694,
+        "p95": 0.9607438016528926,
+        "share_reaching_target": 0.64
+      }
+    },
+    "4.0": {
+      "all_6": {
+        "median_auc": 0.9524793388429753,
+        "p5": 0.8524793388429751,
+        "p95": 1.0,
+        "share_reaching_target": 0.94
+      },
+      "target_only": {
+        "median_auc": 0.9225206611570248,
+        "p5": 0.868698347107438,
+        "p95": 0.9778925619834711,
+        "share_reaching_target": 0.96
+      },
+      "all_tones": {
+        "median_auc": 0.9163223140495866,
+        "p5": 0.8273760330578512,
+        "p95": 0.971694214876033,
+        "share_reaching_target": 0.84
+      }
+    }
+  }
+}

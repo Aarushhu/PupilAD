@@ -65,3 +65,37 @@ The files don't say. The data point clearly to **type 2 = target (1000 Hz)** and
 
 This is an inference, so it should be confirmed with the authors before the poster names
 them.
+
+## Row 6 on a second task: simulated Alzheimer's profile
+
+`pupilad oddball-simulated-ad` plants the David et al. (2025) change into the real older-adult
+recordings: smaller oddball responses, d = 0.46. It then checks whether it can be detected.
+- 56 older adults, and each draw labels a random half "patients".
+- Each of their tone responses is lowered by d × the between-person SD of that response.
+- Detection uses logistic regression on each person's 6 mean responses (passive and active ×
+  3 tones), with the shared evaluation (locked split, grouped 5-fold CV).
+- 50 draws per scale. Per-draw AUCs are in `row6_simulated_ad_runs.csv`.
+
+| Planted change | Drop in active only, 6 responses | Drop in all tones (conservative) | Active target response alone |
+|---|---|---|---|
+| none | 0.48 | 0.48 | 0.41 |
+| published (d = 0.46) | 0.70 (5–95%: 0.46–0.84) | 0.67 (0.35–0.82) | 0.61 |
+| × 2 | 0.84 | 0.83 | 0.75 |
+| × 3 | 0.91 | 0.89 | 0.85 |
+| × 4 | 0.95 | 0.92 | 0.92 |
+
+Values are median AUC over 50 draws.
+
+- **Not met at the published size** (target 0.85). It is reached at about 2–3 times the
+  published change, as on digit span. The oddball does better than digit span at the
+  published size (0.67–0.70 vs 0.56–0.65), because the change shows up in 6 related responses.
+  That assumes AD lowers every tone's response by the same d.
+- The "drop in active only" column lets the untouched passive responses act as each person's
+  own reference. The conservative column removes that advantage. It was added after the first
+  run (logged in `results/redesign_log.md`).
+- With no change planted, the single-feature AUC sits below 0.5 (0.41). This is the known
+  small-sample effect of cross-validation on a feature with no signal (see row 5), not a
+  learned pattern.
+- Caveats: 56 people is small, so single draws vary widely. The controls are healthy
+  60-year-olds, not the 70-year-olds of a clinic. One published group effect (p = .06) sets
+  the planted size.

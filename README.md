@@ -205,7 +205,13 @@ oddball (OSF xbcr5; 68 young and 66 older adults, EyeLink 1000 Hz) with this pro
 
 Two secondary effects (the overall age effect and threat in the active task) do not replicate.
 The data suggest type 2 is the target and type 3 the distractor, which is still to be
-confirmed. See [`results/oddball/`](results/oddball/) and the figure `row1_oddball_responses.png` (`pupilad oddball-figure`).
+confirmed.
+
+Row 6 on this task: the David et al. (2025) Alzheimer's change (d = 0.46) planted in the real
+older-adult recordings is detected with median AUC 0.67–0.70 (`pupilad oddball-simulated-ad`).
+The 0.85 target is reached at 2–3 times the published change.
+
+See [`results/oddball/`](results/oddball/) and the figure `row1_oddball_responses.png` (`pupilad oddball-figure`).
 
 ## Explainability (rubric row 8)
 
