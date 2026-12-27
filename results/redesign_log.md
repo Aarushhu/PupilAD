@@ -18,6 +18,8 @@ v1 result, the cause, the single change made, and the v2 result.
 | 3 | 26 Dec 2026 | 6 Simulated MCI (AUC ≥ 0.85) | as above | One measure with d ≈ 0.46 caps the AUC near 0.63 | Add behaviour: patients also recall fewer digits (Granholm 2017 Table 1: d = 0.16 amnestic, 0.69 multi-domain); model gets the 4 index features plus recall accuracy | Amnestic: 0.58 (+0.02). Multi-domain: **0.62** (+0.03, better in 64% of draws); behaviour alone 0.65 | No |
 | 4 | 26 Dec 2026 | 4 Load decoding | 0.71 (1 trial), 0.83 (5 trials), logistic regression | A linear model on 9 summary numbers may miss patterns | Nonlinear and time-course models: gradient boosting (same features), logistic regression on 1 s bins of the time course, a small BiLSTM on the whole time course | Gradient boosting 0.711 / 0.847; time-course logistic 0.715 / 0.844; BiLSTM 0.708 / 0.834 (1 / 5 trials). Paired differences from v1: −0.001 to +0.006, all CIs include 0 | No gain; keep logistic regression |
 | 5 | 26 Dec 2026 | 6 Simulated MCI | 0.56 / 0.58 | A screening tool compares people with a healthy reference, not with labelled patients | Normative Isolation Forest: fitted on the training fold's healthy people only, flags unusual people | 0.54 / 0.54 (lower than v1 in about 6 of 10 draws) | No gain; keep v1 |
+| 6 | 26 Dec 2026 | 10–12 Stage 2 (synthetic) | 400 trees: row 12 median r 0.69–0.95, not met for 3 of 5; atomoxetine analysed with 38% of people inside the overlap range (SMD 0.49) | Monte Carlo noise in a small forest; the 50-per-arm rule was only checked before trimming | 2,000 trees; the 50-per-arm rule also applied after overlap trimming | Rows 10 and 12 met for the 4 interventions analysed (SMD ≤ 0.08, r 0.88–0.97); atomoxetine routed to published effects | Yes (synthetic) |
+| 7 | 26 Dec 2026 | 6 Simulated AD on the oddball | 0.70 at the published size (drop planted in active responses only) | Untouched passive responses give the model a within-person reference real patients may not have | Conservative variant: lower all 6 responses | 0.67 (×2: 0.83, ×3: 0.89) | No |
 
 ## Notes on each change
 
@@ -68,10 +70,13 @@ v1 result, the cause, the single change made, and the v2 result.
 
 ## Still to try (one at a time)
 
-- **Row 6:** combine tasks (Stroop, oddball), each with its own published MCI effect.
-- **Row 6:** check Zeeman 2023 and David 2025 for larger or different effects.
-- **Row 3:** an index without the capacity point.
-- **Row 2:** fill short blink gaps before counting missing data.
+- **Row 2:** fill short blink gaps before counting missing data, or a 50% missing-data limit
+  with a written reason. Waiting on Aarush's decision.
+- **Row 3:** the plain mean of the 4 z features instead of the Mahalanobis index (checked: 0.78
+  odd/even, 0.59 random median vs 0.64 / 0.45). Waiting on Aarush's decision.
+- Done 26 Dec: Zeeman 2023 and David 2025 checked (no larger effect; David's AD change used for
+  the oddball profile, change 7). Combining tasks per person isn't possible, because each
+  dataset has different people.
 
 ## Stage 2 synthetic: forest size and the overlap count (26 Dec 2026)
 
