@@ -1,0 +1,210 @@
+# Analysis plan for steps 2–4 of `plan_tau_pupil.md`
+
+Written 27 Dec 2026, **before any of these datasets was scored**. This file is committed first,
+so its git date shows the measures, tests and pass/fail rules came before the results. Any change
+after scoring is a logged redesign in `results/redesign_log.md`, and the original result is kept.
+
+## Rules for all three steps
+
+- **Primary vs exploratory.** Each step has one or two primary tests, decided here. Everything
+  else is exploratory and is labelled so. No new primary test is added after seeing results.
+- **Direction fixed in advance.** Where a test has a direction, it is stated below. AUCs are
+  computed with that direction; we don't flip a score that comes out below 0.5.
+- **Seeds and resampling.** Seed 0 everywhere. CIs are percentile bootstrap, 2,000 resamples,
+  resampling people (stratified by group where there are groups). This is the same as
+  `pupilad.evaluation.auc_with_ci`.
+- **Checking the files.** Check each file's MD5 against `datasets.md` before anything else. If a
+  column described in `datasets.md` is missing or named differently, write down the mapping in
+  this file and commit it **before** computing any result.
+- **Data handling.** Raw files and per-person tables stay in `data/` (ignored by git). Only group
+  summaries, test results and figures go into `results/`. Step 0 (the adult sponsor's OK) must be
+  recorded before steps 2 and 3 are run.
+- **Wording.** A screening signal, not a diagnosis. Step 4 outputs are labelled "simulated".
+
+## Step 2: mild Alzheimer's pilot (El Haj et al. 2022; 24 AD, 24 healthy)
+
+**Data:** one row per person: group, MMSE, forward span, backward span, and mean pupil size (mm)
+for counting, forward span and backward span. There are no raw traces, so the LC Effort Index
+can't be computed. This step tests the **effort contrast** idea (hard − easy) on real patients.
+
+**Measures** (per person):
+
+| Name | Definition | Role |
+|---|---|---|
+| `rise_backward` | backward span − counting, mm | **primary** |
+| `rise_forward` | forward span − counting, mm | secondary |
+| `rise_backward_pct` | (backward − counting) / counting × 100 | sensitivity check for the setting problem (below) |
+| `counting_mm` | counting pupil size | "shortcut" check: the setting and resting size, not effort |
+| `mmse`, `span_backward` | from the file | behavioural comparisons |
+
+Subtractive contrast is primary because it is the project's convention (Mathôt et al., 2018).
+
+**Primary test.** Does `rise_backward` separate AD from healthy?
+- Direction: **smaller rise = AD**. This is the published direction (El Haj et al. 2022) and the
+  direction of David et al. (2025).
+- Report: AUC with a 95% CI; Mann–Whitney U, two-sided p; Cohen's d with a 95% CI.
+
+**Pass/fail for the primary test** (written to match the paper's Table 2, row 6):
+
+| Result | Reading |
+|---|---|
+| AUC ≥ 0.85 and the CI's lower bound > 0.5 | meets the row 6 level, on real patients |
+| 0.75 ≤ AUC < 0.85, lower bound > 0.5 | partly meets it |
+| AUC < 0.75, or the lower bound ≤ 0.5 | doesn't meet it |
+
+This is reported as a **pilot on real patients**, next to row 6. It doesn't replace row 6,
+which is the simulated-profile test on the paper's own terms.
+
+**The setting problem.** Patients were tested in a memory clinic and controls at a university,
+so lighting and setting differ between groups. Pre-registered checks:
+1. AUC of `counting_mm` alone (direction: smaller = AD). If it is **as high or higher** than the
+   primary AUC, the write-up must say the setting could explain the result.
+2. `rise_backward_pct`: if the percentage rise separates the groups much less well than the mm
+   rise (an AUC lower by more than 0.10), the write-up must say the mm result may partly reflect
+   the different resting size.
+3. Exploratory: logistic regression of group on `rise_backward` + `counting_mm`, scored by
+   leave-one-out cross-validation.
+
+**Behavioural comparisons** (exploratory):
+- AUC of MMSE alone. This is expected to be near 1, because MMSE was part of the diagnosis.
+  Report it as an upper bound, not as a fair competitor.
+- AUC of `span_backward` alone.
+- Does the pupil add to behaviour? Compare `span_backward` alone with `span_backward` +
+  `rise_backward`, each by leave-one-out cross-validation.
+
+**Outputs:** `results/patient_pilot_ad/pilot.json` (group summaries and test results only) and
+a figure of the rise by group.
+
+## Step 3: MCI visual oddball (Martínez-Flores 2026; 67 MCI, Tobii 5L, 33 Hz)
+
+**Data:** raw samples for both eyes, 120 trials per person (2 s grey mask, then a 2 s string;
+24 red targets, 96 blue distractors), plus the authors' cleaned file (5,989 accepted trials).
+There is **no healthy group**, so this step checks the pipeline on people with MCI. It does not
+classify MCI vs healthy. MCI is never compared with healthy people from another dataset, because
+the device and task would differ too.
+
+**Cleaning:**
+- The project's `clean_signal` at the native 33 Hz (100 ms padding, 0.5 s gap fill, 4 Hz
+  low-pass), on each eye.
+- Then the mean of both eyes where both are valid, otherwise the valid eye.
+- **No absolute baseline cut-off.** The 2.3 mm cut-off in ds003838 was set for young adults and
+  a different tracker.
+- **Units:** if the file gives mm, use subtractive mm. If not, use % of baseline, as in the
+  auditory oddball.
+
+**Trial measures:**
+- Baseline: the mean of the last 0.5 s of the mask, before the string appears.
+- **Response (primary):** the peak change from 0 to 2 s after the string appears. This is the
+  same window as the auditory oddball (Kim et al.).
+- Exploratory: the mean change from 0.5 to 2 s.
+
+**Rejection rules (fixed now):**
+- A trial is rejected if more than 30% of its samples (baseline plus response window) are
+  missing. This is the same limit as ds003838.
+- A person is included if at least 50% of their trials are kept and they have at least 5 kept
+  trials of each type. These are the same rules as the auditory oddball.
+
+**Primary tests:**
+1. **Targets widen the pupil more than distractors.** Per person, mean target response minus
+   mean distractor response; a one-sample t-test of that difference.
+   - Direction: target > distractor.
+   - **Pass:** two-sided p < .05 with the mean difference > 0. Report d_z with a 95% CI.
+2. **Our cleaning agrees with the authors'.** The per-person target − distractor difference from
+   our cleaning against the same difference computed from the authors' cleaned file.
+   - **Pass:** Pearson r ≥ 0.90. This is the same bar we used against the Stroop authors' table
+     (we got r ≥ 0.996 there).
+
+**Reported, not pass/fail:**
+- **Trials kept:** our share, against the authors' 74.5% (5,989 of 8,040) and the project's 85%
+  target (row 2). If ours differs from theirs by more than 10 percentage points, the write-up
+  explains why.
+- **Split-half reliability** of the target − distractor difference: odd vs even trials,
+  Spearman–Brown corrected, against the row 3 bar of 0.70.
+- **Rate:** this is real 33 Hz data, so it is a real-world counterpart to the row 9 check, which
+  down-sampled 120 Hz data.
+
+**Outputs:** `results/mci_oddball/summary.json` and a figure of the mean target and distractor
+responses (group means only).
+
+## Step 4: tau + pupil simulation
+
+**What it can show:** whether the full pipeline would find a tau–pupil link of a given size, and
+how many people a real study would need. **What it can't show:** that the link exists.
+
+### 4.1 Tau side (needs `data/adni/`)
+
+From ADNI, at each person's first plasma pTau217 draw:
+- by diagnosis (cognitively normal, MCI, dementia): n, mean and SD of log pTau217, mean and SD
+  of MMSE and age, and the diagnosis mix;
+- a regression of log pTau217 on diagnosis, MMSE and age: coefficients and residual SD.
+
+Commit these group summaries only, to `results/tau_pupil_sim/tau_side.json`. Hide any cell with
+fewer than 10 people. The rest of step 4 then runs without ADNI files.
+
+### 4.2 Pupil side
+
+- **Primary, the conservative scenario:** a pupil-rise difference of d = 0.46 between AD and
+  healthy (David et al. 2025), with MCI halfway. This is the effect size the project already
+  uses for row 6.
+- **Secondary, the large scenario:** the AD vs healthy difference observed in step 2 (El Haj et
+  al. 2022), if step 2 has been run. If step 2 shows the setting problem, this scenario is
+  reported with that warning.
+- The SD of the rise within each group comes from step 2's healthy group, or from ds003838 if
+  step 2 isn't available.
+
+### 4.3 Made-up people
+
+For each simulated person:
+1. Draw a diagnosis from the ADNI mix, then age and MMSE from the 4.1 summaries.
+2. Draw log pTau217 from the 4.1 regression.
+3. Draw the pupil rise from 4.2, given the diagnosis.
+4. Add the **assumed link**: the part of the pupil rise not explained by diagnosis is correlated
+   with the part of log pTau217 not explained by diagnosis, MMSE and age, with correlation ρ.
+   - Direction: higher tau goes with a smaller rise.
+   - Strengths: ρ = 0 (none), 0.1 (weak), 0.3 (medium), 0.5 (strong). These are Cohen's (1988)
+     conventions for r.
+
+### 4.4 The analysis, run without the answers
+
+**Primary test:** regress the pupil rise on log pTau217, adjusting for diagnosis, MMSE and age.
+The link is "found" if the tau coefficient has two-sided p < .05 in the planted direction.
+- Adjusting matters. Without it, tau and pupil would look linked even at ρ = 0, because both
+  depend on diagnosis. The plain correlation is reported too, labelled "includes the shared
+  link through diagnosis".
+- **Sample sizes:** N = 50, 100, 200, 400, 800. There are 1,000 simulated studies for each
+  combination of N and ρ (seed 0).
+
+**Pass/fail:**
+1. **No false links (must pass):** at ρ = 0, the share of studies that "find" a link must lie
+   between 3.6% and 6.4%. That is 5% ± the binomial 95% range for 1,000 studies.
+2. **Reported:** the share found (power) at each ρ and N, and the smallest N reaching 80% power
+   for each ρ.
+3. **Estimate check:** at ρ = 0.3 and N = 800, the median estimated coefficient must be within
+   20% of the planted value.
+
+**The whole pipeline:** at N = 200, for each ρ, generate 50 simulated studies as full pupil
+traces with the existing synthetic digit span generator. The planted per-person effort change
+equals the simulated pupil rise. Run preprocessing, feature extraction and the LC Effort Index,
+then the same regression with the index in place of the rise. Report the share found, next to the
+summary-level result. This shows the full pipeline works end to end, not only the regression.
+
+**Outputs:** `results/tau_pupil_sim/` (tau summaries, power table, figure), every file and figure
+labelled "simulated".
+
+## What gets reported where
+
+| Step | Scorecard | Paper |
+|---|---|---|
+| 2 | A note next to row 6: "real-patient pilot", with AUC, CI and the setting warning | Results and Limitations |
+| 3 | Notes next to rows 1, 2, 3 and 9 (real MCI data); not a separate row | Results |
+| 4 | Not scored (simulated); linked from the scorecard's notes | Results ("simulated") and Discussion (study size needed) |
+
+## References for the thresholds
+
+- Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences* (2nd ed.).
+  Conventions r = 0.1 / 0.3 / 0.5.
+- David, M. C. B., et al. (2025). *Brain Communications, 7*(4), fcaf236. d ≈ 0.46, from
+  F(1,64) = 3.61, partial η² = 0.05.
+- El Haj, M., et al. (2022). *EXCLI Journal, 21*, 307–316.
+- Mathôt, S., et al. (2018). *Behavior Research Methods, 50*(1), 94–106. Subtractive baseline.
+- Row thresholds (0.85 / 0.75, 85%, 0.70) come from the paper's Table 2.
