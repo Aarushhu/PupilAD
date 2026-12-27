@@ -1,0 +1,70 @@
+# Plan: patient pupil data and a simulated tau–pupil link
+
+Agreed with Aarush on 27 Dec 2026. **Start here on either laptop.** Nothing below has been scored
+yet. Update the status column and push after each step.
+
+## Why
+
+No open dataset we found has pupil recordings and tau from the same people. So:
+- real public data shows the pupil pipeline works, including on patients;
+- a simulation built from real data shows the full tau + pupil pipeline runs, and how many people
+  a real study would need.
+
+**What we can't claim:** that the pupil measure tracks tau. That needs both measured in the same
+people.
+
+## New datasets
+
+| | Mild Alzheimer's, digit span | MCI, visual oddball |
+|---|---|---|
+| Source | EXCLI Journal 2021-4568, doi:10.17179/excli2021-4568, supplement `2021-4568.a1.xlsx` | Zenodo, doi:10.5281/zenodo.23160276 (CC BY 4.0) |
+| People | 24 mild AD, 24 healthy older adults | 67 with MCI, no healthy group |
+| Contents | One row per person: group, MMSE, forward and backward span, mean pupil size (mm) for counting, forward, backward | Raw samples at 33 Hz (Tobii 5L), 120 trials, 20% targets; also a preprocessed file |
+| MD5 | `85c79bc978c8af1b99f736ea77c90401` | raw: `e9f4275bc4714ef227bd8746a3d1a477` |
+| Limits | No raw traces, so the LC Effort Index can't run. Patients were tested in a clinic and controls at a university. The group gap is far larger than in most studies | No tau, diagnosis detail, age or test scores |
+
+Keep the files in `data/` (ignored by git). Also requested later, with the adult sponsor: the
+Imperial College London Alzheimer's data (David et al. 2025, doi:10.1093/braincomms/fcaf236),
+which needs a material transfer agreement.
+
+## Steps
+
+| # | Step | Where | Status |
+|---|---|---|---|
+| 0 | Adult sponsor confirms the two public patient datasets are OK under the ISEF paperwork | Aarush | **open; needed before steps 2 and 3** |
+| 1 | Write the analysis plan: measures, tests and pass/fail rules for steps 2–4. Commit it before scoring | either | to do |
+| 2 | AD pilot: does the pupil's rise from counting to digit span separate AD from healthy? Report AUC with a CI, the clinic/university problem, and MMSE or span alone for comparison | either | to do |
+| 3 | MCI recordings: run the project's cleaning on the raw samples. Check trials kept, and that targets widen the pupil more than distractors. Don't train MCI vs healthy across datasets, because the device and task differ | either | to do |
+| 4 | Tau + pupil simulation (below) | tau side needs `data/adni/` | to do |
+| 5 | Update the scorecard, redesign log and README | either | to do |
+
+## Step 4: the simulation
+
+1. **Tau side (ADNI):** how plasma pTau217 varies with diagnosis, MMSE and age. Commit group
+   summaries only, so the other laptop can run the rest without ADNI files.
+2. **Pupil side:** how pupil responses vary with diagnosis and MMSE, from the pupil datasets.
+3. **Made-up people:** draw a diagnosis and MMSE, then tau from 1 and a pupil response from 2.
+   ADNI and the AD pupil dataset share diagnosis, MMSE and digit span.
+4. **The link is assumed, not measured.** Separate datasets can't show how strongly tau and pupil
+   go together within a person. Test a range: none, weak, medium and strong.
+5. **Run the pipeline without the answers.** Report how often it finds the link at each strength
+   and sample size. With no link it must find nothing beyond the usual 5% false alarms.
+
+Label every figure and table from this step "simulated".
+
+## Rules
+
+- Plan first, then score. No changes to cut-offs after seeing results; log any redesign.
+- Use the wording "screening signal, not a diagnosis".
+- Never commit ADNI files or person-level patient data.
+
+## Also open
+
+- **Pin the 9 locked ds003838 people** to a saved list. `locked_split` in
+  `src/pupilad/evaluation.py` redraws them if the set of included people changes. The LC Effort
+  Index reference uses 41 people, which appears to include those 9, so check the "unopened"
+  wording for rows 2 and 3.
+- **Row 2** (trials kept) and **row 3** (index reliability): waiting on Aarush's decisions.
+- **ADNI Stage 2 v2** ([plan](../results/stage2_adni/v2_plan.md)), after the steps above. Aarush
+  approved changes A and B on 27 Dec. Change C and the row 11 wording are not decided. v2 hasn't
+  been run.
