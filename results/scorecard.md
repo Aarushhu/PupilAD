@@ -1,6 +1,7 @@
-# Rubric scorecard (26 Dec 2026)
+# Rubric scorecard (updated 27 Dec 2026)
 
-Scores for rubric rows 1–12 on the development data. The locked test set (9 people of
+Rows 1–9 are scored on the development data, and rows 10–12 on real ADNI data. Rows 10–12 are
+also shown on synthetic data, which checks that the method works. The locked test set (9 people of
 ds003838) is still unopened. "v1" is the first version of each method. "Now" includes the
 redesigns logged in [`redesign_log.md`](redesign_log.md).
 
@@ -15,11 +16,12 @@ redesigns logged in [`redesign_log.md`](redesign_log.md).
 | 7 | Full features beat peak dilation | gain ≥ 0.05, p < .05 | +0.117 [0.084, 0.150], p = .0005 | same | ✅ met |
 | 8 | Effort features in the model's top 3 (SHAP) | top 3 | drift, trough, recovery slope (logistic); drift, recovery slope, cv (boosting) | same | ✅ met |
 | 9 | Result holds at 30 Hz | AUC drop ≤ 0.05 | −0.001 (no drop) | same | ✅ met |
-| 10 | Stage 2 groups balanced | SMD < 0.1 | — | max 0.08 after weighting (synthetic data) | ✅ met, synthetic only |
-| 11 | Stage 2 sample size | ≥ 50 per arm | — | 4 of 5 arms; the rare one is sent to published effects (synthetic data) | ✅ met, synthetic only |
-| 12 | Stage 2 stability | r ≥ 0.80 across 10 runs | 400 trees: 0.69–0.95 | 2,000 trees: 0.88–0.97 (synthetic data) | ✅ met, synthetic only |
+| 10 | Stage 2 groups balanced | SMD < 0.1 | — | **Real ADNI:** max 0.50 after weighting (cholinesterase inhibitors; statin 0.102). Synthetic: 0.08 | ⬜ short (met on synthetic) |
+| 11 | Stage 2 sample size | ≥ 50 per arm | — | **Real ADNI:** 0 of 4 planned interventions (exercise and cognitive training not recorded, no atomoxetine users, sleep 46 after trimming); 2 exploratory drug classes had enough. Synthetic: 4 of 5 arms | ⬜ short (met on synthetic) |
+| 12 | Stage 2 stability | r ≥ 0.80 across 10 runs | 400 trees: 0.69–0.95 (synthetic) | **Real ADNI:** 0.83 (statin), 0.90 (cholinesterase inhibitors, but unbalanced). Synthetic: 0.88–0.97 | ✅ met |
 
-**9 of 12 rows met.** Rows 10–12 are met on synthetic data only. Rows 2, 3 and 6 are short.
+**7 of 12 rows met.** Rows 2, 3, 6, 10 and 11 are short. On synthetic data, rows 10–12 are all
+met, so the method works; on real ADNI there are too few people for the planned interventions.
 
 ![Scorecard figure](scorecard.png)
 
@@ -27,8 +29,7 @@ The figure is made by `pupilad scorecard-figure` from the result files listed be
 
 ## Rows 10–12 on real ADNI data
 
-The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/)). The statuses
-above are for synthetic data and don't carry over:
+The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/)). Side by side:
 
 | Row | Synthetic | Real ADNI |
 |---|---|---|
@@ -36,7 +37,7 @@ above are for synthetic data and don't carry over:
 | 11 Sample size | 4 of 5 interventions | 0 of 4 planned interventions; 2 of 4 exploratory drug classes |
 | 12 Stability | met | met for the 2 drug classes analysed |
 
-## Why the three short rows are short
+## Why the short rows are short
 
 - **Row 2:** 42 of 84 people have a median of 30% or more missing data per trial. A 50%
   missing-data limit would give 87%, but that is a redesign for Aarush to decide.
@@ -47,6 +48,12 @@ above are for synthetic data and don't carry over:
   single measure of that size can't pass an AUC of about 0.63. Pooling the oddball's 6
   responses reaches 0.67–0.70. The 0.85 target needs 2–3 times the published change
   (oddball) or 3–4 times (digit span).
+- **Rows 10 and 11:** ADNI doesn't record exercise or cognitive training, and nobody in the
+  cohort takes atomoxetine, so 3 of the 4 planned interventions can't be tested. The fourth
+  (sleep, a stand-in) has 46 people in the smaller group after trimming. Of the drug classes
+  with enough people, cholinesterase inhibitors go to people who are already impaired, so
+  weighting can't balance them, and statins just miss (0.102). Those interventions go to
+  published effect sizes, as the plan says.
 
 ## Sources for each row
 

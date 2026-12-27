@@ -2,18 +2,29 @@ from pupilad.paths import RESULTS_DIR
 from pupilad.scorecard_figure import figure, scores
 
 
+def _scored():
+    return {row["row"]: row for row in scores(RESULTS_DIR) if row.get("counts", True)}
+
+
 def test_scores_match_the_committed_scorecard():
-    rows = {row["row"]: row for row in scores(RESULTS_DIR)}
+    rows = _scored()
     assert len(rows) == 12
     assert round(rows[2]["now"], 1) == 78.8
     assert round(rows[3]["now"], 2) == 0.64
     assert round(rows[4]["now"], 2) == 0.83
     assert round(rows[6]["now"], 2) == 0.70
     assert round(rows[7]["now"], 3) == 0.117
-    assert rows[10]["now"] < 0.1
-    assert rows[11]["now"] >= 50
-    assert round(rows[12]["now"], 2) == 0.88
-    assert sum(row["status"] != "short" for row in rows.values()) == 9
+    assert sum(row["status"] != "short" for row in rows.values()) == 7
+
+
+def test_rows_10_to_12_show_synthetic_and_real_adni():
+    stage2 = [row for row in scores(RESULTS_DIR) if row["row"] >= 10]
+    assert len(stage2) == 6
+    synthetic = [row for row in stage2 if not row.get("counts", True)]
+    assert len(synthetic) == 3 and all(row["status"] == "synthetic" for row in synthetic)
+    real = _scored()
+    assert real[10]["status"] == "short" and real[11]["status"] == "short"
+    assert real[12]["status"] == "met"
 
 
 def test_status_agrees_with_target():

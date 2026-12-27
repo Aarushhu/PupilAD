@@ -4,6 +4,9 @@ Reads only committed summary files in `results/`, so it has no per-person data. 
 gets its own small scale because the rows measure different things (AUC, %, r, SMD, counts).
 On every scale, right means better. The "v1" values are the first version of each method,
 as written in `results/scorecard.md` and `results/redesign_log.md`.
+
+Rows 10-12 are shown twice: on synthetic data (checks that the method works) and on real ADNI
+data (what is scored). The headline count uses the real ADNI lines.
 """
 
 import argparse
@@ -39,6 +42,7 @@ def scores(results=RESULTS_DIR):
     row8 = _load(results, "shap/row8_shap.json")["models"]
     row9 = _load(results, "sampling_rate/row9_sampling_rate.json")
     stage2 = _load(results, "stage2_synthetic/stage2_synthetic.json")["interventions"]
+    adni = _load(results, "stage2_adni/stage2_adni.json")["exposures"]
     sweep = pd.read_csv(results / "synthetic_sweep/summary.csv")
 
     analysed = {k: v for k, v in stage2.items() if v["row11_enough_people"]}
@@ -53,6 +57,18 @@ def scores(results=RESULTS_DIR):
         for m in row8.values()
     )
     random_split = lcei["random_splits"]["lcei"]["median_spearman_brown"]
+
+    adni_analysed = {k: v for k, v in adni.items() if v["row11_enough_people"]}
+    adni_smd = {k: v["row10_balance"]["max_abs_smd_after"] for k, v in adni_analysed.items()}
+    adni_stability = min(v["row12_stability"]["median_pair_r"] for v in adni_analysed.values())
+
+    def smaller_arm(result):
+        counts = result.get("n_after_overlap") or result.get("n") or {}
+        return min(counts.values()) if counts else 0
+
+    planned = {k: v for k, v in adni.items() if v["role"].startswith("planned")}
+    best_planned = max(planned, key=lambda k: smaller_arm(planned[k]))
+    adni_planned_arm = smaller_arm(planned[best_planned])
 
     return [
         dict(row=1, label="Known pupil effects reappear", unit="datasets",
@@ -83,15 +99,27 @@ def scores(results=RESULTS_DIR):
         dict(row=9, label="Holds at 30 Hz", unit="AUC drop",
              lo=0.10, hi=0, target=0.05, v1=None, now=max(worst_drop, 0.0),
              fmt="{:.2f}", note="lower is better", status="met"),
-        dict(row=10, label="Stage 2 groups balanced", unit="max SMD",
-             lo=0.3, hi=0, target=0.10, v1=None, now=max_smd,
-             fmt="{:.2f}", note="lower is better", status="synthetic"),
-        dict(row=11, label="Stage 2 people per arm", unit="smallest arm",
-             lo=0, hi=700, target=50, v1=None, now=smallest_arm,
-             fmt="{:.0f}", note="rare arm: published effects", status="synthetic"),
-        dict(row=12, label="Stage 2 stability (10 runs)", unit="r",
-             lo=0.5, hi=1, target=0.80, v1=0.69, now=worst_stability,
-             fmt="{:.2f}", note="v1: 400 trees", status="synthetic"),
+        dict(row=10, label="Stage 2 groups balanced", sublabel="synthetic: method check",
+             unit="max SMD", lo=0.6, hi=0, target=0.10, v1=None, now=max_smd,
+             fmt="{:.2f}", note="lower is better", status="synthetic", counts=False),
+        dict(row=10, label="", sublabel="real ADNI (scored)", unit="max SMD",
+             lo=0.6, hi=0, target=0.10, v1=None, now=max(adni_smd.values()),
+             fmt="{:.2f}", note=f"statin {adni_smd.get('statin', float('nan')):.3f}",
+             status="met" if max(adni_smd.values()) < 0.10 else "short"),
+        dict(row=11, label="Stage 2 people per arm", sublabel="synthetic: method check",
+             unit="smallest arm", lo=0, hi=400, target=50, v1=None, now=smallest_arm,
+             fmt="{:.0f}", note="rare arm: published effects", status="synthetic", counts=False),
+        dict(row=11, label="", sublabel="real ADNI (scored)", unit="best planned",
+             lo=0, hi=400, target=50, v1=None, now=adni_planned_arm,
+             fmt="{:.0f}", note="sleep; other 3: none",
+             status="met" if adni_planned_arm >= 50 else "short"),
+        dict(row=12, label="Stage 2 stability (10 runs)", sublabel="synthetic: method check",
+             unit="r", lo=0.5, hi=1, target=0.80, v1=0.69, now=worst_stability,
+             fmt="{:.2f}", note="v1: 400 trees", status="synthetic", counts=False),
+        dict(row=12, label="", sublabel="real ADNI (scored)", unit="r",
+             lo=0.5, hi=1, target=0.80, v1=None, now=adni_stability,
+             fmt="{:.2f}", note="2 drug classes analysed",
+             status="met" if adni_stability >= 0.80 else "short"),
     ]
 
 
@@ -105,17 +133,24 @@ def figure(rows, path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(11, 7.2))
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.08)
+    fig, ax = plt.subplots(figsize=(11, 8.6))
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.88, bottom=0.07)
     ax.set_xlim(-1.32, 1.62)
     ax.set_ylim(len(rows) - 0.4, -0.9)
     ax.axis("off")
 
     for y, row in enumerate(rows):
-        if y % 2 == 0:
+        if row["row"] % 2 == 1:  # the two lines of rows 10-12 share a band
             ax.axhspan(y - 0.5, y + 0.5, xmin=0, xmax=1, color="#f9f9f9", zorder=0)
-        ax.text(-1.30, y, f"{row['row']}", va="center", fontsize=10, color=MUTED)
-        ax.text(-1.20, y, row["label"], va="center", fontsize=10, color=TEXT)
+        if row["label"]:
+            ax.text(-1.30, y, f"{row['row']}", va="center", fontsize=10, color=MUTED)
+        if row.get("sublabel"):
+            ax.text(-1.20, y - 0.14, row["label"], va="center", fontsize=10, color=TEXT)
+            ax.text(-1.20, y + (0.22 if row["label"] else 0), row["sublabel"], va="center",
+                    fontsize=8 if row["label"] else 9, color=MUTED,
+                    fontweight="normal" if row["label"] else "bold")
+        else:
+            ax.text(-1.20, y, row["label"], va="center", fontsize=10, color=TEXT)
         ax.text(-0.10, y, row["unit"], va="center", ha="right", fontsize=8, color=MUTED)
 
         # track with its scale ends
@@ -169,12 +204,14 @@ def figure(rows, path):
     ]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.02, 0.925), ncol=3,
                frameon=False, fontsize=8.5)
-    met = sum(r["status"] != "short" for r in rows)
-    fig.suptitle(f"PupilAD rubric scorecard: {met} of {len(rows)} rows met",
+    scored = [r for r in rows if r.get("counts", True)]
+    met = sum(r["status"] != "short" for r in scored)
+    fig.suptitle(f"PupilAD rubric scorecard: {met} of {len(scored)} rows met",
                  x=0.02, y=0.975, ha="left", fontsize=13, color=TEXT, fontweight="bold")
     fig.text(0.02, 0.03,
-             "* Rows 10–12 are met on synthetic data only; real ADNI data is Phase 2. "
-             "Development data only; the locked test set is not yet opened. "
+             "* Synthetic data: shows the method works. Rows 10–12 are scored on real ADNI data "
+             "(352 people; observational, not evidence that any drug works).\n"
+             "Rows 1–9: development data only; the locked test set is not yet opened. "
              "A screening signal, not a diagnosis.",
              fontsize=7.5, color=MUTED)
     fig.savefig(path, dpi=200)
