@@ -241,6 +241,10 @@ sizes. Every CI covers its planted effect, and the no-effect placebo comes out n
 are not estimates for real interventions. See
 [`results/stage2_synthetic/`](results/stage2_synthetic/).
 
+`pupilad stage2-adni` runs the same method on real ADNI data. No planned intervention had enough
+people, and balance was not met, so the synthetic result does not carry over. See
+[`results/stage2_adni/`](results/stage2_adni/).
+
 ## Synthetic verification (rubric row 5)
 
 The real datasets have only healthy people, so a made-up dataset with a planted effect checks

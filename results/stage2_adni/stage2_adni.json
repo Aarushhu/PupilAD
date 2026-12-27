@@ -1,0 +1,267 @@
+{
+  "synthetic": false,
+  "note": "observational ADNI comparison; not evidence that any drug works or harms",
+  "n_people": 352,
+  "median_follow_up_years": 4.198494182067077,
+  "outcome": "change in log pTau217 per year, SD units",
+  "outcome_sd_log_per_year": 0.12963195659286592,
+  "missing": {
+    "apoe4": 1,
+    "cdrsb": 10,
+    "mmse": 8,
+    "good_sleep": 5,
+    "ssri": 7
+  },
+  "rows": {
+    "10_balance_met": false,
+    "11_enough_people": {
+      "good_sleep": false,
+      "atomoxetine": false,
+      "cholinesterase_inhibitor": true,
+      "ssri": false,
+      "beta_blocker": false,
+      "statin": true,
+      "ppi": false,
+      "exercise": false,
+      "cognitive_training": false
+    },
+    "12_stability_met": true
+  },
+  "exposures": {
+    "good_sleep": {
+      "role": "planned (stand-in)",
+      "n": {
+        "exposed": 278,
+        "unexposed": 53
+      },
+      "row11_enough_people": false,
+      "share_inside_overlap": 0.7824773413897281,
+      "n_after_overlap": {
+        "exposed": 213,
+        "unexposed": 46
+      },
+      "action": "too few people inside the overlap range: use published effect sizes"
+    },
+    "atomoxetine": {
+      "role": "planned",
+      "n": {
+        "exposed": 0,
+        "unexposed": 334
+      },
+      "row11_enough_people": false,
+      "action": "too few people: use published effect sizes (plan, Step 6)"
+    },
+    "cholinesterase_inhibitor": {
+      "role": "exploratory",
+      "n": {
+        "exposed": 73,
+        "unexposed": 261
+      },
+      "row11_enough_people": true,
+      "share_inside_overlap": 0.37425149700598803,
+      "n_after_overlap": {
+        "exposed": 60,
+        "unexposed": 65
+      },
+      "row10_balance": {
+        "smd_before": {
+          "age": 0.07164409293535112,
+          "female": -0.2516807664377161,
+          "education": -0.04375127860878266,
+          "apoe4": 0.37927602482754763,
+          "log_ptau": 0.7433935790460616,
+          "cdrsb": 1.1711364006029714,
+          "mmse": -0.6412074456635244,
+          "follow_up_years": -0.36513184971346335,
+          "draw_year": -0.6647137611994253,
+          "ssri": 0.08032467776621445,
+          "beta_blocker": 0.2328804792934193,
+          "statin": -0.10713676259828582,
+          "ppi": -0.35471924200304866
+        },
+        "smd_after": {
+          "age": -0.05145114126050386,
+          "female": -0.20083240522155127,
+          "education": -0.15913444489488732,
+          "apoe4": 0.16017787266705996,
+          "log_ptau": -0.1328436546502854,
+          "cdrsb": 0.4974266707507155,
+          "mmse": 0.1251880082459404,
+          "follow_up_years": -0.2612103374465293,
+          "draw_year": 0.2752129705685795,
+          "ssri": 0.015370920061888288,
+          "beta_blocker": 0.10045636753907175,
+          "statin": -0.37214551065302615,
+          "ppi": -0.027146305344804948
+        },
+        "max_abs_smd_before": 1.1711364006029714,
+        "max_abs_smd_after": 0.4974266707507155
+      },
+      "row10_met": false,
+      "average_effect_sd": {
+        "estimate": -0.020143832991770833,
+        "ci95": [
+          -0.4202671182937269,
+          0.3799794523101852
+        ]
+      },
+      "row12_stability": {
+        "n_seeds": 10,
+        "median_pair_r": 0.8959964455539702,
+        "min_pair_r": 0.671547265203151,
+        "average_effect_by_seed": [
+          -0.020143832991770833,
+          -0.14904810133694862,
+          -0.28875474905402915,
+          -0.2369865875576067,
+          -0.05577836344893255,
+          0.09664181940222051,
+          -0.10848215808495365,
+          -0.254693522029645,
+          0.049857814802670826,
+          -0.17112679998684738
+        ]
+      },
+      "row12_met": true,
+      "regression_check_sd": {
+        "estimate": -0.22791286161157498,
+        "ci95": [
+          -0.6630202606252096,
+          0.20719453740205956
+        ]
+      }
+    },
+    "ssri": {
+      "role": "exploratory",
+      "n": {
+        "exposed": 52,
+        "unexposed": 282
+      },
+      "row11_enough_people": false,
+      "share_inside_overlap": 0.7844311377245509,
+      "n_after_overlap": {
+        "exposed": 42,
+        "unexposed": 220
+      },
+      "action": "too few people inside the overlap range: use published effect sizes"
+    },
+    "beta_blocker": {
+      "role": "exploratory",
+      "n": {
+        "exposed": 56,
+        "unexposed": 278
+      },
+      "row11_enough_people": false,
+      "share_inside_overlap": 0.7934131736526946,
+      "n_after_overlap": {
+        "exposed": 49,
+        "unexposed": 216
+      },
+      "action": "too few people inside the overlap range: use published effect sizes"
+    },
+    "statin": {
+      "role": "exploratory",
+      "n": {
+        "exposed": 163,
+        "unexposed": 171
+      },
+      "row11_enough_people": true,
+      "share_inside_overlap": 1.0,
+      "n_after_overlap": {
+        "exposed": 163,
+        "unexposed": 171
+      },
+      "row10_balance": {
+        "smd_before": {
+          "age": 0.10888331693568472,
+          "female": -0.3685924255576856,
+          "education": 0.044169092929696084,
+          "apoe4": -0.015421361802474727,
+          "log_ptau": -0.09241482988579028,
+          "cdrsb": 0.02170082835779818,
+          "mmse": -0.008728636170998517,
+          "follow_up_years": -0.00517001175528262,
+          "draw_year": 0.04077219823887025,
+          "cholinesterase_inhibitor": 0.010818171589529847,
+          "ssri": 0.21899632364396898,
+          "beta_blocker": 0.34506645111169926,
+          "ppi": 0.2342765256122742
+        },
+        "smd_after": {
+          "age": -0.10006563686262741,
+          "female": -0.01664624347078392,
+          "education": 0.048229065001601595,
+          "apoe4": 0.04634893870629022,
+          "log_ptau": -0.01619466703809878,
+          "cdrsb": -0.012160717882370102,
+          "mmse": 0.051824909644486175,
+          "follow_up_years": -0.029526756268004203,
+          "draw_year": 0.10188054824273889,
+          "cholinesterase_inhibitor": -0.035315110132589846,
+          "ssri": 0.1019678495482928,
+          "beta_blocker": 0.09024432356322423,
+          "ppi": 0.07364597305471343
+        },
+        "max_abs_smd_before": 0.3685924255576856,
+        "max_abs_smd_after": 0.1019678495482928
+      },
+      "row10_met": false,
+      "average_effect_sd": {
+        "estimate": 0.15689988536273655,
+        "ci95": [
+          -0.14454710034035662,
+          0.45834687106582955
+        ]
+      },
+      "row12_stability": {
+        "n_seeds": 10,
+        "median_pair_r": 0.8274160783710875,
+        "min_pair_r": 0.4057089700170348,
+        "average_effect_by_seed": [
+          0.15689988536273655,
+          0.1534743527092884,
+          0.10151774406593976,
+          0.1085566234186566,
+          0.1404211254763041,
+          0.15057725089293295,
+          0.1956080430019849,
+          0.1589482137681574,
+          0.11975748349886213,
+          0.14207619789916406
+        ]
+      },
+      "row12_met": true,
+      "regression_check_sd": {
+        "estimate": 0.11937356397145024,
+        "ci95": [
+          -0.13544088342764696,
+          0.37418801137054747
+        ]
+      }
+    },
+    "ppi": {
+      "role": "negative control",
+      "n": {
+        "exposed": 53,
+        "unexposed": 281
+      },
+      "row11_enough_people": false,
+      "share_inside_overlap": 0.8562874251497006,
+      "n_after_overlap": {
+        "exposed": 48,
+        "unexposed": 238
+      },
+      "action": "too few people inside the overlap range: use published effect sizes"
+    },
+    "exercise": {
+      "role": "planned",
+      "row11_enough_people": false,
+      "action": "not recorded in ADNI: use published effect sizes"
+    },
+    "cognitive_training": {
+      "role": "planned",
+      "row11_enough_people": false,
+      "action": "not recorded in ADNI: use published effect sizes"
+    }
+  }
+}

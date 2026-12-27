@@ -25,6 +25,17 @@ redesigns logged in [`redesign_log.md`](redesign_log.md).
 
 The figure is made by `pupilad scorecard-figure` from the result files listed below.
 
+## Rows 10–12 on real ADNI data
+
+The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/)). The statuses
+above are for synthetic data and don't carry over:
+
+| Row | Synthetic | Real ADNI |
+|---|---|---|
+| 10 Balance | met | not met |
+| 11 Sample size | 4 of 5 interventions | 0 of 4 planned interventions; 2 of 4 exploratory drug classes |
+| 12 Stability | met | met for the 2 drug classes analysed |
+
 ## Why the three short rows are short
 
 - **Row 2:** 42 of 84 people have a median of 30% or more missing data per trial. A 50%
