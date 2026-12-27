@@ -205,7 +205,7 @@ oddball (OSF xbcr5; 68 young and 66 older adults, EyeLink 1000 Hz) with this pro
 
 Two secondary effects (the overall age effect and threat in the active task) do not replicate.
 The data suggest type 2 is the target and type 3 the distractor, which is still to be
-confirmed. See [`results/oddball/`](results/oddball/).
+confirmed. See [`results/oddball/`](results/oddball/) and the figure `row1_oddball_responses.png` (`pupilad oddball-figure`).
 
 ## Explainability (rubric row 8)
 

@@ -17,6 +17,7 @@ COMMANDS = {
     "simulated-mci": "pupilad.ds003838.simulated_mci",
     "oddball-preprocess": "pupilad.oddball.preprocess",
     "oddball-replicate": "pupilad.oddball.replicate",
+    "oddball-figure": "pupilad.oddball.figure",
     "stroop-preprocess": "pupilad.stroop.preprocess",
     "stroop-replicate": "pupilad.stroop.replicate",
     "stroop-figure": "pupilad.stroop.figure",
