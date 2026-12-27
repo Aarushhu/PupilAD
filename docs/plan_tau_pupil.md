@@ -15,6 +15,8 @@ people.
 
 ## New datasets
 
+Full descriptions, citations and draft paper text: [`datasets.md`](datasets.md).
+
 | | Mild Alzheimer's, digit span | MCI, visual oddball |
 |---|---|---|
 | Source | EXCLI Journal 2021-4568, doi:10.17179/excli2021-4568, supplement `2021-4568.a1.xlsx` | Zenodo, doi:10.5281/zenodo.23160276 (CC BY 4.0) |
