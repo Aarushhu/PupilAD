@@ -21,6 +21,10 @@ redesigns logged in [`redesign_log.md`](redesign_log.md).
 
 **9 of 12 rows met.** Rows 10–12 are met on synthetic data only. Rows 2, 3 and 6 are short.
 
+![Scorecard figure](scorecard.png)
+
+The figure is made by `pupilad scorecard-figure` from the result files listed below.
+
 ## Why the three short rows are short
 
 - **Row 2:** 42 of 84 people have a median of 30% or more missing data per trial. A 50%
