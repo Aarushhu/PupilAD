@@ -1,0 +1,178 @@
+{
+  "dataset": "Kim, Morales, Senior & Mather auditory oddball, OSF xbcr5 (EyeLink 1000 Plus)",
+  "measure": "peak change within 2 s of tone onset, % of the 500 ms pre-tone baseline",
+  "sample": {
+    "people_with_any_included_task": {
+      "older": 64,
+      "young": 65
+    },
+    "published_pupil_sample": {
+      "young": 63,
+      "older": 63
+    },
+    "tones": {
+      "older": 63299,
+      "young": 64550
+    },
+    "kept_share": {
+      "older": 0.8226512267176417,
+      "young": 0.7885205267234702
+    },
+    "behaviour_matches_edf_codes": 1.0
+  },
+  "published": {
+    "active_stimulus": {
+      "F": 38.62,
+      "df": [
+        2,
+        248
+      ],
+      "p": "< .001"
+    },
+    "active_age": {
+      "F": 6.1,
+      "df": [
+        1,
+        124
+      ],
+      "p": 0.015
+    },
+    "active_age_standard_and_distractor": {
+      "F": "> 4.54",
+      "p": "< .035"
+    },
+    "active_age_target": {
+      "F": 2.47,
+      "p": 0.119
+    },
+    "passive_threat": {
+      "F": 4.41,
+      "df": [
+        1,
+        122
+      ],
+      "p": 0.038,
+      "direction": "threat larger"
+    },
+    "passive_stimulus": {
+      "F": 2.59,
+      "df": [
+        2,
+        244
+      ],
+      "p": 0.084
+    }
+  },
+  "tests": {
+    "active_rare_vs_standard": {
+      "rare_2": {
+        "n_people": 117,
+        "mean_difference_pct": 2.030337214972717,
+        "cohens_dz": 0.9520849984889196,
+        "t": 10.298373841955563,
+        "p": 4.6663874679287505e-18
+      },
+      "rare_3": {
+        "n_people": 117,
+        "mean_difference_pct": 1.1674011321881521,
+        "cohens_dz": 0.6403667373034647,
+        "t": 6.926625319347661,
+        "p": 2.559377887662635e-10
+      }
+    },
+    "passive_rare_vs_standard": {
+      "rare_2": {
+        "n_people": 123,
+        "mean_difference_pct": 0.05420288361687431,
+        "cohens_dz": 0.040903993860631,
+        "t": 0.4536472371692748,
+        "p": 0.6508886674445509
+      },
+      "rare_3": {
+        "n_people": 123,
+        "mean_difference_pct": 1.286943894298486,
+        "cohens_dz": 0.5033678037367407,
+        "t": 5.582619003493454,
+        "p": 1.4586120605462472e-07
+      }
+    },
+    "passive_threat": {
+      "n_people": 122,
+      "mean_difference_pct": 0.4522942238770766,
+      "cohens_dz": 0.2026672447673523,
+      "t": 2.238532884814062,
+      "p": 0.02701476233647663
+    },
+    "active_threat_standard": {
+      "n_people": 117,
+      "mean_difference_pct": 0.23033268477231256,
+      "cohens_dz": 0.11673700029036824,
+      "t": 1.2627037208723317,
+      "p": 0.20922811574357075
+    },
+    "active_age": {
+      "standard": {
+        "n_young": 57,
+        "n_older": 60,
+        "young_minus_older_pct": 1.312280754469378,
+        "cohens_d": 0.4891328644810743,
+        "t": 2.640565796326922,
+        "p": 0.009460092635094421
+      },
+      "rare_2": {
+        "n_young": 57,
+        "n_older": 60,
+        "young_minus_older_pct": 1.0320651591533565,
+        "cohens_d": 0.23073520691942476,
+        "t": 1.2470440564844845,
+        "p": 0.214930941741316
+      },
+      "rare_3": {
+        "n_young": 57,
+        "n_older": 60,
+        "young_minus_older_pct": 0.9624149382311566,
+        "cohens_d": 0.24662214282311476,
+        "t": 1.3326264763433493,
+        "p": 0.1853128139985052
+      }
+    },
+    "active_age_all_tones": {
+      "n_young": 57,
+      "n_older": 60,
+      "young_minus_older_pct": 1.1022536172846307,
+      "cohens_d": 0.30608049658681175,
+      "t": 1.6539196432520307,
+      "p": 0.10089560605056555
+    },
+    "task_relevance_gain": {
+      "rare_2": {
+        "n_people": 111,
+        "mean_difference_pct": 1.9301868029802618,
+        "cohens_dz": 0.8023765161666694,
+        "t": 8.453561153752277,
+        "p": 1.318632145583086e-13
+      },
+      "rare_3": {
+        "n_people": 111,
+        "mean_difference_pct": -0.13944558893807157,
+        "cohens_dz": -0.053115457693793645,
+        "t": -0.559606071186108,
+        "p": 0.5768858800254285
+      }
+    }
+  },
+  "checks": {
+    "rare_beats_standard_in_active": true,
+    "threat_raises_passive_responses": true,
+    "young_beat_older_on_standard_in_active": true
+  },
+  "met": true,
+  "target_hint": {
+    "likely_target_from_task_relevance": "rare_2",
+    "rare_tones_without_age_difference": [
+      "rare_2",
+      "rare_3"
+    ],
+    "note": "a hint only; confirm with the authors or the task script before naming them"
+  }
+}

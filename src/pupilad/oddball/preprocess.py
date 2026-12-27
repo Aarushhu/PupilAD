@@ -68,7 +68,7 @@ def run_trials(row):
     events["behaviour_matches_codes"] = np.nan
     events["isi_s"] = np.nan
     events["correct"] = np.nan
-    if row["behaviour"]:
+    if isinstance(row["behaviour"], str):  # some people have no behaviour file (NaN)
         behaviour = read_behaviour(row["behaviour"])
         if len(behaviour) == len(events):
             events["behaviour_matches_codes"] = float(

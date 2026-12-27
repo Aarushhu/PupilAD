@@ -194,6 +194,19 @@ incongruent vs neutral, each corrected with its letter-scanning baseline.
 
 See [`results/stroop/`](results/stroop/) and the figure `row1_stroop_effect.png` (`pupilad stroop-figure`).
 
+## Oddball replication (rubric row 1)
+
+`pupilad oddball-preprocess` and `pupilad oddball-replicate` rerun the Kim et al. auditory
+oddball (OSF xbcr5; 68 young and 66 older adults, EyeLink 1000 Hz) with this project's cleaning.
+**The three effects chosen in advance replicate:**
+- rare tones dilate more than the standard when people respond (d_z 0.64–0.95, p < .001);
+- threat of shock raises passive responses (p = .027; published p = .038);
+- older adults respond less to the standard (d = 0.49, p = .009).
+
+Two secondary effects (the overall age effect and threat in the active task) do not replicate.
+The data suggest type 2 is the target and type 3 the distractor, which is still to be
+confirmed. See [`results/oddball/`](results/oddball/).
+
 ## Explainability (rubric row 8)
 
 `pupilad shap` explains the row 4 memorize-vs-listen models with SHAP. Each development trial
@@ -290,6 +303,7 @@ results/
   redesign_log.md          every v1 -> v2 change, with before and after
   sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
   stroop/                  row 1: Stroop replication (Ziaka & Protopapas, OSF fxgkd)
+  oddball/                 row 1: oddball replication (Kim et al., OSF xbcr5)
   shap/                    row 8: SHAP ranking of the row 4 models, figure
   stage2_synthetic/        rows 10-12: causal forest on made-up people with planted effects
   lcei/                    LC Effort Index reference (ds003838) and calibration
