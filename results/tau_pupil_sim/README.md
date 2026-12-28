@@ -47,8 +47,9 @@ First number: the planned version. Second: rescaled to the smaller spread seen i
 - **The LC Effort Index doesn't, even when the link is strong.** It measures how *unusual* a
   response is, not whether it is larger or smaller, so people with high and low effort both
   score high. Its correlation with the true rise is about -0.1.
-- **What this suggests for a real tau study:** use a signed effort measure as the main outcome.
-  Whether to change the project's main measure is Aarush's decision; nothing was changed here.
+- **Decision (28 Dec 2026, after seeing this):** a tau analysis uses **average effort** ("mean
+  effort" above). The LC Effort Index stays the screening score. See the
+  [redesign log](../redesign_log.md).
 
 **Fast mode vs full recordings.** To save computing time, these studies skip the 120 Hz samples
 (logged in the plan before running). Two studies were also run as full recordings and gave the same

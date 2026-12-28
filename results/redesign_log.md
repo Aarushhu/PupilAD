@@ -129,3 +129,19 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
   averaged 5.7%. They gave 4.9-5.0%. The planned result is unchanged.
 - **Open for Aarush, not changed:** the LC Effort Index has no sign, so it misses a simulated tau
   link that signed effort finds.
+
+## Average effort added as the tau measure (28 Dec 2026)
+
+- **Before:** the LC Effort Index was the only score planned for the tau analysis.
+- **Why change:** the index has no direction. It is high for both unusually large and unusually
+  small responses, so in the simulation it missed even a strong tau link (found in 8-14% of
+  200-person studies). Average effort, which has a direction, found it in all of them.
+- **Change:** any tau analysis uses **average effort** (the mean hard-minus-easy pupil response,
+  mm). `pupilad lcei` now reports it, with a z-score, next to the index.
+- **Chosen after seeing the simulation**, not real tau results: no dataset here has both tau and
+  the pupil. The simulation's planned result, with the index, is kept.
+- **Not changed:** the LC Effort Index, its features and its role as the main screening score. All
+  its values were recomputed and are identical. No rubric row changes.
+- **Its own weakness:** average effort's split-half reliability is 0.57 odd/even and a median of
+  0.65 over 200 random splits. That is under the 0.70 bar set for the index, though its median is
+  higher than the index's 0.45.

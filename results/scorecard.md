@@ -55,7 +55,7 @@ The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/))
   explain part of it. See [`patient_pilot_ad/`](patient_pilot_ad/).
 - **Simulated tau + pupil study (not scored):** if the link is medium (0.3), about 100 people are
   enough; if weak (0.1), about 800. The LC Effort Index misses even a strong link, while signed
-  effort finds it. The link is assumed, not measured. See [`tau_pupil_sim/`](tau_pupil_sim/).
+  effort finds it, so average effort is now the tau measure. The link is assumed, not measured. See [`tau_pupil_sim/`](tau_pupil_sim/).
 - **Row 6:** published MCI and AD effects are about d = 0.5 (Granholm 2017; David 2025). A
   single measure of that size can't pass an AUC of about 0.63. Pooling the oddball's 6
   responses reaches 0.67–0.70. The 0.85 target needs 2–3 times the published change

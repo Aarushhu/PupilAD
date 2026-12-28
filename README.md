@@ -58,6 +58,10 @@ healthy reference group (normative modeling; Marquand et al., 2016). The code is
    (`reference_percentile`) comes from the Hotelling T² distribution for a new person compared with
    n reference people. The signed z-scores are kept, because squaring hides whether a person shows
    extra effort or a reduced response.
+7. **Average effort** (`digit_span_mean_effort`, mm, with a z-score): the mean of
+   response(hard) − response(easy). It isn't part of the index. It shows whether effort is higher or
+   lower than in healthy people, so it is the measure for any tau analysis. The LCEI stays the
+   screening score ([why](results/redesign_log.md)).
 
 | Command | What it does |
 |---|---|
@@ -78,7 +82,7 @@ each person's trials are split in two, balanced within every condition and load,
 are scored against the same reference. Spearman–Brown corrected, the LCEI reaches 0.64 for the
 odd/even split (Pearson r = 0.47, Spearman ρ = 0.24) and a median of 0.45 over 200 random splits
 (middle 95%: 0.06–0.73), below the 0.70 target. Its four features range from 0.35 to 0.65 (random-split
-medians). A few people with high scores drive the odd/even correlation, which is why the
+medians). Average effort reaches 0.57 odd/even and 0.65 (random-split median). A few people with high scores drive the odd/even correlation, which is why the
 Spearman ρ is much lower. Effort contrasts (memorize minus listen) are less reliable than
 the raw dilations reported in `results/literature_comparison.md`, because the subtraction
 removes the shared part of each person's signal.

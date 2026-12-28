@@ -16,6 +16,10 @@ Pipeline, following the method text:
      exact under multivariate normality and accounts for the small reference sample. The plain sum
      of squared z-scores is also reported, and the signed z-scores are kept so the direction of
      each deviation (extra effort vs. reduced response) stays visible.
+
+Average effort (mean hard-minus-easy response, mm) is reported next to the index with its own
+z-score. It isn't part of the index. It has a direction, so it is the measure for any tau
+analysis (results/redesign_log.md, 28 Dec 2026); the LCEI stays the screening score.
 """
 
 import argparse
@@ -42,6 +46,7 @@ TRIAL_COLUMNS = ("subject", "task", "condition", "load", "response")
 MAX_CURVE_TERMS = 3
 OPTIMIZERS = ("lbfgs", "powell")
 MIN_EIGENVALUE_FRACTION = 1e-6
+TAU_MEASURE = "mean_effort"  # signed: below 0 in z means a smaller response than healthy people
 LCEI_RESULTS = RESULTS_DIR / "lcei"
 EXPECTED_FALSE_ALARM_RATE = 0.05
 MIN_COVARIANCE_EIGENVALUE = 1e-8
@@ -475,6 +480,13 @@ def score(trials, reference, covariate_table=None, contrasts=TASK_CONTRASTS):
     result["reference_percentile"] = reference_percentile(
         distance, n_features, reference.n_covariance
     )
+    for task in reference.curves:
+        name = f"{task}_{TAU_MEASURE}"
+        norm = reference.auxiliary_norms.get(name)
+        result[name] = features[name]
+        result[f"z_{name}"] = (
+            np.nan if norm is None else norm.zscore(features[name], covariate_values)
+        )
     if reference.age_range is not None:
         if covariate_table is not None and "age" in covariate_table:
             ages = covariate_table["age"].copy()
@@ -563,6 +575,7 @@ def split_half_reliability(
     """
     trials = validate_trials(trials, contrasts).reset_index(drop=True)
     columns = ["lcei", "lcei_sum_sq", *[f"z_{name}" for name in reference.features]]
+    columns += [f"z_{task}_{TAU_MEASURE}" for task in reference.curves]
 
     def scored_halves(halves):
         return [

@@ -65,8 +65,8 @@ Label every figure and table from this step "simulated".
 - **Locked ds003838 people: pinned 27 Dec** in `src/pupilad/ds003838/locked_test_people.json`. All
   9 are in the 41-person LC Effort Index reference, so the locked test covers rows 4 and 7 only.
   See the [redesign log](../results/redesign_log.md).
-- **Main measure for tau: new question for Aarush.** In the simulation the LC Effort Index missed
-  even a strong tau link, and signed mean effort found it. Should a tau analysis use signed effort?
+- **Measure for tau: decided 28 Dec.** A tau analysis uses average effort, which has a direction.
+  The LC Effort Index stays the screening score. See the [redesign log](../results/redesign_log.md).
 - **Row 2** (trials kept) and **row 3** (index reliability): waiting on Aarush's decisions.
 - **ADNI Stage 2 v2** ([plan](../results/stage2_adni/v2_plan.md)), after the steps above. Aarush
   approved changes A and B on 27 Dec. Change C and the row 11 wording are not decided. v2 hasn't

@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from pupilad.index.lcei import ds003838_trial_table, fit_reference, raw_features, score
+from pupilad.index.lcei import TAU_MEASURE, ds003838_trial_table, fit_reference, score
 from pupilad.paths import TAU_PUPIL_RESULTS
 from pupilad.synthetic import digit_span
 from pupilad.synthetic.digit_span import EFFECT_COV_MM2, LOADS, Settings
@@ -55,12 +55,11 @@ def index_table(trials, dx):
     normal = [s for s, d in zip(subject_ids(len(dx)), dx) if d == 0]
     reference = fit_reference(trials[trials["subject"].isin(normal)])
     scores = score(trials, reference)
-    raw = raw_features(trials, reference.curves)
     return pd.DataFrame(
         {
             "lcei": scores["lcei"],
             "low_load_effort": scores["digit_span_low_load_effort"],
-            "mean_effort": raw["digit_span_mean_effort"],
+            "mean_effort": scores[f"digit_span_{TAU_MEASURE}"],
         }
     )
 

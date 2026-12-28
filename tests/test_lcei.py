@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 from scipy import stats
 
+from pupilad.index import lcei
 from pupilad.index.lcei import (
     EffortCurve,
     NormativeReference,
@@ -237,3 +238,21 @@ def test_split_half_reliability_is_low_without_real_differences(reference):
     )
     result, _ = split_half_reliability(trials, reference, n_random=5)
     assert result["random_splits"]["z_digit_span_low_load_effort"]["median_spearman_brown"] < 0.7
+
+
+def test_average_effort_is_reported_with_a_direction_and_does_not_change_the_index():
+    rng = np.random.default_rng(0)
+    rows = []
+    for person in range(40):
+        effect = 0.3 + rng.normal(0, 0.2) - (1.5 if person == 39 else 0)
+        for load in (5, 9, 13):
+            for condition, mean in (("listen", 0.0), ("memorize", effect)):
+                for value in rng.normal(mean, 0.3, 12):
+                    rows.append((f"p{person:02d}", "digit_span", condition, load, value, 0.8))
+    trials = pd.DataFrame(rows, columns=["subject", "task", "condition", "load", "response", "correct"])
+    trials["correct"] += rng.normal(0, 0.05, len(trials))
+    reference = lcei.fit_reference(trials[trials["subject"] != "p39"])
+    scores = lcei.score(trials, reference)
+    assert scores.loc["p39", "z_digit_span_mean_effort"] < -3
+    assert "digit_span_mean_effort" not in reference.features
+    assert scores["n_features"].max() == len(lcei.FEATURES)
