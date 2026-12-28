@@ -46,6 +46,10 @@ The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/))
 - **Row 3:** the index is built from 4 features with split-half reliability of 0.57–0.67 each.
   A plain mean of the 4 z-scores is steadier (median 0.59 over random splits, 0.78 odd/even)
   but still short.
+- **Real MCI recordings (not scored in the rows):** in 54 of 67 people with MCI, rare targets widen
+  the pupil more than distractors (row 1 idea, d_z = 1.14). We keep 75% of all trials (row 2 bar:
+  85%), and that response has a split-half reliability of 0.84 (row 3 asks about the index, which
+  this isn't). It is real 33 Hz data (row 9 idea). See [`mci_oddball/`](mci_oddball/).
 - **Row 6, real-patient pilot (not scored in the row):** the pupil rise separates 24 people with
   mild AD from 24 healthy with AUC 0.82 [0.68, 0.93], partly met. Clinic vs university testing may
   explain part of it. See [`patient_pilot_ad/`](patient_pilot_ad/).
