@@ -36,11 +36,11 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
+from pupilad.ds003838.split import LOCKED_TEST_PEOPLE, pinned_split
 from pupilad.evaluation import (
     auc_with_ci,
     cross_validated_scores,
     evaluate,
-    locked_split,
     logistic_model,
     paired_auc_difference,
     shuffle_within_people,
@@ -85,7 +85,8 @@ def run(trials, n_bootstrap=2000, n_permutations=200):
     results, dev_scores = {}, {}
     for name, columns in FEATURE_SETS.items():
         result, scores = evaluate(
-            trials[columns], y, groups, n_bootstrap=n_bootstrap, n_permutations=n_permutations
+            trials[columns], y, groups, n_bootstrap=n_bootstrap, n_permutations=n_permutations,
+            test_people=LOCKED_TEST_PEOPLE,
         )
         in_dev = ~trials["subject"].isin(result["test_people"]).to_numpy()
         result["features"] = columns
@@ -145,7 +146,7 @@ def multi_trial(trials, columns=None, block_sizes=BLOCK_SIZES, n_bootstrap=2000,
     """Row 4 v2: AUC of averaged out-of-fold scores for sets of k trials, development people only."""
     columns = FEATURE_SETS[MAIN] if columns is None else columns
     people = trials["subject"].unique()
-    development, test = locked_split(np.sort(people), None, seed=seed)
+    development, test = pinned_split(people)
     dev = trials[trials["subject"].isin(development)].reset_index(drop=True)
     X, y, groups = dev[columns].to_numpy(float), dev["y"].to_numpy(), dev["subject"].to_numpy()
     model = logistic_model()

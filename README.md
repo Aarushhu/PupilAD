@@ -97,8 +97,8 @@ removes the shared part of each person's signal.
 `pupilad load-decoding` asks whether the pupil features of a single ds003838 trial tell
 memorizing from listening (row 4), and whether they do better than peak dilation alone (row 7).
 It uses the shared evaluation code:
-- the locked 80/20 split by person (32 development people, 4,054 trials; 9 test people kept
-  closed);
+- the locked 80/20 split by person (32 development people, 4,054 trials; 9 test people left
+  out, fixed in `src/pupilad/ds003838/locked_test_people.json`);
 - 5-fold cross-validation grouped by person;
 - a CI that resamples people;
 - a chance level from shuffling labels within each person.
@@ -339,6 +339,7 @@ src/pupilad/
     features.py            inclusion rules and per-person features
     pupil_features.py      the 12 features for each trial and person
     validate.py            statistics, written to stats.json
+    split.py               the 9 pinned test people, in locked_test_people.json
     load_decoding.py       rows 4 and 7: memorize vs listen, vs peak dilation (load-decoding)
     simulated_mci.py       row 6: simulated MCI on real recordings (simulated-mci)
     model_comparison.py    row 4: nonlinear and time-course models (model-comparison)

@@ -18,6 +18,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 "pupilad.webcam" = ["column_map.json"]
 "pupilad.app" = ["static/*"]
+"pupilad.ds003838" = ["locked_test_people.json"]
 
 [tool.black]
 line-length = 100

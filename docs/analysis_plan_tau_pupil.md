@@ -4,6 +4,22 @@ Written 27 Dec 2026, **before any of these datasets was scored**. This file is c
 so its git date shows the measures, tests and pass/fail rules came before the results. Any change
 after scoring is a logged redesign in `results/redesign_log.md`, and the original result is kept.
 
+## Corrections before scoring (27 Dec 2026)
+
+Made after looking at the files' structure only (columns, counts, sample timing, validity codes).
+No pupil response, group comparison or test had been computed. The first version is `c0e12b7`.
+
+| What | First version | Now | Why |
+|---|---|---|---|
+| Step 3 baseline | last 0.5 s of the mask | all 7 mask samples (about 0.2 s) | the shared file has only the last 0.2 s of the 2 s mask |
+| Step 3 trials | 120 per person, 8,040 in total | up to 119 per person, 7,970 in total | trial 1 is missing for everyone, and a few people have 118 trials |
+| Step 3 missing samples | not stated | validity code above 0 = missing | invalid samples are stored as a size of 0 or less, not as blanks |
+| Step 4 pupil side | depends on diagnosis | depends on diagnosis **and MMSE** | the agreed design (`plan_tau_pupil.md`) |
+| Step 4 digit span | not used | exploratory check | the agreed design; 152 people in ADNI have digit span within a year of a pTau217 draw |
+
+Approvals recorded 27 Dec 2026: the adult sponsor OK'd both patient datasets, and use of the
+downloaded ADNI data is approved.
+
 ## Rules for all three steps
 
 - **Primary vs exploratory.** Each step has one or two primary tests, decided here. Everything
@@ -77,13 +93,16 @@ a figure of the rise by group.
 
 ## Step 3: MCI visual oddball (Martínez-Flores 2026; 67 MCI, Tobii 5L, 33 Hz)
 
-**Data:** raw samples for both eyes, 120 trials per person (2 s grey mask, then a 2 s string;
-24 red targets, 96 blue distractors), plus the authors' cleaned file (5,989 accepted trials).
+**Data:** raw samples for both eyes, up to 119 trials per person (7,970 in total: 1,588 red
+targets, 6,382 blue distractors). Each trial has the last 0.2 s of the grey mask (7 samples), then
+the 2 s string, plus the authors' cleaned file (5,989 accepted trials).
 There is **no healthy group**, so this step checks the pipeline on people with MCI. It does not
 classify MCI vs healthy. MCI is never compared with healthy people from another dataset, because
 the device and task would differ too.
 
 **Cleaning:**
+- A sample is missing if its validity code is above 0. Each trial is cleaned on its own, because
+  the recording between trials isn't shared.
 - The project's `clean_signal` at the native 33 Hz (100 ms padding, 0.5 s gap fill, 4 Hz
   low-pass), on each eye.
 - Then the mean of both eyes where both are valid, otherwise the valid eye.
@@ -93,13 +112,15 @@ the device and task would differ too.
   auditory oddball.
 
 **Trial measures:**
-- Baseline: the mean of the last 0.5 s of the mask, before the string appears.
+- Baseline: the mean of the 7 mask samples (about 0.2 s) before the string appears. This is
+  shorter than the project's other baselines, so it is noisier; the write-up says so.
 - **Response (primary):** the peak change from 0 to 2 s after the string appears. This is the
   same window as the auditory oddball (Kim et al.).
 - Exploratory: the mean change from 0.5 to 2 s.
 
 **Rejection rules (fixed now):**
-- A trial is rejected if more than 30% of its samples (baseline plus response window) are
+- A trial is rejected if fewer than 4 of its 7 baseline samples are valid before gap filling.
+- A trial is also rejected if more than 30% of its samples (baseline plus response window) are
   missing. This is the same limit as ds003838.
 - A person is included if at least 50% of their trials are kept and they have at least 5 kept
   trials of each type. These are the same rules as the auditory oddball.
@@ -115,7 +136,8 @@ the device and task would differ too.
      (we got r ≥ 0.996 there).
 
 **Reported, not pass/fail:**
-- **Trials kept:** our share, against the authors' 74.5% (5,989 of 8,040) and the project's 85%
+- **Trials kept:** our share, against the authors' 75.1% (5,989 of the 7,970 shared
+  trials; 74.5% of all 8,040 recorded) and the project's 85%
   target (row 2). If ours differs from theirs by more than 10 percentage points, the write-up
   explains why.
 - **Split-half reliability** of the target − distractor difference: odd vs even trials,
@@ -149,6 +171,12 @@ fewer than 10 people. The rest of step 4 then runs without ADNI files.
 - **Secondary, the large scenario:** the AD vs healthy difference observed in step 2 (El Haj et
   al. 2022), if step 2 has been run. If step 2 shows the setting problem, this scenario is
   reported with that warning.
+- **MMSE:** the slope of the rise on MMSE comes from step 2's data, from one regression of
+  `rise_backward` on group and MMSE, so the group gap isn't counted twice. MMSE is centred within
+  diagnosis, so the group differences above stay as set. The slope rests on 48 people and is
+  rough, so everything is **also run with a slope of 0**. Both are reported.
+- **MCI is an assumption.** The MCI recordings have no healthy group and use another task, so they
+  can't say how much MCI changes the digit span response.
 - The SD of the rise within each group comes from step 2's healthy group, or from ds003838 if
   step 2 isn't available.
 
@@ -157,8 +185,8 @@ fewer than 10 people. The rest of step 4 then runs without ADNI files.
 For each simulated person:
 1. Draw a diagnosis from the ADNI mix, then age and MMSE from the 4.1 summaries.
 2. Draw log pTau217 from the 4.1 regression.
-3. Draw the pupil rise from 4.2, given the diagnosis.
-4. Add the **assumed link**: the part of the pupil rise not explained by diagnosis is correlated
+3. Draw the pupil rise from 4.2, given the diagnosis and MMSE.
+4. Add the **assumed link**: the part of the pupil rise not explained by diagnosis and MMSE is correlated
    with the part of log pTau217 not explained by diagnosis, MMSE and age, with correlation ρ.
    - Direction: higher tau goes with a smaller rise.
    - Strengths: ρ = 0 (none), 0.1 (weak), 0.3 (medium), 0.5 (strong). These are Cohen's (1988)
@@ -181,6 +209,12 @@ The link is "found" if the tau coefficient has two-sided p < .05 in the planted 
    for each ρ.
 3. **Estimate check:** at ρ = 0.3 and N = 800, the median estimated coefficient must be within
    20% of the planted value.
+
+**Digit span check (exploratory):** ADNI's backward span length (`DSPANBLTH`, `NEUROBAT`) within
+365 days of a pTau217 draw, for the 152 people who have both. Add backward span to the 4.1
+regression, and to the 4.2 regression from step 2's data. Then repeat the N = 200 studies with a
+simulated span that both sides depend on and the analysis adjusts for. Report whether power or
+false links change. These are mostly early ADNI participants, so the main result doesn't use it.
 
 **The whole pipeline:** at N = 200, for each ρ, generate 50 simulated studies as full pupil
 traces with the existing synthetic digit span generator. The planted per-person effort change

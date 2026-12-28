@@ -1,8 +1,10 @@
 # Rubric scorecard (updated 27 Dec 2026)
 
 Rows 1–9 are scored on the development data, and rows 10–12 on real ADNI data. Rows 10–12 are
-also shown on synthetic data, which checks that the method works. The locked test set (9 people of
-ds003838) is still unopened. "v1" is the first version of each method. "Now" includes the
+also shown on synthetic data, which checks that the method works. The 9 locked test people of ds003838
+have not been scored by the 120 Hz row 4 and row 7 models (7 of them were in one secondary 30 Hz
+result, since corrected; see the redesign log). They are part of the group results in rows
+1–3 and 6, including the LC Effort Index reference, so the locked test covers rows 4 and 7 only. "v1" is the first version of each method. "Now" includes the
 redesigns logged in [`redesign_log.md`](redesign_log.md).
 
 | Row | What it asks | Target | v1 | Now | Status |

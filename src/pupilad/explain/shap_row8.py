@@ -34,7 +34,8 @@ from sklearn.base import clone
 from sklearn.model_selection import StratifiedGroupKFold
 
 from pupilad.ds003838.load_decoding import FEATURE_SETS, MAIN, load_trials
-from pupilad.evaluation import N_FOLDS, SEED, locked_split, logistic_model
+from pupilad.ds003838.split import pinned_split
+from pupilad.evaluation import N_FOLDS, SEED, logistic_model
 from pupilad.model.nonlinear import gradient_boosting
 from pupilad.paths import RESULTS_DIR
 
@@ -107,7 +108,7 @@ def explain_model(name, columns, dev):
 
 def run(trials):
     people = np.unique(trials["subject"])
-    development, test = locked_split(people, None)
+    development, test = pinned_split(people)
     dev = trials[trials["subject"].isin(development)].reset_index(drop=True)
     results, saved = {}, {}
     for name in MODELS:

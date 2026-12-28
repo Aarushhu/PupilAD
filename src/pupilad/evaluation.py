@@ -239,10 +239,12 @@ def evaluate(
     seed=SEED,
     n_bootstrap=N_BOOTSTRAP,
     n_permutations=N_PERMUTATIONS,
+    test_people=None,
 ):
     """Development-set cross-validation; the locked test set only when `run_test` is True.
 
     X, y and groups have one row per observation (a person or a trial); `groups` names the person.
+    `test_people` fixes the test people in advance; by default `locked_split` draws them.
     """
     model = logistic_model() if model is None else model
     X, y, groups = np.asarray(X, dtype=float), np.asarray(y).astype(int), np.asarray(groups)
@@ -251,7 +253,11 @@ def evaluate(
         people, person_y = np.unique(groups), None
     else:
         people, person_y = person_labels(y, groups)
-    development, test = locked_split(people, person_y, seed=seed)
+    if test_people is None:
+        development, test = locked_split(people, person_y, seed=seed)
+    else:
+        is_test = np.isin(people, test_people)
+        development, test = people[~is_test], people[is_test]
     in_dev = np.isin(groups, development)
     scores = cross_validated_scores(model, X[in_dev], y[in_dev], groups[in_dev], seed=seed)
     threshold = threshold_for_sensitivity(y[in_dev], scores)

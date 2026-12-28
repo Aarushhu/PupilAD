@@ -1,0 +1,16 @@
+{
+  "dataset": "OpenNeuro ds003838",
+  "pinned": "2026-12-27",
+  "source": "locked_split(seed 0) on the 41 people who pass quality control at 120 Hz with the 3 s baseline; the same people as test_people in results/ds003838/row4_load_decoding.json",
+  "test_people": [
+    "sub-029",
+    "sub-042",
+    "sub-043",
+    "sub-070",
+    "sub-073",
+    "sub-077",
+    "sub-080",
+    "sub-087",
+    "sub-088"
+  ]
+}

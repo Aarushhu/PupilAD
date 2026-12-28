@@ -97,3 +97,21 @@ v1 result, the cause, the single change made, and the v2 result.
 - **Change:** added an "all tones" variant that lowers all 6 responses. Both are reported.
 - **After:** 0.67 at the published size (0.83 at ×2, 0.89 at ×3). Row 6 is still not met at
   the published size.
+
+## Locked test people pinned (27 Dec 2026)
+
+- **Problem:** `locked_split` drew the 9 test people from whoever passed quality control, so a
+  different set of people gave a different 9.
+- **What it affected:** one secondary result. The row 9 run of 30 Hz data on its own quality
+  control (43 people) left out a different 9, so 7 of the locked people were scored there. No
+  design choice used that number. Rows 4, 7, 8 and the main row 9 comparison always left out the
+  same 9.
+- **Fix:** the original 9 are saved in `src/pupilad/ds003838/locked_test_people.json` and used for
+  every ds003838 model.
+- **After:** that secondary result is 0.707 for 1 trial (was 0.704) and 0.822 for 5 trials
+  (unchanged). Rows 4, 7 and the main row 9 comparison were rerun and are identical.
+- **What the locked test can claim:** the 9 were never scored by the 120 Hz row 4 and 7 models,
+  which are the ones the test will use. They
+  **are** in the group results: the quality-control rules, the 3 s baseline choice, the LC Effort
+  Index reference (all 41 people) and the healthy group of row 6. So the 5 Jan test covers rows 4
+  and 7 only, and it isn't a fully untouched dataset.

@@ -6,7 +6,7 @@ every 4th sample of each eye and runs the unchanged pipeline. Target: AUC drop <
 The main comparison holds everything else fixed:
 - the people who pass quality control at 120 Hz (all of them also pass at 30 Hz);
 - trials kept at both rates;
-- the same locked split, folds and trial sets.
+- the same pinned test people left out, the same folds and trial sets.
 
 The drop is AUC(120 Hz) - AUC(30 Hz), with a paired bootstrap over people. Each rate on its own
 quality control is reported as a secondary result.
@@ -23,10 +23,10 @@ import numpy as np
 import pandas as pd
 
 from pupilad.ds003838.load_decoding import FEATURE_SETS, MAIN, POSITIVE, V2_BLOCK_SIZE, trial_blocks
+from pupilad.ds003838.split import pinned_split
 from pupilad.evaluation import (
     auc_with_ci,
     cross_validated_scores,
-    locked_split,
     logistic_model,
     paired_auc_difference,
 )
@@ -42,7 +42,7 @@ def load(path, people=None):
 
 
 def dev_scores(trials, seed=0):
-    development, _ = locked_split(np.sort(trials["subject"].unique()), None, seed=seed)
+    development, _ = pinned_split(trials["subject"])
     dev = trials[trials["subject"].isin(development)].reset_index(drop=True)
     X = dev[FEATURE_SETS[MAIN]].to_numpy(float)
     scores = cross_validated_scores(logistic_model(), X, dev["y"].to_numpy(), dev["subject"].to_numpy(), seed=seed)

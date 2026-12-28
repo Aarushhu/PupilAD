@@ -30,7 +30,8 @@ hold at 30 Hz? Target: an AUC drop of 0.05 or less.
 | 1 trial | 0.711 | 0.712 | −0.001 [−0.002, 0.000] |
 | 5 trials | 0.834 | 0.836 | −0.001 [−0.003, +0.001] |
 
-On its own quality control (43 people), 30 Hz gives 0.704 for 1 trial and 0.822 for 5 trials.
+On its own quality control (43 people), 30 Hz gives 0.707 for 1 trial and 0.822 for 5 trials.
+(Corrected 27 Dec: the first run gave 0.704 and 0.822 with a different test split.)
 
 **Row 6 (simulated MCI), same people and the same draws:**
 

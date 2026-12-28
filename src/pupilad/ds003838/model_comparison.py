@@ -25,10 +25,10 @@ import pandas as pd
 from pupilad.ds003838.load_decoding import FEATURE_SETS, MAIN, V2_BLOCK_SIZE, load_trials, trial_blocks
 from pupilad.ds003838.loaders import load_ds003838_traces, load_ds003838_trials
 from pupilad.ds003838.preprocess import BASELINE_S, DIGIT_SOA_S, OUTPUT_RATE_HZ, POST_SEQUENCE_S
+from pupilad.ds003838.split import pinned_split
 from pupilad.evaluation import (
     auc_with_ci,
     cross_validated_scores,
-    locked_split,
     logistic_model,
     paired_auc_difference,
     shuffle_within_people,
@@ -105,7 +105,7 @@ def block_auc(y, scores, groups, k, n_bootstrap, seed):
 
 
 def run(trials, n_bootstrap=2000, seed=0, permutations=PERMUTATIONS, only=None):
-    development, test = locked_split(np.sort(trials["subject"].unique()), None, seed=seed)
+    development, test = pinned_split(trials["subject"])
     dev = trials[trials["subject"].isin(development)].reset_index(drop=True)
     y, groups = dev["y"].to_numpy(), dev["subject"].to_numpy()
     courses = trial_courses(dev)

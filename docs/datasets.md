@@ -44,7 +44,8 @@ datasets yet**.
 - **Task:** 120 trials, each a 2 s grey mask and then a 2 s letter-and-number string; 20% red
   targets and 80% blue distractors.
 - **Recording:** Tobii 5L, both eyes, 33 Hz.
-- **What is shared:** every raw sample, plus a cleaned file with 5,989 accepted trials from all
+- **What is shared:** the raw samples of 7,970 trials (trial 1 is missing for everyone), with only
+  the last 0.2 s of each mask, plus a cleaned file with 5,989 accepted trials from all
   67 people.
 - **Limits:** no age, diagnosis details, test scores or tau. It can't show MCI vs healthy, and it
   shouldn't be compared with healthy people from another dataset, because the device and task

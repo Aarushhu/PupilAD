@@ -57,7 +57,9 @@ balance impossible. The other exposures keep the whole cohort.
 ### C. Remove years of follow-up as a covariate (all exposures)
 
 The outcome is already per year. Years of follow-up depends on who came back, which can depend
-on health after the exposure, so adjusting for it can bias the comparison. The year of the first
+on health after the exposure, so adjusting for it can bias the comparison. **This doesn't fix bias
+from people dropping out.** It also leaves one fewer covariate to balance in row 10, so any
+improvement in row 10 may come partly from that, and the write-up must say so. The year of the first
 draw stays as a covariate.
 
 ## What v2 will report

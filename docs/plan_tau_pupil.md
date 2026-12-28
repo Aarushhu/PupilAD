@@ -21,7 +21,7 @@ Full descriptions, citations and draft paper text: [`datasets.md`](datasets.md).
 |---|---|---|
 | Source | EXCLI Journal 2021-4568, doi:10.17179/excli2021-4568, supplement `2021-4568.a1.xlsx` | Zenodo, doi:10.5281/zenodo.23160276 (CC BY 4.0) |
 | People | 24 mild AD, 24 healthy older adults | 67 with MCI, no healthy group |
-| Contents | One row per person: group, MMSE, forward and backward span, mean pupil size (mm) for counting, forward, backward | Raw samples at 33 Hz (Tobii 5L), 120 trials, 20% targets; also a preprocessed file |
+| Contents | One row per person: group, MMSE, forward and backward span, mean pupil size (mm) for counting, forward, backward | Raw samples at 33 Hz (Tobii 5L), 7,970 trials (up to 119 per person), 20% targets, only the last 0.2 s of each baseline; also a preprocessed file |
 | MD5 | `85c79bc978c8af1b99f736ea77c90401` | raw: `e9f4275bc4714ef227bd8746a3d1a477` |
 | Limits | No raw traces, so the LC Effort Index can't run. Patients were tested in a clinic and controls at a university. The group gap is far larger than in most studies | No tau, diagnosis detail, age or test scores |
 
@@ -33,8 +33,8 @@ which needs a material transfer agreement.
 
 | # | Step | Where | Status |
 |---|---|---|---|
-| 0 | Adult sponsor confirms the two public patient datasets are OK under the ISEF paperwork | Aarush | **open; needed before steps 2 and 3** |
-| 1 | Write the analysis plan: measures, tests and pass/fail rules for steps 2–4. Commit it before scoring | either | **written 27 Dec:** [`analysis_plan_tau_pupil.md`](analysis_plan_tau_pupil.md); Aarush to review before step 2 |
+| 0 | Adult sponsor confirms the two public patient datasets are OK under the ISEF paperwork | Aarush | **done 27 Dec:** both datasets OK'd; use of the ADNI data also confirmed as approved |
+| 1 | Write the analysis plan: measures, tests and pass/fail rules for steps 2–4. Commit it before scoring | either | **written 27 Dec, corrected the same day before any scoring:** [`analysis_plan_tau_pupil.md`](analysis_plan_tau_pupil.md); Aarush to review before step 2 |
 | 2 | AD pilot: does the pupil's rise from counting to digit span separate AD from healthy? Report AUC with a CI, the clinic/university problem, and MMSE or span alone for comparison | either | to do |
 | 3 | MCI recordings: run the project's cleaning on the raw samples. Check trials kept, and that targets widen the pupil more than distractors. Don't train MCI vs healthy across datasets, because the device and task differ | either | to do |
 | 4 | Tau + pupil simulation (below) | tau side needs `data/adni/` | to do |
@@ -62,10 +62,9 @@ Label every figure and table from this step "simulated".
 
 ## Also open
 
-- **Pin the 9 locked ds003838 people** to a saved list. `locked_split` in
-  `src/pupilad/evaluation.py` redraws them if the set of included people changes. The LC Effort
-  Index reference uses 41 people, which appears to include those 9, so check the "unopened"
-  wording for rows 2 and 3.
+- **Locked ds003838 people: pinned 27 Dec** in `src/pupilad/ds003838/locked_test_people.json`. All
+  9 are in the 41-person LC Effort Index reference, so the locked test covers rows 4 and 7 only.
+  See the [redesign log](../results/redesign_log.md).
 - **Row 2** (trials kept) and **row 3** (index reliability): waiting on Aarush's decisions.
 - **ADNI Stage 2 v2** ([plan](../results/stage2_adni/v2_plan.md)), after the steps above. Aarush
   approved changes A and B on 27 Dec. Change C and the row 11 wording are not decided. v2 hasn't
