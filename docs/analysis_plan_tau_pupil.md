@@ -25,6 +25,20 @@ The shared `auc_with_ci` resamples everyone together, so its CI is reported next
 last 7 rows have a label but no data, and are dropped. Column names: `group`, `MMSE`,
 `digit.forward`, `digit.backward`, `pupil.counting`, `pupil.forward`, `pupil.backward`.
 
+### Clarifications before step 3 was scored (27 Dec 2026)
+
+Made from the timing and validity codes only.
+- **Cleaning runs on each person's whole session with its real timestamps**, not trial by trial.
+  `clean_signal` needs at least 100 samples and a trial has about 75, so cleaning trials one at a
+  time would have blanked every trial. The unrecorded 1.8 s between trials is longer than the 0.5 s
+  fill limit, so it is never filled in.
+- Samples outside 1.5–9 mm are missing, as in ds003838 (Kret & Sjak-Shie, 2019). This is about 2%
+  of valid samples. The result without this limit is reported as a sensitivity check.
+- A sample counts as missing after the 100 ms padding and before gap filling, when neither eye is
+  usable. A trial should have 74 samples (7 + 67), and samples that are absent count as missing.
+- Averaging "both eyes, otherwise the valid eye" can add a jump when one eye drops out, because the
+  two eyes differ in size. A sensitivity check first shifts each eye to the person's two-eye mean.
+
 ## Rules for all three steps
 
 - **Primary vs exploratory.** Each step has one or two primary tests, decided here. Everything
@@ -106,8 +120,8 @@ classify MCI vs healthy. MCI is never compared with healthy people from another 
 the device and task would differ too.
 
 **Cleaning:**
-- A sample is missing if its validity code is above 0. Each trial is cleaned on its own, because
-  the recording between trials isn't shared.
+- A sample is missing if its validity code is above 0. Each person's session is cleaned as one
+  recording (see the clarifications above).
 - The project's `clean_signal` at the native 33 Hz (100 ms padding, 0.5 s gap fill, 4 Hz
   low-pass), on each eye.
 - Then the mean of both eyes where both are valid, otherwise the valid eye.

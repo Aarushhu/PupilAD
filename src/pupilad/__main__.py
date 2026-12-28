@@ -21,6 +21,7 @@ COMMANDS = {
     "oddball-figure": "pupilad.oddball.figure",
     "oddball-simulated-ad": "pupilad.oddball.simulated_ad",
     "patient-pilot": "pupilad.patient_pilot",
+    "mci-oddball": "pupilad.mci_oddball",
     "stroop-preprocess": "pupilad.stroop.preprocess",
     "stroop-replicate": "pupilad.stroop.replicate",
     "stroop-figure": "pupilad.stroop.figure",
