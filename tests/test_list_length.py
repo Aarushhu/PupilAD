@@ -1,6 +1,7 @@
 """Longer vs shorter lists (ds008302), on made-up data only."""
 
 import gzip
+import json
 
 import numpy as np
 import pandas as pd
@@ -80,6 +81,10 @@ def test_reads_a_recording_in_the_dataset_format(tmp_path):
         for name, frame in (("physio", samples), ("physioevents", pd.DataFrame(events))):
             with gzip.open(f"{stem}_{name}.tsv.gz", "wt", newline="") as f:
                 frame.to_csv(f, sep="\t", header=False, index=False)
+        columns = ["timestamp", "x_coordinate", "y_coordinate", "pupil_size", "pupil_size_px"]
+        (beh / f"{stem.name}_physio.json").write_text(json.dumps({"Columns": [*columns, "confidence"]}))
+        # A resting recording in the same folder must be ignored.
+        (beh / f"sub-001_task-rest_recording-eye{eye}_physio.tsv.gz").write_bytes(b"not memory")
     table = pd.DataFrame(ll.person_rows(tmp_path / "sub-001"))
     assert table["kept"].all() and table["pair"].nunique() == 2
     peak = table.groupby(["window", "pair", "y"])["peak"].mean()

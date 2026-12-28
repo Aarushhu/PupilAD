@@ -49,7 +49,7 @@ BLOCK_TRIALS = 10  # dataset README
 MIN_PAIR_KEPT = 3  # engineering choice
 WINDOWS = ("whole", "same_time")
 EVENT_COLUMNS = ["onset", "duration", "kind", "message"]
-SAMPLE_COLUMNS = ["time", "x", "y", "size", "size_px", "confidence"]
+SAMPLE_COLUMNS = {"timestamp": "time", "pupil_size": "size", "confidence": "confidence"}
 
 
 def read_trials(events):
@@ -99,8 +99,16 @@ def block_pairs(trials):
 def person_rows(folder):
     folder = Path(folder)
     person = folder.name
-    files = sorted((folder / "beh").glob("*_recording-eye?_physio.tsv.gz"))
+    files = sorted((folder / "beh").glob("*_task-memory_recording-eye?_physio.tsv.gz"))
     if not files:
+        return []
+    # The files have no header; the description next to each one lists its columns.
+    columns = [
+        json.loads(Path(str(f).replace(".tsv.gz", ".json")).read_text(encoding="utf-8"))["Columns"]
+        for f in files
+    ]
+    if any("pupil_size" not in c for c in columns):
+        print(f"{person}: no pupil size in mm, left out", flush=True)
         return []
     # Both eyes have the same events and the same clock.
     path = str(files[0]).replace("_physio.tsv.gz", "_physioevents.tsv.gz")
@@ -109,10 +117,9 @@ def person_rows(folder):
     if trials.empty:
         return []
     eyes, clock = [], None
-    for path in files:
-        eye = pd.read_csv(
-            path, sep="\t", names=SAMPLE_COLUMNS, usecols=["time", "size", "confidence"]
-        )
+    for path, names in zip(files, columns):
+        eye = pd.read_csv(path, sep="\t", names=names, usecols=list(SAMPLE_COLUMNS))
+        eye = eye.rename(columns=SAMPLE_COLUMNS)
         eye = eye[np.isfinite(eye["time"])].sort_values("time").drop_duplicates("time")
         clock = eye["time"].to_numpy() if clock is None else clock
         eyes.append(on_clock(clock, eye))

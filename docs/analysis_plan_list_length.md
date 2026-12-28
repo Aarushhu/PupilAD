@@ -41,6 +41,7 @@ measure time and tiredness. Instead:
 
 - The shared cleaning, with both eyes averaged as for the N-back. A sample is missing if its
   confidence is under 0.6 (Pupil Labs' own default) or its size is outside 1.5-9 mm.
+- One person (sub-041) has pupil size in pixels only and is left out.
 - Baseline: the last 1 s of the 2 s fixation before the first digit.
 - Main window: from the first digit until 2 s after the last digit.
 - The same ten features as the five-dataset model (`combined/features.py`).
