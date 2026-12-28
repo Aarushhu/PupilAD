@@ -115,3 +115,17 @@ v1 result, the cause, the single change made, and the v2 result.
   **are** in the group results: the quality-control rules, the 3 s baseline choice, the LC Effort
   Index reference (all 41 people) and the healthy group of row 6. So the 5 Jan test covers rows 4
   and 7 only, and it isn't a fully untouched dataset.
+
+## Patient pilots and the tau + pupil simulation (27 Dec 2026)
+
+No measure, test or pass rule changed after scoring. Changes made **before** scoring are in the
+[analysis plan](../docs/analysis_plan_tau_pupil.md). The main ones:
+
+- **MCI recordings:** baseline 0.2 s instead of 0.5 s, because the shared file has no more. Each
+  session is cleaned as one recording.
+- **Simulation:** 200 whole-pipeline studies in fast mode instead of full recordings (about 75
+  hours), with two full-recording studies as a check.
+- **Added after seeing results:** 60,000 extra no-link studies, because the false-alarm rates
+  averaged 5.7%. They gave 4.9-5.0%. The planned result is unchanged.
+- **Open for Aarush, not changed:** the LC Effort Index has no sign, so it misses a simulated tau
+  link that signed effort finds.

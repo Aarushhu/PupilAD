@@ -1,0 +1,29 @@
+{
+  "source": "El Haj et al. (2022), pupil rise from counting to backward span (mm)",
+  "healthy_mean_mm": 1.2699999999999998,
+  "within_group_sd_mm": 0.7459747052478155,
+  "healthy_mmse_sd": 0.880546602310508,
+  "ad_gap_mm": {
+    "conservative": -0.34314836441399515,
+    "large": -0.823333333333333
+  },
+  "mci_share_of_gap": 0.5,
+  "mmse_slope_mm_per_point": -0.03134545454545423,
+  "mmse_slope_ci95": [
+    -0.16615455445389243,
+    0.10346364536298397
+  ],
+  "rise_with_span": {
+    "coefficients": {
+      "intercept": 0.47106990753845324,
+      "ad": -0.6411722609024756,
+      "mmse": -0.019641922258516686,
+      "span": 0.29939268641003114
+    },
+    "residual_sd": 0.6094873874104668
+  },
+  "warnings": [
+    "The large gap comes from groups tested in different places (clinic, university).",
+    "MCI halfway is an assumption."
+  ]
+}

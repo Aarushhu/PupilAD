@@ -1,0 +1,150 @@
+{
+  "label": "SIMULATED people; the tau-pupil link is assumed, not measured",
+  "n_people": 200,
+  "cells": [
+    {
+      "scale": "planned",
+      "strength": "none",
+      "rho": 0.0,
+      "n_studies": 50,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "rise": 0.04,
+        "lcei": 0.08,
+        "low_load_effort": 0.02,
+        "mean_effort": 0.04
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.1627044320740069,
+        "low_load_effort": 0.9510586354794172,
+        "mean_effort": 0.971319134355777
+      }
+    },
+    {
+      "scale": "planned",
+      "strength": "weak",
+      "rho": 0.1,
+      "n_studies": 50,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "rise": 0.32,
+        "lcei": 0.1,
+        "low_load_effort": 0.26,
+        "mean_effort": 0.28
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.09073943313934402,
+        "low_load_effort": 0.9505998004002308,
+        "mean_effort": 0.970713526986974
+      }
+    },
+    {
+      "scale": "planned",
+      "strength": "medium",
+      "rho": 0.3,
+      "n_studies": 50,
+      "median_people_scored": 168.0,
+      "share_found": {
+        "rise": 1.0,
+        "lcei": 0.04,
+        "low_load_effort": 0.98,
+        "mean_effort": 0.98
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.11263571137056008,
+        "low_load_effort": 0.9503737422800689,
+        "mean_effort": 0.9725061720856819
+      }
+    },
+    {
+      "scale": "planned",
+      "strength": "strong",
+      "rho": 0.5,
+      "n_studies": 50,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "rise": 1.0,
+        "lcei": 0.14,
+        "low_load_effort": 1.0,
+        "mean_effort": 1.0
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.12994177819282976,
+        "low_load_effort": 0.9531795124695072,
+        "mean_effort": 0.9702696184985862
+      }
+    },
+    {
+      "scale": "rescaled",
+      "strength": "none",
+      "rho": 0.0,
+      "n_studies": 50,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "rise": 0.04,
+        "lcei": 0.08,
+        "low_load_effort": 0.02,
+        "mean_effort": 0.04
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.08667420869268302,
+        "low_load_effort": 0.6742979881575617,
+        "mean_effort": 0.7826763275491893
+      }
+    },
+    {
+      "scale": "rescaled",
+      "strength": "weak",
+      "rho": 0.1,
+      "n_studies": 50,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "rise": 0.32,
+        "lcei": 0.08,
+        "low_load_effort": 0.18,
+        "mean_effort": 0.22
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.06065981876152725,
+        "low_load_effort": 0.6778002066791797,
+        "mean_effort": 0.7679315728884043
+      }
+    },
+    {
+      "scale": "rescaled",
+      "strength": "medium",
+      "rho": 0.3,
+      "n_studies": 50,
+      "median_people_scored": 168.0,
+      "share_found": {
+        "rise": 1.0,
+        "lcei": 0.02,
+        "low_load_effort": 0.76,
+        "mean_effort": 0.88
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.0968099841715447,
+        "low_load_effort": 0.6722414855190144,
+        "mean_effort": 0.7865347078923282
+      }
+    },
+    {
+      "scale": "rescaled",
+      "strength": "strong",
+      "rho": 0.5,
+      "n_studies": 50,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "rise": 1.0,
+        "lcei": 0.08,
+        "low_load_effort": 0.98,
+        "mean_effort": 1.0
+      },
+      "median_r_with_true_rise": {
+        "lcei": -0.09024889351562715,
+        "low_load_effort": 0.6835985244397211,
+        "mean_effort": 0.779781945117292
+      }
+    }
+  ]
+}

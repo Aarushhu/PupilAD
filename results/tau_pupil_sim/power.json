@@ -1,0 +1,663 @@
+{
+  "label": "SIMULATED people; the tau-pupil link is assumed, not measured",
+  "n_studies_per_cell": 1000,
+  "false_alarms": {
+    "pass_range": [
+      0.036,
+      0.064
+    ],
+    "by_n": {
+      "50": 0.063,
+      "100": 0.058,
+      "200": 0.054,
+      "400": 0.058,
+      "800": 0.054
+    },
+    "pooled": 0.05739999999999999,
+    "outside_range": [],
+    "met": true
+  },
+  "estimate_check": {
+    "strength": "medium",
+    "n_people": 800,
+    "relative_error": 0.007690649792584825,
+    "met": true
+  },
+  "smallest_tested_n_for_80_percent_power": {
+    "weak": 800,
+    "medium": 100,
+    "strong": 50
+  },
+  "cells": [
+    {
+      "strength": "none",
+      "rho": 0.0,
+      "n_people": 50,
+      "share_found": 0.063,
+      "median_coefficient": -0.005990559330067348,
+      "planted_coefficient": -0.0,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.063,
+          "share_found_plain_correlation": 0.098,
+          "median_plain_r": -0.09293891652139519
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.063,
+          "share_found_plain_correlation": 0.118,
+          "median_plain_r": -0.10552085955174187
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.063,
+          "share_found_plain_correlation": 0.309,
+          "median_plain_r": -0.21143680231902323
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.063,
+          "share_found_plain_correlation": 0.331,
+          "median_plain_r": -0.2223468900750747
+        }
+      }
+    },
+    {
+      "strength": "none",
+      "rho": 0.0,
+      "n_people": 100,
+      "share_found": 0.058,
+      "median_coefficient": 0.0025192043053136014,
+      "planted_coefficient": -0.0,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.114,
+          "median_plain_r": -0.0806676508928364
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.134,
+          "median_plain_r": -0.09764914207670683
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.522,
+          "median_plain_r": -0.2011471589001886
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.575,
+          "median_plain_r": -0.21456643861155164
+        }
+      }
+    },
+    {
+      "strength": "none",
+      "rho": 0.0,
+      "n_people": 200,
+      "share_found": 0.054,
+      "median_coefficient": -0.0040016530532179205,
+      "planted_coefficient": -0.0,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.227,
+          "median_plain_r": -0.08822780934778818
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.284,
+          "median_plain_r": -0.09972622091949948
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.816,
+          "median_plain_r": -0.205084544164807
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.852,
+          "median_plain_r": -0.21663368192829807
+        }
+      }
+    },
+    {
+      "strength": "none",
+      "rho": 0.0,
+      "n_people": 400,
+      "share_found": 0.058,
+      "median_coefficient": 0.002673528436724401,
+      "planted_coefficient": -0.0,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.385,
+          "median_plain_r": -0.08215323820140388
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.471,
+          "median_plain_r": -0.09393587859098021
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.985,
+          "median_plain_r": -0.1984578421231915
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.058,
+          "share_found_plain_correlation": 0.991,
+          "median_plain_r": -0.2099069142144912
+        }
+      }
+    },
+    {
+      "strength": "none",
+      "rho": 0.0,
+      "n_people": 800,
+      "share_found": 0.054,
+      "median_coefficient": 0.0005772871488367703,
+      "planted_coefficient": -0.0,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.639,
+          "median_plain_r": -0.08036576418395279
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.743,
+          "median_plain_r": -0.09192182820113298
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.999,
+          "median_plain_r": -0.19802260004173053
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.054,
+          "share_found_plain_correlation": 0.999,
+          "median_plain_r": -0.20934950436614572
+        }
+      }
+    },
+    {
+      "strength": "weak",
+      "rho": 0.1,
+      "n_people": 50,
+      "share_found": 0.09,
+      "median_coefficient": -0.09791323682977894,
+      "planted_coefficient": -0.10256775072625225,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.09,
+          "share_found_plain_correlation": 0.172,
+          "median_plain_r": -0.15950263138964094
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.09,
+          "share_found_plain_correlation": 0.206,
+          "median_plain_r": -0.1703606505365569
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.09,
+          "share_found_plain_correlation": 0.488,
+          "median_plain_r": -0.27412076410718245
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.09,
+          "share_found_plain_correlation": 0.521,
+          "median_plain_r": -0.2842873595987946
+        }
+      }
+    },
+    {
+      "strength": "weak",
+      "rho": 0.1,
+      "n_people": 100,
+      "share_found": 0.167,
+      "median_coefficient": -0.11038522919958317,
+      "planted_coefficient": -0.10256775072625225,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.167,
+          "share_found_plain_correlation": 0.359,
+          "median_plain_r": -0.164130372499592
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.167,
+          "share_found_plain_correlation": 0.416,
+          "median_plain_r": -0.17451066325662096
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.167,
+          "share_found_plain_correlation": 0.823,
+          "median_plain_r": -0.2750312288886288
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.167,
+          "share_found_plain_correlation": 0.854,
+          "median_plain_r": -0.2880608908572411
+        }
+      }
+    },
+    {
+      "strength": "weak",
+      "rho": 0.1,
+      "n_people": 200,
+      "share_found": 0.298,
+      "median_coefficient": -0.104474141718529,
+      "planted_coefficient": -0.10256775072625225,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.298,
+          "share_found_plain_correlation": 0.64,
+          "median_plain_r": -0.16308049673252517
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.298,
+          "share_found_plain_correlation": 0.696,
+          "median_plain_r": -0.1748116655426806
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.298,
+          "share_found_plain_correlation": 0.982,
+          "median_plain_r": -0.2719520127659691
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.298,
+          "share_found_plain_correlation": 0.989,
+          "median_plain_r": -0.2829498070692043
+        }
+      }
+    },
+    {
+      "strength": "weak",
+      "rho": 0.1,
+      "n_people": 400,
+      "share_found": 0.498,
+      "median_coefficient": -0.10071758349475335,
+      "planted_coefficient": -0.10256775072625225,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.498,
+          "share_found_plain_correlation": 0.906,
+          "median_plain_r": -0.15877731315993676
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.498,
+          "share_found_plain_correlation": 0.942,
+          "median_plain_r": -0.17150476747769225
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.498,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.2714256738764166
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.498,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.28418083877153766
+        }
+      }
+    },
+    {
+      "strength": "weak",
+      "rho": 0.1,
+      "n_people": 800,
+      "share_found": 0.801,
+      "median_coefficient": -0.10183177503135596,
+      "planted_coefficient": -0.10256775072625225,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.801,
+          "share_found_plain_correlation": 0.996,
+          "median_plain_r": -0.15950657378216127
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.801,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.1721202762477091
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.801,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.27200189155224597
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.801,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.2839437595646107
+        }
+      }
+    },
+    {
+      "strength": "medium",
+      "rho": 0.3,
+      "n_people": 50,
+      "share_found": 0.546,
+      "median_coefficient": -0.3157462506450647,
+      "planted_coefficient": -0.30770325217875677,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.546,
+          "share_found_plain_correlation": 0.642,
+          "median_plain_r": -0.32516224402941396
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.546,
+          "share_found_plain_correlation": 0.69,
+          "median_plain_r": -0.33553659575532196
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.546,
+          "share_found_plain_correlation": 0.886,
+          "median_plain_r": -0.4245943129525932
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.546,
+          "share_found_plain_correlation": 0.902,
+          "median_plain_r": -0.4392796447584836
+        }
+      }
+    },
+    {
+      "strength": "medium",
+      "rho": 0.3,
+      "n_people": 100,
+      "share_found": 0.85,
+      "median_coefficient": -0.31194328270580585,
+      "planted_coefficient": -0.30770325217875677,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.85,
+          "share_found_plain_correlation": 0.919,
+          "median_plain_r": -0.32269317350348786
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.85,
+          "share_found_plain_correlation": 0.932,
+          "median_plain_r": -0.33356791013007553
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.85,
+          "share_found_plain_correlation": 0.996,
+          "median_plain_r": -0.42297635532306843
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.85,
+          "share_found_plain_correlation": 0.995,
+          "median_plain_r": -0.4352120361220738
+        }
+      }
+    },
+    {
+      "strength": "medium",
+      "rho": 0.3,
+      "n_people": 200,
+      "share_found": 0.989,
+      "median_coefficient": -0.31121197691604274,
+      "planted_coefficient": -0.30770325217875677,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.989,
+          "share_found_plain_correlation": 0.999,
+          "median_plain_r": -0.3222427579936509
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.989,
+          "share_found_plain_correlation": 0.999,
+          "median_plain_r": -0.33474939587475216
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.989,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.42549509295151
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.989,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4382292490858492
+        }
+      }
+    },
+    {
+      "strength": "medium",
+      "rho": 0.3,
+      "n_people": 400,
+      "share_found": 1.0,
+      "median_coefficient": -0.3089966050488652,
+      "planted_coefficient": -0.30770325217875677,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.3208187829491093
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.3335137403054564
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4220440548749573
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4353154432018722
+        }
+      }
+    },
+    {
+      "strength": "medium",
+      "rho": 0.3,
+      "n_people": 800,
+      "share_found": 1.0,
+      "median_coefficient": -0.31006969013130303,
+      "planted_coefficient": -0.30770325217875677,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.3179364547143274
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.3310164706179916
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.41983166185175275
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4318919213390119
+        }
+      }
+    },
+    {
+      "strength": "strong",
+      "rho": 0.5,
+      "n_people": 50,
+      "share_found": 0.953,
+      "median_coefficient": -0.5017586613377065,
+      "planted_coefficient": -0.5128387536312613,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.953,
+          "share_found_plain_correlation": 0.952,
+          "median_plain_r": -0.48368605924275454
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 0.953,
+          "share_found_plain_correlation": 0.962,
+          "median_plain_r": -0.49935085583907846
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 0.953,
+          "share_found_plain_correlation": 0.993,
+          "median_plain_r": -0.5757977047878716
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 0.953,
+          "share_found_plain_correlation": 0.995,
+          "median_plain_r": -0.5915379075187158
+        }
+      }
+    },
+    {
+      "strength": "strong",
+      "rho": 0.5,
+      "n_people": 100,
+      "share_found": 1.0,
+      "median_coefficient": -0.5125185499649441,
+      "planted_coefficient": -0.5128387536312613,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.477950658440789
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4921243828495139
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5717609076059381
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5848572756533053
+        }
+      }
+    },
+    {
+      "strength": "strong",
+      "rho": 0.5,
+      "n_people": 200,
+      "share_found": 1.0,
+      "median_coefficient": -0.5128312169707232,
+      "planted_coefficient": -0.5128387536312613,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4772184480223235
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4900008424996165
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5691546721476247
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5830957291098351
+        }
+      }
+    },
+    {
+      "strength": "strong",
+      "rho": 0.5,
+      "n_people": 400,
+      "share_found": 1.0,
+      "median_coefficient": -0.5126636013938113,
+      "planted_coefficient": -0.5128387536312613,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.47682123697270606
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.49064551467212114
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5686973774431244
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5817029973186386
+        }
+      }
+    },
+    {
+      "strength": "strong",
+      "rho": 0.5,
+      "n_people": 800,
+      "share_found": 1.0,
+      "median_coefficient": -0.5135491878893141,
+      "planted_coefficient": -0.5128387536312613,
+      "scenarios": {
+        "conservative gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4771393168898403
+        },
+        "conservative gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.4904227271224868
+        },
+        "large gap, MMSE slope from step 2": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5679604847696176
+        },
+        "large gap, MMSE slope 0": {
+          "share_found_adjusted": 1.0,
+          "share_found_plain_correlation": 1.0,
+          "median_plain_r": -0.5803614972456429
+        }
+      }
+    }
+  ],
+  "digit_span_check_exploratory": {
+    "n_people": 200,
+    "n_studies": 1000,
+    "rows": [
+      {
+        "strength": "none",
+        "rho": 0.0,
+        "share_found_adjusting_for_span": 0.062,
+        "share_found_ignoring_span": 0.205
+      },
+      {
+        "strength": "weak",
+        "rho": 0.1,
+        "share_found_adjusting_for_span": 0.283,
+        "share_found_ignoring_span": 0.029
+      },
+      {
+        "strength": "medium",
+        "rho": 0.3,
+        "share_found_adjusting_for_span": 0.985,
+        "share_found_ignoring_span": 0.745
+      },
+      {
+        "strength": "strong",
+        "rho": 0.5,
+        "share_found_adjusting_for_span": 1.0,
+        "share_found_ignoring_span": 1.0
+      }
+    ]
+  }
+}

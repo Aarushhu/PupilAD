@@ -14,7 +14,7 @@ datasets come from the published papers and from the files themselves; **both ha
 | ADNI | Real | 1,303 with plasma pTau217 | Link tau to cognition; Stage 2 | Done (Stage 2 v1) |
 | **Mild Alzheimer's, digit span** | Real | 24 mild AD, 24 healthy | Small pilot: AD vs healthy | Done: AUC 0.82 [0.68, 0.93] |
 | **MCI, visual oddball** | Real | 67 with MCI | Check the pipeline on people with MCI | Done: both tests passed |
-| **Tau + pupil** | Simulated | Made up | Test the whole pipeline with a known tau–pupil link | Planned |
+| **Tau + pupil** | Simulated | Made up | Test the whole pipeline with a known tau–pupil link | Done: [results](../results/tau_pupil_sim/) |
 
 ## New dataset 1: mild Alzheimer's disease, digit span
 
@@ -60,7 +60,7 @@ London. We have not requested them.
 ## The gap
 
 We found no open dataset with pupil recordings and tau from the same people. The pupil datasets
-have no tau, and ADNI has no pupil recordings. The planned tau + pupil dataset is therefore
+have no tau, and ADNI has no pupil recordings. The tau + pupil dataset is therefore
 simulated, and its tau–pupil link is assumed. It can test the pipeline. It can't show that the
 link exists.
 
@@ -74,7 +74,7 @@ link exists.
 > people with mild cognitive impairment during a visual oddball task (Martínez-Flores, 2026).
 >
 > **Limitations.** We found no open dataset with pupil recordings and tau measured in the same
-> people. We therefore plan to test the combined pipeline on simulated data with an assumed
+> people. We therefore tested the combined pipeline on simulated data with an assumed
 > tau–pupil link. This can show whether the pipeline would detect such a link, but not whether
 > the link exists.
 

@@ -37,8 +37,8 @@ which needs a material transfer agreement.
 | 1 | Write the analysis plan: measures, tests and pass/fail rules for steps 2–4. Commit it before scoring | either | **written 27 Dec, corrected the same day before any scoring:** [`analysis_plan_tau_pupil.md`](analysis_plan_tau_pupil.md); approved by Aarush 27 Dec |
 | 2 | AD pilot: does the pupil's rise from counting to digit span separate AD from healthy? Report AUC with a CI, the clinic/university problem, and MMSE or span alone for comparison | either | **done 27 Dec: partly met**, AUC 0.82 [0.68, 0.93]; [results](../results/patient_pilot_ad/) |
 | 3 | MCI recordings: run the project's cleaning on the raw samples. Check trials kept, and that targets widen the pupil more than distractors. Don't train MCI vs healthy across datasets, because the device and task differ | either | **done 27 Dec: both tests passed**, d_z 1.14, r = 0.92 with the authors; [results](../results/mci_oddball/) |
-| 4 | Tau + pupil simulation (below) | tau side needs `data/adni/` | to do |
-| 5 | Update the scorecard, redesign log and README | either | to do |
+| 4 | Tau + pupil simulation (below) | tau side needs `data/adni/` | **done 27 Dec: all checks passed**; 100 people for a medium link, 800 for a weak one. The LC Effort Index misses the link, signed effort finds it; [results](../results/tau_pupil_sim/) |
+| 5 | Update the scorecard, redesign log and README | either | **done 27 Dec** |
 
 ## Step 4: the simulation
 
@@ -65,6 +65,8 @@ Label every figure and table from this step "simulated".
 - **Locked ds003838 people: pinned 27 Dec** in `src/pupilad/ds003838/locked_test_people.json`. All
   9 are in the 41-person LC Effort Index reference, so the locked test covers rows 4 and 7 only.
   See the [redesign log](../results/redesign_log.md).
+- **Main measure for tau: new question for Aarush.** In the simulation the LC Effort Index missed
+  even a strong tau link, and signed mean effort found it. Should a tau analysis use signed effort?
 - **Row 2** (trials kept) and **row 3** (index reliability): waiting on Aarush's decisions.
 - **ADNI Stage 2 v2** ([plan](../results/stage2_adni/v2_plan.md)), after the steps above. Aarush
   approved changes A and B on 27 Dec. Change C and the row 11 wording are not decided. v2 hasn't

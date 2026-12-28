@@ -213,6 +213,19 @@ The 0.85 target is reached at 2–3 times the published change.
 
 See [`results/oddball/`](results/oddball/) and the figure `row1_oddball_responses.png` (`pupilad oddball-figure`).
 
+## Patient data and the simulated tau link
+
+No open dataset has tau and pupil recordings from the same people, so the project uses three
+separate checks ([plan](docs/plan_tau_pupil.md)):
+
+| Check | Result |
+|---|---|
+| Mild Alzheimer's vs healthy, 24 each ([results](results/patient_pilot_ad/)) | AUC 0.82 [0.68, 0.93], partly met; the groups were tested in different places |
+| Our cleaning on people with MCI ([results](results/mci_oddball/)) | both tests met; no healthy group, so not MCI vs healthy |
+| **Simulated** tau + pupil study ([results](results/tau_pupil_sim/)) | 100 people enough for a medium link, 800 for a weak one |
+
+The tau link is assumed, not measured. The pupil is a screening signal, not a diagnosis.
+
 ## Explainability (rubric row 8)
 
 `pupilad shap` explains the row 4 memorize-vs-listen models with SHAP. Each development trial
@@ -315,6 +328,7 @@ results/
   scorecard.png            poster figure of the scorecard (pupilad scorecard-figure)
   patient_pilot_ad/        pilot on real patients: mild Alzheimer's vs healthy (patient-pilot)
   mci_oddball/             pipeline check on 67 people with MCI (mci-oddball)
+  tau_pupil_sim/           SIMULATED tau + pupil study: study size needed (tau-pupil-*)
   sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
   stroop/                  row 1: Stroop replication (Ziaka & Protopapas, OSF fxgkd)
   oddball/                 row 1: oddball replication (Kim et al., OSF xbcr5)

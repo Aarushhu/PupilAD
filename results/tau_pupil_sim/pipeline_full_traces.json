@@ -1,0 +1,145 @@
+{
+  "label": "SIMULATED people; the tau-pupil link is assumed, not measured",
+  "studies": [
+    {
+      "strength": "none",
+      "rho": 0.0,
+      "scale": "planned",
+      "loads": [
+        5,
+        9,
+        13
+      ],
+      "full_recordings": {
+        "n_scored": 169,
+        "lcei": {
+          "coefficient": -0.13528702474451273,
+          "p": 0.6412219729153827,
+          "found": false,
+          "r_with_true_rise": -0.14236648604625549
+        },
+        "low_load_effort": {
+          "coefficient": 0.0689497709306568,
+          "p": 0.42108133024360994,
+          "found": false,
+          "r_with_true_rise": 0.9557826949492372
+        },
+        "mean_effort": {
+          "coefficient": 0.06721243147964803,
+          "p": 0.426660034332102,
+          "found": false,
+          "r_with_true_rise": 0.9769127036660762
+        },
+        "rise": {
+          "coefficient": 0.09940096436304346,
+          "p": 0.2494123393953164,
+          "found": false,
+          "r_with_true_rise": 1.0
+        }
+      },
+      "fast_mode": {
+        "n_scored": 169,
+        "lcei": {
+          "coefficient": -0.13146557401122266,
+          "p": 0.621864214316447,
+          "found": false,
+          "r_with_true_rise": -0.1869975619651241
+        },
+        "low_load_effort": {
+          "coefficient": 0.09115921029578174,
+          "p": 0.29411918417087574,
+          "found": false,
+          "r_with_true_rise": 0.9599720040005765
+        },
+        "mean_effort": {
+          "coefficient": 0.08409382745120939,
+          "p": 0.33818685682518607,
+          "found": false,
+          "r_with_true_rise": 0.9764933743935377
+        },
+        "rise": {
+          "coefficient": 0.09940096436304346,
+          "p": 0.2494123393953164,
+          "found": false,
+          "r_with_true_rise": 1.0
+        }
+      },
+      "people_in_both": 169,
+      "r_full_vs_fast": {
+        "lcei": 0.6170860167924228,
+        "low_load_effort": 0.97848529976341,
+        "mean_effort": 0.990169129227676
+      }
+    },
+    {
+      "strength": "strong",
+      "rho": 0.5,
+      "scale": "planned",
+      "loads": [
+        5,
+        9,
+        13
+      ],
+      "full_recordings": {
+        "n_scored": 166,
+        "lcei": {
+          "coefficient": 0.3772892467054178,
+          "p": 0.2193359874970977,
+          "found": false,
+          "r_with_true_rise": -0.10397538177095338
+        },
+        "low_load_effort": {
+          "coefficient": -0.4656175642840415,
+          "p": 2.160293830489268e-08,
+          "found": true,
+          "r_with_true_rise": 0.9482929486596472
+        },
+        "mean_effort": {
+          "coefficient": -0.4802472129023271,
+          "p": 5.028144478936906e-09,
+          "found": true,
+          "r_with_true_rise": 0.9677109251899737
+        },
+        "rise": {
+          "coefficient": -0.47560572103762644,
+          "p": 2.3404497089515815e-09,
+          "found": true,
+          "r_with_true_rise": 0.9999999999999999
+        }
+      },
+      "fast_mode": {
+        "n_scored": 168,
+        "lcei": {
+          "coefficient": 0.48023488378961465,
+          "p": 0.08318744599737274,
+          "found": false,
+          "r_with_true_rise": -0.10274995312537562
+        },
+        "low_load_effort": {
+          "coefficient": -0.5005853075272002,
+          "p": 3.345117170455192e-09,
+          "found": true,
+          "r_with_true_rise": 0.9520075271697596
+        },
+        "mean_effort": {
+          "coefficient": -0.5177398264108828,
+          "p": 3.3883303765042496e-10,
+          "found": true,
+          "r_with_true_rise": 0.968889688098636
+        },
+        "rise": {
+          "coefficient": -0.49783319555052713,
+          "p": 2.5079241090301286e-10,
+          "found": true,
+          "r_with_true_rise": 0.9999999999999999
+        }
+      },
+      "people_in_both": 166,
+      "r_full_vs_fast": {
+        "lcei": 0.7307472070188658,
+        "low_load_effort": 0.976426390950422,
+        "mean_effort": 0.9882866205802434
+      }
+    }
+  ]
+}
