@@ -18,7 +18,12 @@ No pupil response, group comparison or test had been computed. The first version
 | Step 4 digit span | not used | exploratory check | the agreed design; 152 people in ADNI have digit span within a year of a pTau217 draw |
 
 Approvals recorded 27 Dec 2026: the adult sponsor OK'd both patient datasets, and use of the
-downloaded ADNI data is approved.
+downloaded ADNI data is approved. Aarush approved this plan before step 2 was run.
+
+Clarification before step 2: the CI resamples people **within each group**, as the rule below says.
+The shared `auc_with_ci` resamples everyone together, so its CI is reported next to it. The file's
+last 7 rows have a label but no data, and are dropped. Column names: `group`, `MMSE`,
+`digit.forward`, `digit.backward`, `pupil.counting`, `pupil.forward`, `pupil.backward`.
 
 ## Rules for all three steps
 
