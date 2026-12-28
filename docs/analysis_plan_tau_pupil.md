@@ -39,6 +39,40 @@ Made from the timing and validity codes only.
 - Averaging "both eyes, otherwise the valid eye" can add a jump when one eye drops out, because the
   two eyes differ in size. A sensitivity check first shifts each eye to the person's two-eye mean.
 
+### Clarifications before step 4 was run (27 Dec 2026)
+
+Made after counting the ADNI people (1,100 complete: 589 cognitively normal, 325 MCI, 186 dementia;
+149 of them also have digit span) and testing the code on made-up inputs. No tau average, regression
+or simulated result had been computed.
+
+**Choices the plan left open**
+- ADNI diagnosis, MMSE and age are the visit nearest to the draw, within 90 days (as in the
+  existing tau analysis). Log is the natural log. Age is years from birth date to the draw.
+- MMSE is rounded and kept within 0-30. The part of the rise that diagnosis and MMSE don't explain
+  has the same spread in every diagnosis (from step 2's healthy group).
+- **"Planted direction" at ρ = 0:** nothing is planted, so a false alarm in either direction counts.
+- **False alarm rule:** it applies to each of the 5 sample sizes. Any size outside 3.6-6.4% is
+  reported as a failure. With 5 checks, a chance failure is more likely than with one, so the
+  pooled rate is reported too.
+- **The gap and MMSE scenarios can't change the main result.** The regression adjusts for diagnosis
+  and MMSE, so it removes whatever gap or slope we plant. They only change the plain correlation.
+  The main result therefore depends on ρ and the sample size.
+- ρ is the link with the rise **as measured**, including its measurement noise.
+
+**A change to the whole-pipeline part, for computing time**
+- The plan asked for 200 studies of 200 people as full recordings: about 75 hours and 900 GB. The
+  200 studies instead use the project's **fast mode** (`synthetic/sweep.py`), which skips the 120 Hz
+  samples but runs the same LC Effort Index code. It was checked against full recordings before.
+- As a check here, **two studies are also run as full recordings** (no link and strong link), with
+  the same people. Both versions are reported.
+- Each person's effort change is their simulated rise minus the healthy average, added at all three
+  loads. The rise varies much more between people (0.75 mm, El Haj) than effort does in ds003838
+  (0.23 mm). So everything is also run **rescaled** to the ds003838 spread, a harder test.
+- The index reference is fitted on each study's cognitively normal people, and everyone is scored.
+- The LC Effort Index has no sign: it grows with any unusual response, larger or smaller. So its
+  planted direction is **positive**, and it may miss a link that a signed measure finds. Low-load
+  effort and mean effort (signed, planted direction negative) are reported as secondary.
+
 ## Rules for all three steps
 
 - **Primary vs exploratory.** Each step has one or two primary tests, decided here. Everything
