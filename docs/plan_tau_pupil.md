@@ -1,7 +1,7 @@
 # Plan: patient pupil data and a simulated tau–pupil link
 
-Agreed with Aarush on 27 Dec 2026. **Start here on either laptop.** Nothing below has been scored
-yet. Update the status column and push after each step.
+Agreed with Aarush on 27 Dec 2026. **Start here on either laptop.** See the status
+column for what has been scored. Update the status column and push after each step.
 
 ## Why
 
@@ -35,7 +35,7 @@ which needs a material transfer agreement.
 |---|---|---|---|
 | 0 | Adult sponsor confirms the two public patient datasets are OK under the ISEF paperwork | Aarush | **done 27 Dec:** both datasets OK'd; use of the ADNI data also confirmed as approved |
 | 1 | Write the analysis plan: measures, tests and pass/fail rules for steps 2–4. Commit it before scoring | either | **written 27 Dec, corrected the same day before any scoring:** [`analysis_plan_tau_pupil.md`](analysis_plan_tau_pupil.md); approved by Aarush 27 Dec |
-| 2 | AD pilot: does the pupil's rise from counting to digit span separate AD from healthy? Report AUC with a CI, the clinic/university problem, and MMSE or span alone for comparison | either | to do |
+| 2 | AD pilot: does the pupil's rise from counting to digit span separate AD from healthy? Report AUC with a CI, the clinic/university problem, and MMSE or span alone for comparison | either | **done 27 Dec: partly met**, AUC 0.82 [0.68, 0.93]; [results](../results/patient_pilot_ad/) |
 | 3 | MCI recordings: run the project's cleaning on the raw samples. Check trials kept, and that targets widen the pupil more than distractors. Don't train MCI vs healthy across datasets, because the device and task differ | either | to do |
 | 4 | Tau + pupil simulation (below) | tau side needs `data/adni/` | to do |
 | 5 | Update the scorecard, redesign log and README | either | to do |

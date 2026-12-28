@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.metrics import roc_auc_score
 
 from pupilad import patient_pilot as pilot
 
@@ -71,3 +72,11 @@ def test_mmse_slope_recovers_a_planted_slope():
     table = pilot.prepare(made_up_sheet(0.6))
     table["rise_backward"] = 0.05 * table["mmse"] - 0.3 * table["ad"]
     assert pilot.mmse_slope(table)["mm_per_mmse_point"] == pytest.approx(0.05)
+
+
+def test_auc_matches_sklearn_with_ties():
+    rng = np.random.default_rng(1)
+    for _ in range(20):
+        patients, controls = rng.integers(0, 6, 24), rng.integers(1, 7, 24)
+        expected = roc_auc_score(np.repeat([1, 0], 24), -np.concatenate([patients, controls]))
+        assert pilot.auc_smaller_is_ad(patients, controls) == pytest.approx(expected)

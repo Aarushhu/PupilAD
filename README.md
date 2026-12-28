@@ -313,6 +313,7 @@ results/
   redesign_log.md          every v1 -> v2 change, with before and after
   scorecard.md             rubric rows 1-12: target, v1, now, status
   scorecard.png            poster figure of the scorecard (pupilad scorecard-figure)
+  patient_pilot_ad/        pilot on real patients: mild Alzheimer's vs healthy (patient-pilot)
   sampling_rate/           row 9: 30 Hz vs 120 Hz on the same recordings
   stroop/                  row 1: Stroop replication (Ziaka & Protopapas, OSF fxgkd)
   oddball/                 row 1: oddball replication (Kim et al., OSF xbcr5)

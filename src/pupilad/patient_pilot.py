@@ -16,7 +16,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats
-from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import LeaveOneOut, cross_val_predict
 
 from pupilad.evaluation import N_BOOTSTRAP, SEED, auc_with_ci, logistic_model
@@ -94,8 +93,9 @@ def stratified_ci(patients, controls, statistic, n_bootstrap=N_BOOTSTRAP, seed=S
 
 
 def auc_smaller_is_ad(patients, controls):
-    scores = -np.concatenate([patients, controls])
-    return float(roc_auc_score(np.repeat([1, 0], [len(patients), len(controls)]), scores))
+    """Share of patient-control pairs where the patient is smaller (ties count half): the AUC."""
+    difference = np.subtract.outer(np.asarray(patients), np.asarray(controls))
+    return float(np.mean(difference < 0) + 0.5 * np.mean(difference == 0))
 
 
 def compare(table, measure, n_bootstrap=N_BOOTSTRAP):

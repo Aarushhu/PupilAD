@@ -1,8 +1,8 @@
 # Datasets in PupilAD
 
 Written 27 December 2026. Numbers for finished analyses come from `results/`. Numbers for the new
-datasets come from the published papers and from the files themselves; **we have not scored the new
-datasets yet**.
+datasets come from the published papers and from the files themselves; **the mild AD dataset has been scored
+([results](../results/patient_pilot_ad/)); the MCI dataset has not**.
 
 ## Summary
 
@@ -12,7 +12,7 @@ datasets yet**.
 | Stroop | Real | 42 | Check the pupil cleaning on another task | Done |
 | Auditory oddball | Real | 68 young, 66 older adults | Check the cleaning again, including older adults | Done |
 | ADNI | Real | 1,303 with plasma pTau217 | Link tau to cognition; Stage 2 | Done (Stage 2 v1) |
-| **Mild Alzheimer's, digit span** | Real | 24 mild AD, 24 healthy | Small pilot: AD vs healthy | New, planned |
+| **Mild Alzheimer's, digit span** | Real | 24 mild AD, 24 healthy | Small pilot: AD vs healthy | Done: AUC 0.82 [0.68, 0.93] |
 | **MCI, visual oddball** | Real | 67 with MCI | Check the pipeline on people with MCI | New, planned |
 | **Tau + pupil** | Simulated | Made up | Test the whole pipeline with a known tau–pupil link | Planned |
 

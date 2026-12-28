@@ -46,6 +46,9 @@ The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/))
 - **Row 3:** the index is built from 4 features with split-half reliability of 0.57–0.67 each.
   A plain mean of the 4 z-scores is steadier (median 0.59 over random splits, 0.78 odd/even)
   but still short.
+- **Row 6, real-patient pilot (not scored in the row):** the pupil rise separates 24 people with
+  mild AD from 24 healthy with AUC 0.82 [0.68, 0.93], partly met. Clinic vs university testing may
+  explain part of it. See [`patient_pilot_ad/`](patient_pilot_ad/).
 - **Row 6:** published MCI and AD effects are about d = 0.5 (Granholm 2017; David 2025). A
   single measure of that size can't pass an AUC of about 0.63. Pooling the oddball's 6
   responses reaches 0.67–0.70. The 0.85 target needs 2–3 times the published change
