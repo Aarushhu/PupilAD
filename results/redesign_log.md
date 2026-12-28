@@ -157,3 +157,14 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
   the 0.80 goal. See [`combined/`](combined/).
 - **Not changed:** row 4 stays 0.831 with its own features. The 9 locked people are still unscored,
   and are part of the 78. Nothing was changed after the scores were seen.
+
+## Longer vs shorter digit lists (28 Dec 2026)
+
+- **Why:** a second digit span dataset (ds008302) with 117 usable people. It has no listening
+  condition, so it tests list length instead.
+- **Changed before scoring:** one person with no pupil size in mm was left out.
+- **Result on the 93 training people:** AUC 0.62 [0.58, 0.66] for 5 lists. Above chance, under the
+  0.80 goal. The memorize-vs-listen model scored 0.46, so it doesn't follow list length. See
+  [`list_length/`](list_length/).
+- **Added after scoring:** the direction of the pupil measures, marked exploratory.
+- **Not changed:** row 4 and all other results. The 24 test people are still unscored.
