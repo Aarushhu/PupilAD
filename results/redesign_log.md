@@ -145,3 +145,15 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
 - **Its own weakness:** average effort's split-half reliability is 0.57 odd/even and a median of
   0.65 over 200 random splits. That is under the 0.70 bar set for the index, though its median is
   higher than the index's 0.45.
+
+## One model on five datasets (28 Dec 2026)
+
+- **Why:** 9 digit span test people are too few for a steady AUC curve.
+- **Change:** a new analysis trains one model on five public datasets, 300 people for training and
+  78 for testing. The question is wider: harder vs easier trials, not only memorize vs listen.
+- **Changed before scoring:** the N-back uses both eyes and its authors' 100-trial rule, after the
+  first rules kept only 72 people (now 127). This was decided from recording quality only.
+- **Result on the training people:** mean AUC 0.71 [0.69, 0.74] for 5 trials. Above chance, under
+  the 0.80 goal. See [`combined/`](combined/).
+- **Not changed:** row 4 stays 0.831 with its own features. The 9 locked people are still unscored,
+  and are part of the 78. Nothing was changed after the scores were seen.

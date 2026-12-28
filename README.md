@@ -230,6 +230,13 @@ separate checks ([plan](docs/plan_tau_pupil.md)):
 
 The tau link is assumed, not measured. The pupil is a screening signal, not a diagnosis.
 
+## One model on five datasets
+
+378 people from digit span, N-back, two oddball tasks and Stroop, split into 300 for training and 78
+for testing. In cross-validation on the 300, one model tells harder from easier trials with a mean
+AUC of 0.71 [0.69, 0.74] for the average of 5 trials: above chance, under the 0.80 goal. The 78 test
+people are still locked. See [`results/combined/`](results/combined/).
+
 ## Explainability (rubric row 8)
 
 `pupilad shap` explains the row 4 memorize-vs-listen models with SHAP. Each development trial

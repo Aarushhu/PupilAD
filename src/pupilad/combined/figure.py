@@ -41,7 +41,7 @@ def draw(result, path):
 
     sizes = result["cross_validation"]["by_set_size"]
     one, five = sizes["1"], sizes["5"]
-    figure, axes = plt.subplots(2, 3, figsize=(10.5, 8.2))
+    figure, axes = plt.subplots(2, 3, figsize=(10.5, 8.8))
     n = result["n_people"]["train"]
     panel(axes[0, 0], f"All five together ({n} people)",
           (one["overall_curve_tpr"], one["overall_curve_auc"]),
@@ -67,7 +67,7 @@ def draw(result, path):
         "include order and brightness effects.\nNot an Alzheimer's test.",
         fontsize=9, color=MUTED, ha="left", va="bottom",
     )
-    figure.tight_layout(rect=(0.03, 0.09, 1, 0.95))
+    figure.tight_layout(rect=(0.03, 0.09, 1, 0.97), h_pad=2.5)
     figure.savefig(path, dpi=160, facecolor="white")
     plt.close(figure)
 
