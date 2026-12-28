@@ -12,6 +12,7 @@ datasets come from the published papers and from the files themselves; **both ha
 | Stroop | Real | 42 | Check the pupil cleaning on another task | Done |
 | Auditory oddball | Real | 68 young, 66 older adults | Check the cleaning again, including older adults | Done |
 | N-back (Robison & Garner, OSF eacu5) | Real | 179 young adults (127 usable) | More people for the five-dataset model | Done: [results](../results/combined/) |
+| ds008302, adaptive digit span | Real | 124 young adults (122 with pupil files) | Longer vs shorter lists; no listening condition | [Plan](analysis_plan_list_length.md) written, not scored |
 | ADNI | Real | 1,303 with plasma pTau217 | Link tau to cognition; Stage 2 | Done (Stage 2 v1) |
 | **Mild Alzheimer's, digit span** | Real | 24 mild AD, 24 healthy | Small pilot: AD vs healthy | Done: AUC 0.82 [0.68, 0.93] |
 | **MCI, visual oddball** | Real | 67 with MCI | Check the pipeline on people with MCI | Done: both tests passed |
@@ -97,6 +98,8 @@ Put this in your own words, and change "plan to" once the tests are done.
 - Pavlov, Y. G., Kasanov, D., Kosachenko, A. I., Kotyusov, A. I., & Busch, N. A. (2022).
   Pupillometry and electroencephalography in the digit span task. *Scientific Data, 9*(1).
   https://doi.org/10.1038/s41597-022-01414-2
+- Pavlov, Y. G., et al. *One digit too many* [Data set ds008302]. OpenNeuro, CC0.
+  https://openneuro.org/datasets/ds008302 (preprint: https://doi.org/10.64898/2026.11.01.763481)
 - Ziaka, L., & Protopapas, A. (2022). *Cognitive control beyond single-item tasks* [Data set].
   OSF. https://osf.io/fxgkd/
 

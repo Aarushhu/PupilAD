@@ -26,6 +26,7 @@ COMMANDS = {
     "combined-score": "pupilad.combined.model",
     "combined-simulated": "pupilad.combined.simulated",
     "combined-figure": "pupilad.combined.figure",
+    "list-length": "pupilad.combined.list_length",
     "tau-pupil-inputs": "pupilad.tau_pupil.inputs",
     "tau-pupil-power": "pupilad.tau_pupil.power",
     "tau-pupil-pipeline": "pupilad.tau_pupil.pipeline",
