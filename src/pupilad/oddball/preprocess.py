@@ -58,7 +58,8 @@ def trial_responses(signal, onsets):
     return pd.DataFrame(rows)
 
 
-def run_trials(row):
+def run_trials(row, with_signal=False):
+    """One row per tone, and also the cleaned recording if `with_signal`."""
     times, pupil, blinks, messages, rate = read_edf(row["edf"])
     invalid = blink_mask(times, blinks) | ~np.isfinite(pupil) | (pupil <= 0)
     signal = clean_signal(times, np.where(pupil > 0, pupil, np.nan), invalid, GRID_HZ)
@@ -100,7 +101,7 @@ def run_trials(row):
     table["sample_rate_hz"] = rate
     for key in ("group", "subject", "task", "threat", "run"):
         table[key] = row[key]
-    return table
+    return (table, signal) if with_signal else table
 
 
 def run(raw_dir, derived_dir, limit=None):

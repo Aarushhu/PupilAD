@@ -25,6 +25,8 @@ TAU_PUPIL_RESULTS = RESULTS_DIR / "tau_pupil_sim"
 MCI_ODDBALL_RAW = DATA_DIR / "mci_oddball"
 MCI_ODDBALL_RESULTS = RESULTS_DIR / "mci_oddball"
 
+COMBINED_RESULTS = RESULTS_DIR / "combined"
+
 ODDBALL_RAW = DATA_DIR / "oddball" / "raw"
 ODDBALL_DERIVED = DATA_DIR / "oddball" / "derived"
 ODDBALL_RESULTS = RESULTS_DIR / "oddball"
