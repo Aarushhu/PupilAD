@@ -21,6 +21,8 @@ FEATURES = (
 MIN_WINDOW_VALID = 0.5  # engineering choice, same as the auditory oddball
 MIN_SHARE_KEPT, MIN_PER_KIND = 0.5, 5  # same as the auditory and MCI oddball
 
+MIN_NBACK_TRIALS = 100  # Robison & Garner's rule; their tracker loses the eyes often
+
 
 def window_features(course):
     """Features of one baseline-corrected course that covers exactly the task window."""
@@ -75,7 +77,10 @@ def keep_good_people(trials):
     share = usable.groupby(trials["person"]).mean()
     counts = trials[usable].groupby(["person", "y"]).size().unstack(fill_value=0)
     counts = counts.reindex(index=share.index, columns=[0, 1], fill_value=0)
-    good = share.index[(share >= MIN_SHARE_KEPT) & (counts.min(axis=1) >= MIN_PER_KIND)]
+    enough = share >= MIN_SHARE_KEPT
+    nback = share.index.str.startswith("nback:")
+    enough = enough | (nback & (counts.sum(axis=1) >= MIN_NBACK_TRIALS))
+    good = share.index[enough & (counts.min(axis=1) >= MIN_PER_KIND)]
     return trials[usable & trials["person"].isin(good)].reset_index(drop=True)
 
 

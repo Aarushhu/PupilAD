@@ -161,6 +161,21 @@ def test_nback_missing_digit_doesnt_shift_later_trials():
     assert np.isnan(onsets[0]) and onsets[1] == 3.0
 
 
+def test_losing_one_eye_doesnt_make_the_trace_jump():
+    times = np.arange(0, 20, 1 / 150)
+    left, right = np.full(len(times), 4.0), np.full(len(times), 5.0)
+    signal = sources.clean_both_eyes(times, [(left, times < 10), (right, times >= 0)])
+    inside = signal.values[50:-50]
+    assert np.allclose(inside, 4.5, atol=0.01) and signal.valid_fraction > 0.99
+
+
+def test_nback_people_need_100_trials_not_half():
+    trials = made_up_tables(0.05, people=2, trials=300)
+    trials = trials[trials["dataset"].isin(["nback", "mci"])].reset_index(drop=True)
+    trials["kept"] = trials["trial"] < 120  # 40% kept, more than 100 trials
+    assert set(keep_good_people(trials)["dataset"]) == {"nback"}
+
+
 def test_nback_person_end_to_end(tmp_path):
     rate, n_trials = 150, 12
     kinds = ["target" if i % 3 == 0 else "non-target" for i in range(n_trials)]
@@ -170,7 +185,7 @@ def test_nback_person_end_to_end(tmp_path):
     rise = np.array([k == "target" for k in kinds])[number] & is_digit
     size = 4.0 + 0.3 * rise * np.clip((in_trial - 3.0) / 0.5, 0, 1)
     pd.DataFrame(
-        {"TIME": t, "RPMM": size, "RPMMV": 1, "USER": np.where(is_digit, "DIGIT", "FIXATION")}
+        {"TIME": t, "RPMM": size, "RPMMV": 1, "LPMM": size + 0.4, "LPMMV": (number != 4).astype(int), "USER": np.where(is_digit, "DIGIT", "FIXATION")}
     ).to_csv(tmp_path / "n_back_eye_10000.tsv", sep="\t", index=False)
     behaviour = pd.DataFrame(
         {"subject": 10000, "trial": np.arange(1, n_trials + 1), "trial_type_corrected": kinds}

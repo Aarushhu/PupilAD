@@ -29,11 +29,17 @@ pupil needs about 0.2 s to start reacting (Mathot et al., 2018).
 ## Cleaning and who is included
 
 - The shared cleaning (`clean_signal`) with no changes. Millimetre data also use the 1.5-9 mm limits.
-- N-back: right eye, as its authors did. The label is `trial_type_corrected`.
+- N-back: average of the two eyes, as for the MCI data. The label is `trial_type_corrected`.
 - Digit span and MCI: the people and trials already included in their own analyses.
 - N-back, oddball and Stroop: a trial is kept if at least half of its baseline and half of its
   window were valid before filling. Oddball trials with a shock in the window are dropped.
-- A person is kept with at least half of their trials kept and at least 5 of each kind.
+- A person is kept with at least half of their trials kept and at least 5 of each kind. In the
+  N-back, at least 100 kept trials (its authors' rule) is also enough.
+
+**Changed on 28 Dec before any score was computed.** The first version used the N-back right eye and
+the "half of their trials" rule. It kept 72 people; the authors kept 143. Their low-cost tracker
+often loses one eye, so both eyes and the authors' 100-trial rule are used. The choice was made
+from the amount of valid recording only, without looking at labels or pupil responses.
 
 ## Features (10)
 

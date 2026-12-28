@@ -14,13 +14,14 @@ import pandas as pd
 from joblib import Parallel, delayed
 
 from pupilad.combined.features import trial_course, window_features
-from pupilad.preprocessing import MAX_DIAMETER_MM, MIN_DIAMETER_MM, clean_signal
+from pupilad.preprocessing import MAX_DIAMETER_MM, MIN_DIAMETER_MM, CleanSignal, clean_signal
 
 RESPONSE_S = 2.0
 GRID_HZ = 50.0  # engineering choice; the 4 Hz low-pass needs far less
 
-# N-back: Robison & Garner, OSF eacu5. Gazepoint GP3 HD, 150 Hz.
+# N-back: Robison & Garner, OSF eacu5. Gazepoint GP3 HD, about 60 or 150 Hz.
 NBACK_BASELINE_S = 0.2  # the authors' baseline: last 200 ms of the fixation screen
+NBACK_COLUMNS = ["TIME", "LPMM", "LPMMV", "RPMM", "RPMMV", "USER"]
 NBACK_NAME = re.compile(r"n_back_eye_(\d+)\.tsv$")
 # Stroop: no recording before the item, so its first 0.2 s is the baseline (see the plan).
 STROOP_BASELINE_S = 0.2
@@ -52,12 +53,34 @@ def nback_onsets(screen, times):
     return onsets
 
 
+def clean_both_eyes(times, eyes):
+    """Mean of the eyes that are usable at each moment. `eyes` is a list of (size mm, valid).
+
+    Each eye is first shifted to the same average, so the trace doesn't jump when one is lost.
+    """
+    signals = []
+    for size, valid in eyes:
+        invalid = ~(valid & (size >= MIN_DIAMETER_MM) & (size <= MAX_DIAMETER_MM))
+        signals.append(clean_signal(times, size, invalid, GRID_HZ))
+    values = np.array([s.values for s in signals])
+    both = np.isfinite(values).all(axis=0)
+    if both.any():
+        means = values[:, both].mean(axis=1, keepdims=True)
+        values = values - means + means.mean()
+    usable = np.isfinite(values)
+    count = usable.sum(axis=0)
+    total = np.where(usable, values, 0).sum(axis=0)
+    mean = np.divide(total, count, out=np.full(len(count), np.nan), where=count > 0)
+    invalid = np.min([s.invalid for s in signals], axis=0)
+    return CleanSignal(signals[0].times, mean, invalid, float(1 - invalid.mean()))
+
+
 def nback_person(path, behaviour):
     person = int(NBACK_NAME.search(Path(path).name).group(1))
     mine = behaviour[behaviour["subject"] == person]
     if mine.empty:
         return []
-    eye = pd.read_csv(path, sep="\t", usecols=["TIME", "RPMM", "RPMMV", "USER"], dtype={"USER": str})
+    eye = pd.read_csv(path, sep="\t", usecols=NBACK_COLUMNS, dtype={"USER": str})
     times = eye["TIME"].to_numpy(float)
     order = np.concatenate([[True], np.diff(np.maximum.accumulate(times)) > 0])
     eye, times = eye[order], times[order]
@@ -65,11 +88,9 @@ def nback_person(path, behaviour):
     if len(onsets) < mine["trial"].max():
         print(f"n-back {person}: {len(onsets)} trials in the eye file, not matched", flush=True)
         return []
-    size = eye["RPMM"].to_numpy(float)
-    invalid = (eye["RPMMV"].to_numpy() != 1) | ~(
-        (size >= MIN_DIAMETER_MM) & (size <= MAX_DIAMETER_MM)
+    signal = clean_both_eyes(
+        times, [(eye[c].to_numpy(float), eye[f"{c}V"].to_numpy() == 1) for c in ("LPMM", "RPMM")]
     )
-    signal = clean_signal(times, size, invalid, GRID_HZ)
     rows = []
     for trial, kind in zip(mine["trial"], mine["trial_type_corrected"]):
         onset = onsets[int(trial) - 1]
