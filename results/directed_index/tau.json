@@ -1,0 +1,276 @@
+{
+  "label": "SIMULATED people; link strength from Festa et al. (2026), not measured here",
+  "pass_a_false_alarms": {
+    "share": 0.05,
+    "n_studies": 300,
+    "range": [
+      0.025,
+      0.075
+    ],
+    "met": true,
+    "all_measures": {
+      "directed": 0.05,
+      "load_slope": 0.07666666666666666,
+      "old_index": 0.06333333333333334,
+      "mean_effort": 0.05333333333333334
+    }
+  },
+  "pass_b_better_than_old_index": {
+    "only_directed": 81,
+    "only_old": 1,
+    "p": 3.432799542095065e-23,
+    "met": true
+  },
+  "smallest_tested_n_for_80_percent_power": {
+    "directed": {
+      "low_end": null,
+      "published": 200,
+      "high_end": 100
+    },
+    "load_slope": {
+      "low_end": null,
+      "published": 100,
+      "high_end": 50
+    },
+    "old_index": {
+      "low_end": null,
+      "published": null,
+      "high_end": null
+    },
+    "mean_effort": {
+      "low_end": null,
+      "published": null,
+      "high_end": null
+    }
+  },
+  "cells": [
+    {
+      "strength": "none",
+      "r": 0.0,
+      "n_people": 200,
+      "n_studies": 100,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "directed": 0.06,
+        "load_slope": 0.06,
+        "old_index": 0.06,
+        "mean_effort": 0.04
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.002745018594115257,
+        "load_slope": 0.006252480982906155,
+        "old_index": -0.02399964877337912,
+        "mean_effort": 0.00966875647422036
+      }
+    },
+    {
+      "strength": "low_end",
+      "r": -0.0304005745517721,
+      "n_people": 200,
+      "n_studies": 100,
+      "median_people_scored": 171.0,
+      "share_found": {
+        "directed": 0.02,
+        "load_slope": 0.02,
+        "old_index": 0.02,
+        "mean_effort": 0.06
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.015585972728929703,
+        "load_slope": -0.012126313272687837,
+        "old_index": 0.019842448902834098,
+        "mean_effort": -0.018732488022577133
+      }
+    },
+    {
+      "strength": "published",
+      "r": -0.36,
+      "n_people": 200,
+      "n_studies": 100,
+      "median_people_scored": 170.0,
+      "share_found": {
+        "directed": 0.92,
+        "load_slope": 0.99,
+        "old_index": 0.12,
+        "mean_effort": 0.03
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.25136559942578496,
+        "load_slope": -0.30756547352905095,
+        "old_index": 0.05846655918096053,
+        "mean_effort": -0.02224858553132269
+      }
+    },
+    {
+      "strength": "high_end",
+      "r": -0.618987396586241,
+      "n_people": 200,
+      "n_studies": 100,
+      "median_people_scored": 171.0,
+      "share_found": {
+        "directed": 1.0,
+        "load_slope": 1.0,
+        "old_index": 0.26,
+        "mean_effort": 0.03
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.4437943940726303,
+        "load_slope": -0.5555103904543874,
+        "old_index": 0.10388643094139924,
+        "mean_effort": -0.012843673967743836
+      }
+    },
+    {
+      "strength": "none",
+      "r": 0.0,
+      "n_people": 100,
+      "n_studies": 100,
+      "median_people_scored": 85.0,
+      "share_found": {
+        "directed": 0.03,
+        "load_slope": 0.06,
+        "old_index": 0.04,
+        "mean_effort": 0.06
+      },
+      "median_r_with_log_tau": {
+        "directed": -0.008112270812328421,
+        "load_slope": 0.006842820706969396,
+        "old_index": -0.01269395627270691,
+        "mean_effort": 0.011158418987198125
+      }
+    },
+    {
+      "strength": "low_end",
+      "r": -0.0304005745517721,
+      "n_people": 100,
+      "n_studies": 100,
+      "median_people_scored": 86.0,
+      "share_found": {
+        "directed": 0.08,
+        "load_slope": 0.09,
+        "old_index": 0.03,
+        "mean_effort": 0.01
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.0348487990028431,
+        "load_slope": -0.0416522648756876,
+        "old_index": -0.004283257856508681,
+        "mean_effort": -0.003205459716000624
+      }
+    },
+    {
+      "strength": "published",
+      "r": -0.36,
+      "n_people": 100,
+      "n_studies": 100,
+      "median_people_scored": 85.0,
+      "share_found": {
+        "directed": 0.71,
+        "load_slope": 0.87,
+        "old_index": 0.04,
+        "mean_effort": 0.02
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.27277888265420913,
+        "load_slope": -0.3230968872319686,
+        "old_index": 0.03931348702162203,
+        "mean_effort": -0.012309321744815926
+      }
+    },
+    {
+      "strength": "high_end",
+      "r": -0.618987396586241,
+      "n_people": 100,
+      "n_studies": 100,
+      "median_people_scored": 84.5,
+      "share_found": {
+        "directed": 0.95,
+        "load_slope": 1.0,
+        "old_index": 0.11,
+        "mean_effort": 0.01
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.4420845388520321,
+        "load_slope": -0.5620558702193383,
+        "old_index": 0.07321564602856334,
+        "mean_effort": -0.005340535440171651
+      }
+    },
+    {
+      "strength": "none",
+      "r": 0.0,
+      "n_people": 50,
+      "n_studies": 100,
+      "median_people_scored": 43.0,
+      "share_found": {
+        "directed": 0.06,
+        "load_slope": 0.11,
+        "old_index": 0.09,
+        "mean_effort": 0.06
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.014786046245020758,
+        "load_slope": -0.030001001155591338,
+        "old_index": 0.033641918704784696,
+        "mean_effort": 0.0072817693644783
+      }
+    },
+    {
+      "strength": "low_end",
+      "r": -0.0304005745517721,
+      "n_people": 50,
+      "n_studies": 100,
+      "median_people_scored": 43.0,
+      "share_found": {
+        "directed": 0.02,
+        "load_slope": 0.02,
+        "old_index": 0.01,
+        "mean_effort": 0.05
+      },
+      "median_r_with_log_tau": {
+        "directed": -0.00015325484977816366,
+        "load_slope": 0.009622575262369652,
+        "old_index": -0.015923215487607802,
+        "mean_effort": 0.030283190552543388
+      }
+    },
+    {
+      "strength": "published",
+      "r": -0.36,
+      "n_people": 50,
+      "n_studies": 100,
+      "median_people_scored": 43.0,
+      "share_found": {
+        "directed": 0.34,
+        "load_slope": 0.44,
+        "old_index": 0.06,
+        "mean_effort": 0.0
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.24514821372470247,
+        "load_slope": -0.29993636486101705,
+        "old_index": 0.06023043901479004,
+        "mean_effort": 0.008649840420614523
+      }
+    },
+    {
+      "strength": "high_end",
+      "r": -0.618987396586241,
+      "n_people": 50,
+      "n_studies": 100,
+      "median_people_scored": 42.0,
+      "share_found": {
+        "directed": 0.72,
+        "load_slope": 0.93,
+        "old_index": 0.06,
+        "mean_effort": 0.04
+      },
+      "median_r_with_log_tau": {
+        "directed": 0.39337376698770793,
+        "load_slope": -0.5512552428504872,
+        "old_index": 0.08167131481154583,
+        "mean_effort": -0.03363562485880264
+      }
+    }
+  ]
+}

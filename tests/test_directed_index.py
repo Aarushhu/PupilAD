@@ -97,3 +97,27 @@ def test_small_runs_of_the_simulated_tests():
     summary = di.summarise_chain(chain)["results"]
     assert summary["published"]["planted_d_dementia"]["median"] > 0
     assert summary["none"]["planted_d_dementia"]["median"] == 0
+
+
+def test_every_planted_draw_has_the_same_draw_without_a_change():
+    jobs = di.mci_jobs()
+    planted = {seed for profile, _, seed in jobs if profile}
+    none = [seed for profile, _, seed in jobs if profile is None]
+    assert planted <= set(none)
+    assert len(none) == len(set(none)) == 150
+    aucs = ("v1", "directed", "load_slope", "old_index")
+    rows = [
+        {"profile": p or "none", "repeat": r, "seed": s, **{f"{a}_auc": 0.6 if p else 0.5 for a in aucs}}
+        for p, r, s in jobs
+    ]
+    result = di.summarise_mci(rows)["profiles"]["amnestic_mci"]
+    assert result["gain_from_change_directed_auc"]["median"] == pytest.approx(0.1)
+
+
+def test_goal_map_is_drawn_from_the_committed_results(tmp_path):
+    from pupilad import goal_map
+    from pupilad.paths import RESULTS_DIR
+
+    assert len(goal_map.stages(RESULTS_DIR / "directed_index")) == 5
+    goal_map.draw(tmp_path / "map.png", RESULTS_DIR / "directed_index")
+    assert (tmp_path / "map.png").stat().st_size > 10_000

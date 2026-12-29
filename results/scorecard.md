@@ -1,4 +1,4 @@
-# Rubric scorecard (updated 27 Dec 2026)
+# Rubric scorecard (updated 29 Dec 2026)
 
 Rows 1–9 are scored on the development data, and rows 10–12 on real ADNI data. Rows 10–12 are
 also shown on synthetic data, which checks that the method works. The 9 locked test people of ds003838
@@ -59,6 +59,10 @@ The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/))
 - **Simulated tau + pupil study (not scored):** if the link is medium (0.3), about 100 people are
   enough; if weak (0.1), about 800. The LC Effort Index misses even a strong link, while signed
   effort finds it, so average effort is now the tau measure. The link is assumed, not measured. See [`tau_pupil_sim/`](tau_pupil_sim/).
+- **Index with a direction (29 Dec, not scored in the rows):** finds a tau link of the published
+  size in 92% of simulated 200-person studies (old index 12%), and load slope is now the tau measure.
+  Row 3 (0.62 / 0.48) and row 6 (0.60 / 0.56) stay short with it. See
+  [`directed_index/`](directed_index/) and the whole picture in [`goal_map/`](goal_map/).
 - **Row 6:** published MCI and AD effects are about d = 0.5 (Granholm 2017; David 2025). A
   single measure of that size can't pass an AUC of about 0.63. Pooling the oddball's 6
   responses reaches 0.67–0.70. The 0.85 target needs 2–3 times the published change

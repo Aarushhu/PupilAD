@@ -179,3 +179,16 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
   smaller datasets (+0.39 and +0.35). No clear relation with LC activity (-0.17, 44 people). See
   [`pupil_link/`](pupil_link/).
 - **Not changed:** no rubric row. The locked test people weren't used.
+
+## A direction for the LC Effort Index (29 Dec 2026)
+
+- **Why:** the index missed even a strong simulated tau link, because it has no direction. Festa et
+  al. (2026) report a flatter pupil rise with higher p-tau217.
+- **Changed before scoring:** a directed index next to the old one, with the direction taken from
+  published studies. **Load slope replaces average effort as the tau measure.**
+- **Changed after the first run:** the no-change control for simulated MCI now uses the same draws,
+  as the plan says.
+- **Result:** finds the published link in 92% of simulated 200-person studies (old index 12%). Rows
+  3 and 6 stay short. See [`directed_index/`](directed_index/).
+- **Not changed:** the old index, every earlier result, and the count of 7 of 12 rows. No locked
+  test people were scored.

@@ -1,0 +1,46 @@
+{
+  "n_people": 41,
+  "target": 0.7,
+  "measures": {
+    "lcei": {
+      "odd_even": 0.6393517334985194,
+      "random_median": 0.4480186088181412,
+      "random_range95": [
+        0.06006197720040828,
+        0.732494016253451
+      ],
+      "met": false,
+      "times_more_trials_for_target": 2.874783667629175
+    },
+    "lcei_directed": {
+      "odd_even": 0.6222872556957874,
+      "random_median": 0.4804756870363307,
+      "random_range95": [
+        0.14036216784478525,
+        0.6932107910553612
+      ],
+      "met": false,
+      "times_more_trials_for_target": 2.522965114827063
+    },
+    "z_digit_span_load_slope": {
+      "odd_even": 0.5861181274216043,
+      "random_median": 0.47421404597740013,
+      "random_range95": [
+        0.14445523851838168,
+        0.6956020406957817
+      ],
+      "met": false,
+      "times_more_trials_for_target": 2.587088896092857
+    },
+    "z_digit_span_mean_effort": {
+      "odd_even": 0.5733066194459598,
+      "random_median": 0.6459045820087802,
+      "random_range95": [
+        0.35264123626272104,
+        0.7923988568363481
+      ],
+      "met": false,
+      "times_more_trials_for_target": 1.279171359041824
+    }
+  }
+}

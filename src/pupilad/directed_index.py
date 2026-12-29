@@ -215,6 +215,15 @@ def summarise_chain(rows):
     }
 
 
+def mci_jobs():
+    """v1/v2's draws and nulls, plus every planted draw again with no change (paired control)."""
+    from pupilad.ds003838 import simulated_mci as sim
+
+    planted = sim.jobs_v2(n_null=0)
+    control = [(None, repeat, seed) for _, repeat, seed in planted]
+    return planted + control + [job for job in sim.jobs_v2() if job[0] is None]
+
+
 def mci_draw(job):
     """The directed index on one v1/v2 draw of simulated patients. No model is trained."""
     from pupilad.ds003838 import simulated_mci as sim
@@ -251,12 +260,21 @@ def mci_draw(job):
 def summarise_mci(rows):
     runs = pd.DataFrame(rows)
     out = {}
+    planted_seeds = runs.loc[runs["profile"] != "none", "seed"]
+    control = runs[(runs["profile"] == "none") & runs["seed"].isin(planted_seeds)].set_index("seed")
+    runs = runs[(runs["profile"] != "none") | ~runs["seed"].isin(planted_seeds)]
     for profile, g in runs.groupby("profile"):
-        gain = g["directed_auc"] - g["v1_auc"]
+        over_v1 = g["directed_auc"] - g["v1_auc"]
         out[profile] = {c: quantiles(g[c]) for c in g if c.endswith("_auc")}
-        out[profile]["gain_over_v1"] = quantiles(gain)
+        out[profile]["gain_over_v1"] = quantiles(over_v1)
+        if profile != "none":
+            same = control.loc[g["seed"]]
+            for c in ("directed_auc", "load_slope_auc", "old_index_auc", "v1_auc"):
+                out[profile][f"same_draws_no_change_{c}"] = quantiles(same[c])
+                gain = g[c].to_numpy() - same[c].to_numpy()
+                out[profile][f"gain_from_change_{c}"] = quantiles(gain)
         out[profile]["row6_met"] = bool(g["directed_auc"].median() >= 0.85)
-        out[profile]["improved"] = bool(gain.median() >= 0.05)
+        out[profile]["improved"] = bool(over_v1.median() >= 0.05)
     return {"label": "real healthy recordings with SIMULATED MCI added", "profiles": out}
 
 
@@ -343,7 +361,7 @@ def main(argv=None):
 
         data = sim.load_real_data()
         result = summarise_mci(
-            run_pool(mci_draw, sim.jobs_v2(), args.workers, initializer=sim._init, initargs=(data,))
+            run_pool(mci_draw, mci_jobs(), args.workers, initializer=sim._init, initargs=(data,))
         )
     elif args.test == "reliability":
         result = reliability()

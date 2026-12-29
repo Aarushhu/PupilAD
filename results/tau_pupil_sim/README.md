@@ -47,6 +47,7 @@ First number: the planned version. Second: rescaled to the smaller spread seen i
 - **The LC Effort Index doesn't, even when the link is strong.** It measures how *unusual* a
   response is, not whether it is larger or smaller, so people with high and low effort both
   score high. Its correlation with the true rise is about -0.1.
+- **Updated 29 Dec 2026:** load slope replaced average effort; see [`directed_index/`](../directed_index/).
 - **Decision (28 Dec 2026, after seeing this):** a tau analysis uses **average effort** ("mean
   effort" above). The LC Effort Index stays the screening score. See the
   [redesign log](../redesign_log.md).

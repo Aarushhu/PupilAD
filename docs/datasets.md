@@ -91,6 +91,8 @@ Put this in your own words, and change "plan to" once the tests are done.
 - El Haj, M., Chapelet, G., Moustafa, A. A., & Boutoleau-Bretonnière, C. (2022). Pupil size as an
   indicator of cognitive activity in mild Alzheimer's disease. *EXCLI Journal, 21*, 307–316.
   https://doi.org/10.17179/excli2021-4568
+- Festa, E. K., et al. (2026). *Alzheimer's & Dementia*. https://doi.org/10.1002/alz.71363 (source of
+  the published tau link, r = -0.36; no data used)
 - Kim, A. J., Morales, S., Senior, J., & Mather, M. Auditory oddball with pupillometry [Data set].
   OSF. https://osf.io/xbcr5/ (preprint: https://doi.org/10.1101/2025.10.02.680040)
 - Lee, T.-H., et al. (2018). Arousal increases neural gain via the locus coeruleus-norepinephrine

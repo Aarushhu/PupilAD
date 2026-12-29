@@ -1,0 +1,234 @@
+{
+  "label": "real healthy recordings with SIMULATED MCI added",
+  "profiles": {
+    "amnestic_mci": {
+      "v1_auc": {
+        "median": 0.564453125,
+        "range95": [
+          0.29794921875,
+          0.855859375
+        ]
+      },
+      "directed_auc": {
+        "median": 0.6015625,
+        "range95": [
+          0.441015625,
+          0.7703125
+        ]
+      },
+      "load_slope_auc": {
+        "median": 0.59765625,
+        "range95": [
+          0.44970703125,
+          0.7677734375
+        ]
+      },
+      "old_index_auc": {
+        "median": 0.51171875,
+        "range95": [
+          0.33212890625,
+          0.6700195312499999
+        ]
+      },
+      "gain_over_v1": {
+        "median": 0.05078125,
+        "range95": [
+          -0.2052734375,
+          0.2287109375
+        ]
+      },
+      "same_draws_no_change_directed_auc": {
+        "median": 0.5390625,
+        "range95": [
+          0.362890625,
+          0.72783203125
+        ]
+      },
+      "gain_from_change_directed_auc": {
+        "median": 0.072265625,
+        "range95": [
+          0.0330078125,
+          0.10458984375
+        ]
+      },
+      "same_draws_no_change_load_slope_auc": {
+        "median": 0.533203125,
+        "range95": [
+          0.38759765625,
+          0.69091796875
+        ]
+      },
+      "gain_from_change_load_slope_auc": {
+        "median": 0.0703125,
+        "range95": [
+          0.04296875,
+          0.10849609375
+        ]
+      },
+      "same_draws_no_change_old_index_auc": {
+        "median": 0.49609375,
+        "range95": [
+          0.30654296875,
+          0.65615234375
+        ]
+      },
+      "gain_from_change_old_index_auc": {
+        "median": 0.015625,
+        "range95": [
+          -0.01171875,
+          0.042089843749999994
+        ]
+      },
+      "same_draws_no_change_v1_auc": {
+        "median": 0.474609375,
+        "range95": [
+          0.25654296875,
+          0.7169921875
+        ]
+      },
+      "gain_from_change_v1_auc": {
+        "median": 0.1171875,
+        "range95": [
+          -0.11845703125,
+          0.26728515624999993
+        ]
+      },
+      "row6_met": false,
+      "improved": true
+    },
+    "multi_domain_mci": {
+      "v1_auc": {
+        "median": 0.576171875,
+        "range95": [
+          0.33857421875,
+          0.77685546875
+        ]
+      },
+      "directed_auc": {
+        "median": 0.55859375,
+        "range95": [
+          0.4080078125,
+          0.71611328125
+        ]
+      },
+      "load_slope_auc": {
+        "median": 0.599609375,
+        "range95": [
+          0.4505859375,
+          0.77294921875
+        ]
+      },
+      "old_index_auc": {
+        "median": 0.5078125,
+        "range95": [
+          0.32080078125,
+          0.699609375
+        ]
+      },
+      "gain_over_v1": {
+        "median": 0.02734375,
+        "range95": [
+          -0.24814453125,
+          0.21396484375
+        ]
+      },
+      "same_draws_no_change_directed_auc": {
+        "median": 0.517578125,
+        "range95": [
+          0.34384765625,
+          0.668359375
+        ]
+      },
+      "gain_from_change_directed_auc": {
+        "median": 0.046875,
+        "range95": [
+          -0.0333984375,
+          0.08808593749999999
+        ]
+      },
+      "same_draws_no_change_load_slope_auc": {
+        "median": 0.51171875,
+        "range95": [
+          0.35859375,
+          0.68486328125
+        ]
+      },
+      "gain_from_change_load_slope_auc": {
+        "median": 0.08984375,
+        "range95": [
+          0.0486328125,
+          0.12324218749999999
+        ]
+      },
+      "same_draws_no_change_old_index_auc": {
+        "median": 0.48828125,
+        "range95": [
+          0.291796875,
+          0.70263671875
+        ]
+      },
+      "gain_from_change_old_index_auc": {
+        "median": 0.009765625,
+        "range95": [
+          -0.04423828125,
+          0.06943359375
+        ]
+      },
+      "same_draws_no_change_v1_auc": {
+        "median": 0.48828125,
+        "range95": [
+          0.18359375,
+          0.66748046875
+        ]
+      },
+      "gain_from_change_v1_auc": {
+        "median": 0.09375,
+        "range95": [
+          -0.1001953125,
+          0.21005859375
+        ]
+      },
+      "row6_met": false,
+      "improved": false
+    },
+    "none": {
+      "v1_auc": {
+        "median": 0.50390625,
+        "range95": [
+          0.24228515625,
+          0.67705078125
+        ]
+      },
+      "directed_auc": {
+        "median": 0.537109375,
+        "range95": [
+          0.351171875,
+          0.72255859375
+        ]
+      },
+      "load_slope_auc": {
+        "median": 0.544921875,
+        "range95": [
+          0.34072265625,
+          0.7130859375
+        ]
+      },
+      "old_index_auc": {
+        "median": 0.521484375,
+        "range95": [
+          0.34375,
+          0.7355468749999999
+        ]
+      },
+      "gain_over_v1": {
+        "median": 0.0390625,
+        "range95": [
+          -0.26240234375,
+          0.3005859374999999
+        ]
+      },
+      "row6_met": false,
+      "improved": false
+    }
+  }
+}

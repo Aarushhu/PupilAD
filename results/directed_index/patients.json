@@ -1,0 +1,5 @@
+{
+  "label": "real patients, exploratory; cut-off chosen on the same 48 people, so optimistic",
+  "sensitivity": 0.875,
+  "specificity": 0.5833333333333334
+}
