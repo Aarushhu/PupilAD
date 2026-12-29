@@ -82,7 +82,7 @@ These show whether pooling helps or hurts, digit span above all.
 
 ## The test group
 
-It is scored **once**, with the frozen model, on the planned date of 5 Jan, with rows 4 and 7.
+It is scored **once**, with the frozen model, after the final version is frozen, with rows 4 and 7.
 Until then only training people are scored. The same main score and sets are reported.
 
 ## Simulated check

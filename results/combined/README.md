@@ -9,8 +9,8 @@ is 0.63 for one trial and **0.71 [0.69, 0.74] for the average of 5 trials**. The
 ![AUC curves](auc_curves.png)
 
 378 people passed quality control: **300 for training, 78 for testing**. These scores are from
-five-fold cross-validation on the 300. **The 78 test people haven't been scored.** They are planned
-for 5 Jan, once.
+five-fold cross-validation on the 300. **The 78 test people haven't been scored.** They will be
+scored once, after the final version is frozen.
 
 | Dataset | Train / test people | AUC, 1 trial | AUC, 5 trials [95% CI] | 5 trials, trained on that dataset alone | 5 trials, trained on the other four |
 |---|---|---|---|---|---|

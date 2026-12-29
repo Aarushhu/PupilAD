@@ -113,7 +113,7 @@ v1 result, the cause, the single change made, and the v2 result.
 - **What the locked test can claim:** the 9 were never scored by the 120 Hz row 4 and 7 models,
   which are the ones the test will use. They
   **are** in the group results: the quality-control rules, the 3 s baseline choice, the LC Effort
-  Index reference (all 41 people) and the healthy group of row 6. So the 5 Jan test covers rows 4
+  Index reference (all 41 people) and the healthy group of row 6. So the locked test covers rows 4
   and 7 only, and it isn't a fully untouched dataset.
 
 ## Patient pilots and the tau + pupil simulation (27 Dec 2026)

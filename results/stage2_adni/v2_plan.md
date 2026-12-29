@@ -88,4 +88,4 @@ draw stays as a covariate.
 | 5 | Update this folder's README, the redesign log, the scorecard and its figure | pushed |
 | 6 | Write the ELN entry in your own words and log AI use | ELN updated |
 
-About half a day. It fits in the 27–29 Dec slot, before the 4 Jan freeze.
+About half a day.

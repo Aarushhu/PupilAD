@@ -72,7 +72,7 @@ bar as rubric row 4. This analysis doesn't replace row 4.
 
 ## The test group
 
-Scored **once**, on the planned date of 5 Jan, with the other locked tests.
+Scored **once**, after the final version is frozen, with the other locked tests.
 
 ## Known limits
 

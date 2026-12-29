@@ -8,7 +8,7 @@ shorter, in people it has never seen? Rules were written before scoring:
 average of 5 lists**. The goal was 0.80. The longer list did **not** give a bigger pupil response.
 
 117 people were usable: **93 for training, 24 for testing**. These are five-fold cross-validation
-scores on the 93. **The 24 test people haven't been scored.** They are planned for 5 Jan, once.
+scores on the 93. **The 24 test people haven't been scored.** They will be scored once, after the freeze.
 
 | AUC [95% CI] | 1 list | 3 lists | 5 lists | 10 lists |
 |---|---|---|---|---|
