@@ -54,6 +54,7 @@ COMMANDS = {
     "battery-score": "pupilad.battery_score",
     "battery-check": "pupilad.battery_check",
     "battery-screen": "pupilad.battery_screen",
+    "combined-flag": "pupilad.combined_flag",
 }
 
 
