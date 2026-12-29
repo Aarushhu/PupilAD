@@ -64,7 +64,8 @@ def fast_cohort(settings, noise_seed=None, extra_mm=None):
     The person-level draws follow digit_span.generate exactly, in the same order, so a given seed
     gives the same people as the full generator. Trial noise and quality control come from a
     separate random stream (`noise_seed`, default the cohort seed). `extra_mm` is an optional
-    change (mm) for each person, added to their memorize-minus-listen effect at every load.
+    change (mm) for each person, added to their memorize-minus-listen effect: one value for every
+    load, or one per load.
     """
     noise_seed = settings.seed if noise_seed is None else noise_seed
     rng = np.random.default_rng(settings.seed)
@@ -81,7 +82,8 @@ def fast_cohort(settings, noise_seed=None, extra_mm=None):
         effects = dict(zip(LOADS, effects))
         effects[settings.planted_load] += planted
         if extra_mm is not None:
-            effects = {load: value + extra_mm[number - 1] for load, value in effects.items()}
+            extra = np.broadcast_to(extra_mm[number - 1], len(LOADS))
+            effects = {load: value + e for (load, value), e in zip(effects.items(), extra)}
         recall_offset = person_rng.normal(0, 0.5)
         poor = person_rng.random() < POOR_TRACKING_SHARE
         loss_share = person_rng.uniform(*(POOR_LOSS if poor else GOOD_LOSS))

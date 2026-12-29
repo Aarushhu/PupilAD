@@ -46,10 +46,14 @@ TRIAL_COLUMNS = ("subject", "task", "condition", "load", "response")
 MAX_CURVE_TERMS = 3
 OPTIMIZERS = ("lbfgs", "powell")
 MIN_EIGENVALUE_FRACTION = 1e-6
-TAU_MEASURE = "mean_effort"  # signed: below 0 in z means a smaller response than healthy people
+# Signed measures reported next to the index. Load slope is the tau measure since 29 Dec 2026
+# (Festa et al., 2026: flatter slope with higher p-tau217); average effort is kept for comparison.
+TAU_MEASURE = "load_slope"
+AVERAGE_MEASURE = "mean_effort"
 LCEI_RESULTS = RESULTS_DIR / "lcei"
 EXPECTED_FALSE_ALARM_RATE = 0.05
 MIN_COVARIANCE_EIGENVALUE = 1e-8
+TILT_STEP_MM = 1e-4  # small, so the direction is a derivative
 
 
 def baseline_corrected_response(times, diameters, baseline_window, response_window):
@@ -453,6 +457,48 @@ def mahalanobis(z, covariance):
     return distances, counts
 
 
+def tilt_direction(reference):
+    """Change in each feature's z when the healthy effort curve is tilted flatter.
+
+    A tilt is more effort at the lowest load and less at the highest, with no change on average, so
+    average effort and efficiency don't move. Published work agrees on this flatter rise in amnestic
+    and multi-domain MCI (Granholm et al., 2017) and with higher plasma p-tau217 (Festa et al., 2026),
+    but not on the overall size (docs/analysis_plan_directed_index.md). Tasks with one load have no
+    rise and don't contribute.
+    """
+    direction = pd.Series(0.0, index=reference.features)
+    for task, curve in reference.curves.items():
+        if len(curve.fixed) < 2:
+            continue
+        tilted = np.array(curve.fixed, dtype=float)
+        tilted[1] -= TILT_STEP_MM
+        before, after = curve_features(curve, curve.fixed), curve_features(curve, tilted)
+        for feature in ("low_load_effort", "load_slope", "capacity_point"):
+            name = f"{task}_{feature}"
+            if name in reference.norms:
+                sd = np.sqrt(reference.norms[name].residual_var)
+                direction[name] = (after[feature] - before[feature]) / (TILT_STEP_MM * sd)
+    return direction
+
+
+def directed_index(z, reference):
+    """t' S^-1 z / sqrt(t' S^-1 t): the LCEI's features and covariance, along `tilt_direction`.
+
+    Mean 0 and SD 1 in the healthy reference; positive = flatter rise with load than healthy.
+    """
+    direction = tilt_direction(reference).to_numpy()
+    covariance = np.asarray(reference.covariance)
+    out = np.full(len(z), np.nan)
+    for i, row in enumerate(z[reference.features].to_numpy(dtype=float)):
+        available = ~np.isnan(row)
+        t = direction[available]
+        if not t.any():
+            continue
+        weights = np.linalg.solve(covariance[np.ix_(available, available)], t)
+        out[i] = weights @ row[available] / np.sqrt(weights @ t)
+    return out
+
+
 def score(trials, reference, covariate_table=None, contrasts=TASK_CONTRASTS):
     """LCEI for each subject in `trials`, measured against `reference`."""
     features = raw_features(trials, reference.curves, contrasts)
@@ -475,13 +521,14 @@ def score(trials, reference, covariate_table=None, contrasts=TASK_CONTRASTS):
         if f"{task}_capacity_censored" in features:
             result[f"{task}_capacity_censored"] = features[f"{task}_capacity_censored"].eq(True)
     result["lcei"] = distance
+    result["lcei_directed"] = directed_index(z, reference)
     result["lcei_sum_sq"] = (z**2).sum(axis=1, min_count=1)
     result["n_features"] = n_features
     result["reference_percentile"] = reference_percentile(
         distance, n_features, reference.n_covariance
     )
     for task in reference.curves:
-        name = f"{task}_{TAU_MEASURE}"
+        name = f"{task}_{AVERAGE_MEASURE}"
         norm = reference.auxiliary_norms.get(name)
         result[name] = features[name]
         result[f"z_{name}"] = (
@@ -574,8 +621,8 @@ def split_half_reliability(
     the odd/even split, a summary over `n_random` random splits, and the odd/even half scores.
     """
     trials = validate_trials(trials, contrasts).reset_index(drop=True)
-    columns = ["lcei", "lcei_sum_sq", *[f"z_{name}" for name in reference.features]]
-    columns += [f"z_{task}_{TAU_MEASURE}" for task in reference.curves]
+    columns = ["lcei", "lcei_directed", "lcei_sum_sq", *[f"z_{name}" for name in reference.features]]
+    columns += [f"z_{task}_{AVERAGE_MEASURE}" for task in reference.curves]
 
     def scored_halves(halves):
         return [

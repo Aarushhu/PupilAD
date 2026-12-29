@@ -33,6 +33,7 @@ COMMANDS = {
     "tau-pupil-inputs": "pupilad.tau_pupil.inputs",
     "tau-pupil-power": "pupilad.tau_pupil.power",
     "tau-pupil-pipeline": "pupilad.tau_pupil.pipeline",
+    "directed-index": "pupilad.directed_index",
     "tau-pupil-figure": "pupilad.tau_pupil.figure",
     "stroop-preprocess": "pupilad.stroop.preprocess",
     "stroop-replicate": "pupilad.stroop.replicate",

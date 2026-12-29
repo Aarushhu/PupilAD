@@ -21,6 +21,7 @@ PATIENT_AD_FILE = DATA_DIR / "patient_ad" / "2021-4568.a1.xlsx"
 PATIENT_AD_RESULTS = RESULTS_DIR / "patient_pilot_ad"
 
 TAU_PUPIL_RESULTS = RESULTS_DIR / "tau_pupil_sim"
+DIRECTED_RESULTS = RESULTS_DIR / "directed_index"
 
 MCI_ODDBALL_RAW = DATA_DIR / "mci_oddball"
 MCI_ODDBALL_RESULTS = RESULTS_DIR / "mci_oddball"
