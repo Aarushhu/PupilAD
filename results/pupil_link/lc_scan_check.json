@@ -1,0 +1,35 @@
+{
+ "n_scans": 74,
+ "n_scans_measured": 60,
+ "mean_sd_n": {
+  "older": [
+   0.189,
+   0.066,
+   21
+  ],
+  "younger": [
+   0.148,
+   0.041,
+   25
+  ]
+ },
+ "published_mean_sd_n": {
+  "older": [
+   0.181,
+   0.045,
+   23
+  ],
+  "younger": [
+   0.153,
+   0.041,
+   33
+  ]
+ },
+ "repeatability_icc": 0.06,
+ "repeatability_icc_ci95": [
+  -0.37,
+  0.42
+ ],
+ "n_scanned_twice": 14,
+ "usable": false
+}

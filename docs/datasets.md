@@ -13,6 +13,7 @@ datasets come from the published papers and from the files themselves; **both ha
 | Auditory oddball | Real | 68 young, 66 older adults | Check the cleaning again, including older adults | Done |
 | N-back (Robison & Garner, OSF eacu5) | Real | 179 young adults (127 usable) | More people for the five-dataset model | Done: [results](../results/combined/) |
 | ds008302, adaptive digit span | Real | 124 young adults (117 usable) | Longer vs shorter lists; no listening condition | Training people done: [results](../results/list_length/) |
+| ds001242, threat and detection task | Real | 52 younger and older adults (44 with pupil values) | Pupil vs LC activity, a pilot | Done: no clear relation, [results](../results/pupil_link/) |
 | ADNI | Real | 1,303 with plasma pTau217 | Link tau to cognition; Stage 2 | Done (Stage 2 v1) |
 | **Mild Alzheimer's, digit span** | Real | 24 mild AD, 24 healthy | Small pilot: AD vs healthy | Done: AUC 0.82 [0.68, 0.93] |
 | **MCI, visual oddball** | Real | 67 with MCI | Check the pipeline on people with MCI | Done: both tests passed |
@@ -92,6 +93,9 @@ Put this in your own words, and change "plan to" once the tests are done.
   https://doi.org/10.17179/excli2021-4568
 - Kim, A. J., Morales, S., Senior, J., & Mather, M. Auditory oddball with pupillometry [Data set].
   OSF. https://osf.io/xbcr5/ (preprint: https://doi.org/10.1101/2025.10.02.680040)
+- Lee, T.-H., et al. (2018). Arousal increases neural gain via the locus coeruleus-norepinephrine
+  system in younger adults but not in older adults. *Nature Human Behaviour*. Data:
+  https://openneuro.org/datasets/ds001242 and https://osf.io/zw8aj/
 - Martínez-Flores, R. (2026). *Anonymized pupillometry data from older adults with mild cognitive
   impairment during a visual oddball task (33 Hz)* [Data set]. Zenodo.
   https://doi.org/10.5281/zenodo.23160276

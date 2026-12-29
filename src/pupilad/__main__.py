@@ -29,6 +29,7 @@ COMMANDS = {
     "list-length": "pupilad.combined.list_length",
     "pupil-link": "pupilad.pupil_link",
     "lc-scan": "pupilad.lc_scan",
+    "chain-figure": "pupilad.chain_figure",
     "tau-pupil-inputs": "pupilad.tau_pupil.inputs",
     "tau-pupil-power": "pupilad.tau_pupil.power",
     "tau-pupil-pipeline": "pupilad.tau_pupil.pipeline",

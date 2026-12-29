@@ -168,3 +168,14 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
   [`list_length/`](list_length/).
 - **Added after scoring:** the direction of the pupil measures, marked exploratory.
 - **Not changed:** row 4 and all other results. The 24 test people are still unscored.
+
+## Pupil vs memory and LC activity (28 Dec 2026)
+
+- **Why:** the project's chain runs from pupil to ability to tau, and the first link between people
+  hadn't been tested.
+- **Changed before scoring:** LC scans were replaced by LC activity, because our scan measure
+  wasn't repeatable (ICC 0.06).
+- **Result:** no clear relation with memory in the main test (+0.14, 84 people); a relation in two
+  smaller datasets (+0.39 and +0.35). No clear relation with LC activity (-0.17, 44 people). See
+  [`pupil_link/`](pupil_link/).
+- **Not changed:** no rubric row. The locked test people weren't used.

@@ -85,3 +85,11 @@ def test_lc_spot_is_found_beside_the_ventricle():
     window[34:46, 42:58] = 40.0  # ventricle
     window[48:51, 40:43] = window[48:51, 57:60] = 120.0  # an LC on each side, 20% brighter
     assert lc_scan.side_contrasts(window) == pytest.approx([0.2, 0.2], abs=0.02)
+
+
+def test_chain_figure_never_calls_the_pupil_tau_link_shown(tmp_path):
+    from pupilad import chain_figure
+
+    assert chain_figure.links()["direct"][0] == "simulated"
+    chain_figure.draw(tmp_path / "chain.png")
+    assert (tmp_path / "chain.png").stat().st_size > 10_000
