@@ -205,3 +205,12 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
 - **Changed after a first run:** the digit timing rule, because it dropped nearly every real list.
 - **Not changed:** the index, its healthy group, all rubric rows (7 of 12) and the browser app. The
   locked test wasn't run.
+
+## Simulated combined flag: task scores plus pupil (29 Dec 2026)
+
+- **Why:** Aarush decided that the final flag uses the pupil, task scores and clinical variables together.
+- **Result:** simulated, no gain for MCI in the main setting (0.800 to 0.800). See
+  [`combined_flag/`](combined_flag/).
+- **Noticed after scoring:** the main setting is close to the point of zero gain, and high assumed overlap
+  gives a gain even with no pupil change. Both are reported; nothing was rerun or changed.
+- **Not changed:** no rubric row. The 598 locked ADNI people weren't used.
