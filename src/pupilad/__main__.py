@@ -53,6 +53,7 @@ COMMANDS = {
     "webcam-trials": "pupilad.webcam.trial_table",
     "battery-score": "pupilad.battery_score",
     "battery-check": "pupilad.battery_check",
+    "battery-screen": "pupilad.battery_screen",
 }
 
 
