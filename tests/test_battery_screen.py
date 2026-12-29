@@ -27,6 +27,7 @@ def write_tables(folder, n=300, effect=1.5, seed=0):
     scores["AVDEL30MIN"] = 8 - 3 * (shift + rng.normal(size=n))
     table = pd.DataFrame({k: np.clip(np.rint(v), 0, 70) for k, v in scores.items()})
     table = table.assign(RID=rid, VISDATE="2015-01-01", DSPANFOR=8, DSPANBAC=rng.integers(4, 9, n))
+    table = table.assign(AVTOT6=5, AVDELTOT=12, TRAASCOR=40, TRABSCOR=rng.integers(60, 200, n))
     later = table.assign(VISDATE="2018-01-01", CATANIMSC=0)
     pd.concat([later, table]).to_csv(folder / "NEUROBAT.csv", index=False)
     pd.DataFrame({"RID": rid, "EXAMDATE": "2015-01-10", "DIAGNOSIS": dx}).to_csv(

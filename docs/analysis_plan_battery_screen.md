@@ -46,3 +46,16 @@ it raises the cross-validated AUC of the main test by 0.01 or more.
 - ADNI tests are given by a person. The battery's versions would be on a screen.
 - This doesn't change rubric row 6, which is about the pupil, and can't show what the pupil adds.
 - A screening signal, not a diagnosis.
+
+## Addition after the development scores, before the locked test (29 Dec 2026)
+
+Development AUCs for the upgraded battery: 0.846 (MCI or dementia), 0.80 (MCI), 0.98 (dementia). Boosting
+was worse than logistic regression, so it isn't used.
+
+**One more model, "extended battery":** upgraded + words recalled right after a second list, words
+recognised after the delay, and Trails A and B times (a task that can run on a screen). A missing value
+gets the middle value of the training people. A missing Trails B is also marked, because some people
+can't finish it. Chosen because these are common tests that suit a screen, not by trying many sets.
+
+**The main test doesn't change.** The extended battery is reported next to it, and doesn't replace it if
+it does better. No other model will be tried before the locked test.

@@ -38,12 +38,21 @@ MIN_BOOSTING_GAIN = 0.01
 LEARNING = [f"AVTOT{i}" for i in range(1, 6)]
 SCORES = ["CATANIMSC", *LEARNING, "AVDEL30MIN"]
 SPAN = ["DSPANFOR", "DSPANBAC"]
+EXTRA = ["AVTOT6", "AVDELTOT", "TRAASCOR", "TRABSCOR"]
 DEMOGRAPHICS = ["age", "female", "education"]
 MODELS = {
     "demographics": DEMOGRAPHICS,
     "current_battery": [*DEMOGRAPHICS, "animals"],
     "upgraded_battery": [*DEMOGRAPHICS, "animals", "words_learned", "words_recalled"],
 }
+MODELS["extended_battery"] = [
+    *MODELS["upgraded_battery"],
+    "words_after_second_list",
+    "words_recognised",
+    "trails_a_s",
+    "trails_b_s",
+    "trails_b_missing",
+]
 MAIN_MODEL, MAIN_CONTRAST = "upgraded_battery", "impaired_vs_normal"
 CONTRASTS = {
     "impaired_vs_normal": ("MCI", "Dementia"),
@@ -54,8 +63,8 @@ CONTRASTS = {
 
 def load_people(adni_dir=ADNI_RAW):
     """One row per person: first visit with every score, a diagnosis and demographics."""
-    table = read_adni_table("NEUROBAT.csv", ["RID", "VISDATE", *SCORES, *SPAN], adni_dir)
-    for column in (*SCORES, *SPAN):
+    table = read_adni_table("NEUROBAT.csv", ["RID", "VISDATE", *SCORES, *SPAN, *EXTRA], adni_dir)
+    for column in (*SCORES, *SPAN, *EXTRA):
         values = pd.to_numeric(table[column], errors="coerce")
         table[column] = values.where(values >= 0)
     table["date"] = pd.to_datetime(table["VISDATE"], errors="coerce")
@@ -82,6 +91,11 @@ def load_people(adni_dir=ADNI_RAW):
             "words_recalled": table["AVDEL30MIN"],
             "span_forward": table["DSPANFOR"],
             "span_backward": table["DSPANBAC"],
+            "words_after_second_list": table["AVTOT6"],
+            "words_recognised": table["AVDELTOT"],
+            "trails_a_s": table["TRAASCOR"],
+            "trails_b_s": table["TRABSCOR"],
+            "trails_b_missing": table["TRABSCOR"].isna().astype(float),
         }
     )
     return people.dropna(subset=[*DEMOGRAPHICS, "diagnosis"]).sort_index()
