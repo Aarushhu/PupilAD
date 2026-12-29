@@ -192,3 +192,16 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
   3 and 6 stay short. See [`directed_index/`](directed_index/).
 - **Not changed:** the old index, every earlier result, and the count of 7 of 12 rows. No locked
   test people were scored.
+
+## Task battery matched to the index (29 Dec 2026)
+
+- **Why:** the battery had no "just watch" lists and used 3-9 digits, so no session could get an LC
+  Effort Index.
+- **Change:** a Number Memory task (memorize vs just watch; 5, 9 and 13 digits; 4 lists of each) in
+  `scripts/run_task_battery.py`, and `pupilad battery-score`. The other tasks are kept. N-back letters
+  now stay on schedule after a key press.
+- **Result:** real recordings at 30 Hz give the same scores as the ds003838 pipeline (r = 0.97-0.99).
+  One short session isn't reliable for one person. See [`battery_check/`](battery_check/).
+- **Changed after a first run:** the digit timing rule, because it dropped nearly every real list.
+- **Not changed:** the index, its healthy group, all rubric rows (7 of 12) and the browser app. The
+  locked test wasn't run.

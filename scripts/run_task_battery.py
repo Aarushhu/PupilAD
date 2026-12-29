@@ -1,5 +1,7 @@
 import csv
+import json
 import random
+import re
 import string
 import threading
 from datetime import datetime
@@ -18,6 +20,20 @@ NBACK_TRIALS = 20
 NBACK_LETTER_DURATION_S = 0.5
 NBACK_SOA_S = 2.0
 NBACK_MATCH_PROBABILITY = 0.3
+
+# Load span: the task the LC Effort Index is scored on. Loads, digit timing, baseline and
+# memorize vs just-watch conditions follow ds003838 (Pavlov et al., 2022), the
+# healthy reference. Two differences: digits are shown, not spoken, and there are fewer trials.
+# Four trials per condition and load is a trade-off between time and false alarms
+# (results/battery_check/README.md).
+LOAD_SPAN_LOADS = (5, 9, 13)
+LOAD_SPAN_CONDITIONS = ("memorize", "listen")
+LOAD_SPAN_REPEATS = 4
+LOAD_SPAN_INSTRUCTION_S = 2.0
+LOAD_SPAN_BASELINE_S = 3.0
+LOAD_SPAN_DIGIT_SOA_S = 2.0
+LOAD_SPAN_DIGIT_ON_S = 1.0
+LOAD_SPAN_POST_S = 2.0
 
 DIGIT_SPAN_START_LENGTH = 3
 DIGIT_SPAN_MAX_LENGTH = 9
@@ -161,11 +177,61 @@ def send_marker(log_writer, label):
     log_writer.writerow([datetime.now().isoformat(), timestamp, label])
 
 
-def ask_subject_id():
-    info = {"Subject ID": "", "Session": "1"}
-    if not gui.DlgFromDict(info, title="PupilAD Task Battery").OK:
-        core.quit()
-    return info["Subject ID"]
+class SessionStopped(Exception):
+    """Escape was pressed. Finished tasks are already saved."""
+
+
+def check_session_info(info):
+    """Cleaned dialog answers, or ValueError with a message for the person running the session."""
+    subject_id = str(info["Subject ID"]).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", subject_id):
+        raise ValueError("Enter a subject ID using only letters, digits, - and _.")
+    age = str(info["Age"]).strip()
+    if age and not (age.isdigit() and 5 <= int(age) <= 110):
+        raise ValueError("Enter the age as a whole number of years, or leave it empty.")
+    repeats = str(info["Load span trials per condition"]).strip()
+    if not (repeats.isdigit() and 2 <= int(repeats) <= 9):
+        raise ValueError("Load span trials per condition must be from 2 to 9.")
+    if any(OUTPUT_DIR.glob(f"{subject_id}_*")):
+        raise ValueError(f"{subject_id} already has saved files. Use a new ID, such as S01-2.")
+    return {
+        "subject_id": subject_id,
+        "session": str(info["Session"]).strip(),
+        "age": int(age) if age else None,
+        "load_span_repeats": int(repeats),
+    }
+
+
+def ask_session_info():
+    info = {
+        "Subject ID": "",
+        "Session": "1",
+        "Age": "",
+        "Load span trials per condition": str(LOAD_SPAN_REPEATS),
+    }
+    title = "PupilAD Task Battery"
+    while True:
+        if not gui.DlgFromDict(info, title=title, sortKeys=False).OK:
+            core.quit()
+        try:
+            return check_session_info(info)
+        except ValueError as error:
+            title = str(error)
+
+
+def save_session_info(session):
+    record = {
+        **session,
+        "started": datetime.now().isoformat(),
+        "load_span": {
+            "loads": LOAD_SPAN_LOADS,
+            "baseline_s": LOAD_SPAN_BASELINE_S,
+            "digit_soa_s": LOAD_SPAN_DIGIT_SOA_S,
+            "digits": "shown on screen",
+        },
+    }
+    path = OUTPUT_DIR / f"{session['subject_id']}_session.json"
+    path.write_text(json.dumps(record, indent=2))
 
 
 def open_marker_log(subject_id):
@@ -187,6 +253,19 @@ NBACK_PAGES = [
     "  - 5th letter (M) vs 3rd letter (K) → no match → don't press\n"
     "  - 6th letter (K) vs 4th letter (T) → no match → don't press\n\n"
     "If unsure, it's fine to skip rather than guess. Keep your head still and eyes on the screen.",
+]
+
+LOAD_SPAN_PAGES = [
+    "NUMBER MEMORY TASK\n\n"
+    "You'll see lists of 5, 9 or 13 digits, one digit at a time. "
+    "Before each list, the screen tells you what to do:\n\n"
+    "MEMORIZE: remember the digits. Afterwards, type them in the SAME order and press ENTER.\n\n"
+    "JUST WATCH: look at the digits. Don't try to remember them. There is nothing to type.",
+    "NUMBER MEMORY TASK (continued)\n\n"
+    "The long lists are too long for almost everyone. Type as many digits as you can.\n\n"
+    "Keep your head still and look at the middle of the screen. Try to blink between lists, not "
+    "during them. Please don't say the digits out loud.\n\n"
+    "There is a short break after every few lists. Press ESCAPE to stop the session.",
 ]
 
 DIGIT_SPAN_PAGES = [
@@ -269,7 +348,8 @@ def run_nback(win, log_writer):
             }
         )
         draw_all(win, reminder, progress)
-        core.wait(NBACK_SOA_S - NBACK_LETTER_DURATION_S)
+        # From the letter's onset, so an early key press doesn't shorten the trial.
+        wait_until(onset_time + NBACK_SOA_S)
     send_marker(log_writer, "NBACK_END")
     return results
 
@@ -287,13 +367,110 @@ def collect_typed_digits(win, prompt, progress):
     draw_all(win, prompt, progress)
     while True:
         keys = event.waitKeys()
-        if "return" in keys:
+        if "escape" in keys:
+            raise SessionStopped
+        if "return" in keys or "num_enter" in keys:
             return response, core.getTime()
         if "backspace" in keys:
             response = response[:-1]
         else:
-            response += "".join(key for key in keys if key.isdigit())
+            typed = (key.removeprefix("num_") for key in keys)
+            response += "".join(key for key in typed if key.isdigit())
         draw_all(win, prompt, visual.TextStim(win, text=response, height=0.1), progress)
+
+
+def wait_until(target_time):
+    core.wait(max(0.0, target_time - core.getTime()))
+
+
+def load_span_digits(length):
+    """Random digits 0-9 with no digit twice in a row, so each new digit is visible as a change."""
+    digits = []
+    while len(digits) < length:
+        digit = str(random.randint(0, 9))
+        if not digits or digit != digits[-1]:
+            digits.append(digit)
+    return digits
+
+
+def load_span_blocks(repeats):
+    """One block per repeat. Each has every condition and load once, in random order."""
+    blocks = []
+    for _ in range(repeats):
+        block = [(c, load) for c in LOAD_SPAN_CONDITIONS for load in LOAD_SPAN_LOADS]
+        random.shuffle(block)
+        blocks.append(block)
+    return blocks
+
+
+def count_recalled(digits, response):
+    """Digits typed in the right position."""
+    return sum(shown == typed for shown, typed in zip(digits, response))
+
+
+def present_load_span_list(win, digits, fixation):
+    """Show the digits on a fixed schedule. Returns the real onset time of each digit."""
+    draw_all(win, fixation)
+    start = core.getTime() + LOAD_SPAN_BASELINE_S
+    onsets = []
+    for index, digit in enumerate(digits):
+        stimulus = visual.TextStim(win, text=digit, height=0.1)
+        wait_until(start + index * LOAD_SPAN_DIGIT_SOA_S)
+        draw_all(win, stimulus)
+        onsets.append(core.getTime())
+        wait_until(start + index * LOAD_SPAN_DIGIT_SOA_S + LOAD_SPAN_DIGIT_ON_S)
+        draw_all(win, fixation)
+        if event.getKeys(["escape"]):
+            raise SessionStopped
+    wait_until(start + len(digits) * LOAD_SPAN_DIGIT_SOA_S + LOAD_SPAN_POST_S)
+    return onsets
+
+
+def run_load_span(win, log_writer, repeats, save):
+    """Memorize vs just watch at 5, 9 and 13 digits. `save` gets all rows after every list."""
+    show_instruction_pages(win, LOAD_SPAN_PAGES)
+    show_countdown(win)
+    send_marker(log_writer, "LOADSPAN_START")
+    fixation = visual.TextStim(win, text="+", height=0.1)
+    no_progress = progress_text(win)
+    prompt = visual.TextStim(
+        win,
+        text="Type the digits in the SAME order, then press ENTER",
+        height=0.06,
+        pos=(0, 0.15),
+    )
+    blocks = load_span_blocks(repeats)
+    results = []
+    for block_number, block in enumerate(blocks):
+        for condition, load in block:
+            label = "MEMORIZE" if condition == "memorize" else "JUST WATCH"
+            draw_all(win, visual.TextStim(win, text=label, height=0.1))
+            core.wait(LOAD_SPAN_INSTRUCTION_S)
+            digits = load_span_digits(load)
+            event.clearEvents()
+            onsets = present_load_span_list(win, digits, fixation)
+            response, recalled = "", None
+            if condition == "memorize":
+                event.clearEvents()
+                response, _ = collect_typed_digits(win, prompt, no_progress)
+                recalled = count_recalled(digits, response)
+            results.append(
+                {
+                    "trial": len(results) + 1,
+                    "condition": condition,
+                    "load": load,
+                    "digits": "".join(digits),
+                    "response": response,
+                    "n_recalled": recalled,
+                    "digit_onsets": " ".join(f"{onset:.4f}" for onset in onsets),
+                }
+            )
+            save(results)
+        if block_number + 1 < len(blocks):
+            text = f"Break. {block_number + 1} of {len(blocks)} parts done."
+            show_instruction_pages(win, [text])
+    send_marker(log_writer, "LOADSPAN_END")
+    return results
 
 
 def run_digit_span(win, log_writer):
@@ -393,44 +570,59 @@ def run_semantic_fluency(win, log_writer):
     send_marker(log_writer, "FLUENCY_END")
 
 
-def save_results(subject_id, results_by_task):
-    for task_name, results in results_by_task.items():
-        pd.DataFrame(results).to_csv(OUTPUT_DIR / f"{subject_id}_{task_name}.csv", index=False)
+def save_results(subject_id, task_name, results):
+    pd.DataFrame(results).to_csv(OUTPUT_DIR / f"{subject_id}_{task_name}.csv", index=False)
 
 
-def run_battery(win, log_writer):
-    show_task_transition(win, 1, 4, "N-Back")
-    nback = run_nback(win, log_writer)
-    show_task_transition(win, 2, 4, "Digit Span")
-    digit_span = run_digit_span(win, log_writer)
-    show_task_transition(win, 3, 4, "Stroop")
-    stroop = run_stroop(win, log_writer)
-    show_task_transition(win, 4, 4, "Semantic Fluency")
+def run_battery(win, log_writer, session):
+    """Run every task. Each one is saved as soon as it ends, so a later problem can't lose it."""
+    subject_id = session["subject_id"]
+
+    def save_load_span(results):
+        save_results(subject_id, "loadspan", results)
+
+    show_task_transition(win, 1, 5, "Number Memory")
+    run_load_span(win, log_writer, session["load_span_repeats"], save_load_span)
+    show_task_transition(win, 2, 5, "N-Back")
+    save_results(subject_id, "nback", run_nback(win, log_writer))
+    show_task_transition(win, 3, 5, "Digit Span")
+    save_results(subject_id, "digitspan", run_digit_span(win, log_writer))
+    show_task_transition(win, 4, 5, "Stroop")
+    save_results(subject_id, "stroop", run_stroop(win, log_writer))
+    show_task_transition(win, 5, 5, "Semantic Fluency")
     run_semantic_fluency(win, log_writer)
     draw_all(win, visual.TextStim(win, text="Session complete. Thank you!", height=0.08))
     core.wait(2.0)
-    return {"nback": nback, "digitspan": digit_span, "stroop": stroop}
 
 
 def main():
-    subject_id = ask_subject_id()
+    session = ask_session_info()
+    subject_id = session["subject_id"]
     log_handle, log_writer = open_marker_log(subject_id)
+    save_session_info(session)
     win = visual.Window(fullscr=True, color="grey", units="height")
     recorder = None
-    if RECORD_WEBCAM:
-        recorder = WebcamRecorder(
-            OUTPUT_DIR / f"{subject_id}_webcam.mp4",
-            OUTPUT_DIR / f"{subject_id}_webcam_frame_timestamps.csv",
-        )
-        recorder.start()
     try:
-        save_results(subject_id, run_battery(win, log_writer))
+        if RECORD_WEBCAM:
+            recorder = WebcamRecorder(
+                OUTPUT_DIR / f"{subject_id}_webcam.mp4",
+                OUTPUT_DIR / f"{subject_id}_webcam_frame_timestamps.csv",
+            )
+            recorder.start()
+        run_battery(win, log_writer, session)
+    except SessionStopped:
+        print("Session stopped with ESCAPE. Finished tasks and lists are saved.")
     finally:
         if recorder is not None:
             recorder.stop()
         log_handle.close()
         win.close()
-        core.quit()
+    print(
+        "Next, in the environment with the pupilad package:\n"
+        f"  pupilad extract-webcam --subject_id {subject_id}\n"
+        f"  pupilad battery-score --subject_id {subject_id} --mm-per-px <measured scale>"
+    )
+    core.quit()
 
 
 if __name__ == "__main__":

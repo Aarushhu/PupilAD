@@ -51,6 +51,8 @@ COMMANDS = {
     "plr-features": "pupilad.plr.ingest",
     "extract-webcam": "pupilad.webcam.video_extraction",
     "webcam-trials": "pupilad.webcam.trial_table",
+    "battery-score": "pupilad.battery_score",
+    "battery-check": "pupilad.battery_check",
 }
 
 

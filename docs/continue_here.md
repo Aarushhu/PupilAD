@@ -64,7 +64,20 @@ commit them.
    - Which public dataset has enough trials, or several tasks, from the same people?
    - Which number decides row 3: odd/even or the median of random splits?
    - What result would count as success, written down before scoring?
-2. **Run the whole battery once on Aarush**, from recording to index.
+2. **Run the whole battery once on Aarush**, from recording to index. The code is ready and checked
+   ([results](../results/battery_check/)); the session itself is not done. About 20 minutes:
+
+   ```
+   python -m venv .venv-psychopy          # Python 3.12, once
+   .venv-psychopy/Scripts/python -m pip install -r requirements-battery.txt
+   .venv-psychopy/Scripts/python scripts/run_task_battery.py
+   .venv/Scripts/pupilad extract-webcam --subject_id ID
+   .venv/Scripts/pupilad battery-score --subject_id ID --mm-per-px SCALE
+   ```
+
+   On a Mac, use `bin` instead of `Scripts`. **SCALE:** at the start of the recording, hold a ruler
+   beside the eye. In a video frame, divide the mm on the ruler by the pixels they cover. Without it
+   there is effort in pixels but no index.
 3. **Ask the Festa (UCSD) and Martinez-Flores (Barcelona) teams** to run our scoring code on their
    data. This is the most direct way to test the tau link in real people.
 

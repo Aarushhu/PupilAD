@@ -15,3 +15,4 @@ econml==0.17.1
 pytest==9.1.1
 black==26.10.1
 isort==9.0.2
+opencv-python==4.10.0.84

@@ -99,6 +99,8 @@ removes the shared part of each person's signal.
 - Stroop and oddball are supported in the code, but no reference data exist for them yet.
   Without several load levels, only low-load effort and efficiency can be computed for a task.
 - The current task battery has no oddball task.
+- `scripts/run_task_battery.py` has a digit task that matches the reference. The browser app doesn't
+  yet, so its sessions can't get an LCEI ([how to score a session](results/battery_check/)).
 - The LCEI has not been tested against any diagnosis.
 
 ## Load decoding and peak dilation (rubric rows 4 and 7)
@@ -351,6 +353,7 @@ results/
   shap/                    row 8: SHAP ranking of the row 4 models, figure
   stage2_synthetic/        rows 10-12: causal forest on made-up people with planted effects
   lcei/                    LC Effort Index reference (ds003838) and calibration
+  battery_check/           battery session to index, checked on real recordings (battery-check)
 
 src/pupilad/
   __main__.py              command-line entry point (python -m pupilad <step>)

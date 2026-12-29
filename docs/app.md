@@ -2,8 +2,8 @@
 
 A web app that runs the cognitive task battery in the browser on a laptop, phone or iPad. It
 records the front camera during the tasks, then scores them and extracts the pupil trace. It
-replaces `scripts/run_task_battery.py` for day-to-day use; that script still works and writes the
-same files.
+replaces `scripts/run_task_battery.py` for day-to-day use, with one exception: only the script has the
+Number Memory task (memorize vs just watch, 5, 9 and 13 digits) that the LC Effort Index needs.
 
 ## Start
 
