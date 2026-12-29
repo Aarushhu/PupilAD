@@ -1,5 +1,8 @@
 # PupilAD
 
+**Continuing the work on another laptop? Start with [`docs/continue_here.md`](docs/continue_here.md).
+For the whole project on one page, see [`results/goal_map/`](results/goal_map/).**
+
 PupilAD measures how much the pupil widens when a person holds information in working memory.
 This is the task-evoked pupillary response. The code turns that response into per-person features.
 The long-term aim is a low-cost marker of locus coeruleus function, which changes early in
@@ -60,8 +63,10 @@ healthy reference group (normative modeling; Marquand et al., 2016). The code is
    extra effort or a reduced response.
 7. **Average effort** (`digit_span_mean_effort`, mm, with a z-score): the mean of
    response(hard) − response(easy). It isn't part of the index. It shows whether effort is higher or
-   lower than in healthy people, so it is the measure for any tau analysis. The LCEI stays the
-   screening score ([why](results/redesign_log.md)).
+   lower than in healthy people. **Load slope** replaced it as the tau measure on 29 Dec 2026.
+8. **Directed index** (`lcei_directed`): the same features and covariance, scored along one direction
+   from published studies. Positive = the pupil rises less with load than in healthy people, the
+   pattern reported with higher tau and in MCI ([results](results/directed_index/)).
 
 | Command | What it does |
 |---|---|

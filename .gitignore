@@ -12,3 +12,4 @@ __pycache__/
 extracted_features.csv
 pupilad_features.csv
 pupilad_plr_features.csv
+rerun/
