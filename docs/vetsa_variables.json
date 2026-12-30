@@ -1,0 +1,27 @@
+{
+ "how_to_fill": "Replace null with {\"file\": \"38836-0005-Data.dta\", \"name\": \"VARIABLE\", \"missing\": [codes]}. Use wave 2, except mci_wave3 and plasma_ptau217. Leave null what VETSA doesn't have. Codes come from the codebook. mci_codes looks like {\"0\": \"healthy\", \"1\": \"MCI\"}; a group that is neither says \"leave out\".",
+ "variables": {
+  "person": null,
+  "pair": null,
+  "mci": null,
+  "mci_wave3": null,
+  "pupil_3": null,
+  "pupil_6": null,
+  "pupil_9": null,
+  "pupil_start": null,
+  "age": null,
+  "education": null,
+  "apoe4_copies": null,
+  "animals_60s": null,
+  "words_learned": null,
+  "words_recalled": null,
+  "trails_a_s": null,
+  "trails_b_s": null,
+  "span_forward": null,
+  "span_backward": null,
+  "plasma_ptau217": null
+ },
+ "mci_codes": {},
+ "memory_type_codes": [],
+ "mci_wave3_codes": {}
+}
