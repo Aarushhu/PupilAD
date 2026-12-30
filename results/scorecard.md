@@ -73,6 +73,8 @@ The method was run unchanged on 352 ADNI people ([`stage2_adni/`](stage2_adni/))
   with enough people, cholinesterase inhibitors go to people who are already impaired, so
   weighting can't balance them, and statins just miss (0.102). Those interventions go to
   published effect sizes, as the plan says.
+- **Two networks on the superdataset (29 Dec, not scored in the rows):** effort 0.778 for 5 trials (goal 0.80);
+  the ADNI flag, which uses no pupil data, 0.859 vs 0.854 for the simple model, which stays. See [`superdataset/`](superdataset/).
 
 ## Sources for each row
 

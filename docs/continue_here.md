@@ -54,6 +54,23 @@ commit them.
 
 **Don't use `02_ds003838_digit_span/derived`.** It is an older version and gives different numbers.
 
+## Superdataset: build, check and train
+
+Needs the drive. On a Mac, use `bin` instead of `Scripts`, and
+`DRIVE="/Volumes/11-27-2021-Ambi/Aarush PupilAD Dataset"`.
+
+```
+DRIVE="path to Aarush PupilAD Dataset"
+OUT="data/superdataset"
+.venv/Scripts/python scripts/build_superdataset.py --drive "$DRIVE" --repo . --out "$OUT"
+.venv/Scripts/python scripts/check_superdataset.py --data "$OUT" --drive "$DRIVE" --repo .
+.venv/Scripts/python scripts/train_superdataset.py --data "$OUT" --repo . --out results/superdataset
+.venv/Scripts/python scripts/check_superdataset.py --data "$OUT" --drive "$DRIVE" --repo . --results results/superdataset
+```
+
+Go on only after `ALL CHECKS PASSED`. Never share or commit a file with `PRIVATE` in its name. **The final test
+hasn't been run.** Results: [`results/superdataset/`](../results/superdataset/).
+
 ## Next steps, in order
 
 1. **Make the score steadier (row 3).** It is 0.62 / 0.48 and needs 0.70. Two options:

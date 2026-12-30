@@ -13,3 +13,5 @@ extracted_features.csv
 pupilad_features.csv
 pupilad_plr_features.csv
 rerun/
+results/superdataset/*.pt
+**/PRIVATE_*

@@ -214,3 +214,27 @@ No measure, test or pass rule changed after scoring. Changes made **before** sco
 - **Noticed after scoring:** the main setting is close to the point of zero gain, and high assumed overlap
   gives a gain even with no pupil change. Both are reported; nothing was rerun or changed.
 - **Not changed:** no rubric row. The 598 locked ADNI people weren't used.
+
+## Superdataset and two networks (29 Dec 2026)
+
+- **Why:** more people for training and validation, with no invented or matched data.
+- **What:** one table with a row per person (2,871 people), one with a row per pupil trial (80,377 trials,
+  393 people), and two networks. Five folds by person, with early stopping.
+- **Effort, mean AUC of five datasets, 5 trials:** network 0.778 [0.755, 0.798], one shared simple model
+  0.716, one simple model per task 0.772. Under the 0.80 goal.
+- **Flag, MCI or dementia vs normal, ADNI task scores with no pupil data:** network 0.859 [0.845, 0.873],
+  simple model 0.854.
+- **Mild AD vs healthy, El Haj (48 people):** network 0.877 with the pupil and 0.856 without; simple model
+  0.873.
+- **Decision, flag:** the simple model stays. The network gained 0.004 [0.001, 0.008], and the rule was 0.01.
+- **Decision, effort:** the network beats one shared model (+0.062 [0.045, 0.081]) but not one model per task
+  (+0.006 [-0.002, 0.015]).
+- **No gain from more visits:** 0.859 with every ADNI visit, 0.860 with one per person.
+- **No clear gain from the pupil in El Haj:** +0.021 [-0.036, 0.080].
+- **Correction:** the first n-back score used `acc_corrected`, which has key presses logged one trial late.
+  The authors' `hit` and `fa` are used now. Nothing else in this repo uses `acc_corrected`.
+- **Timing:** the plan was written before training, but the first training runs were on 29 Dec in a Claude
+  chat and in Colab, before this commit. The commit date doesn't prove that the plan came first.
+- **Not changed:** no rubric row, and the count of 7 of 12. Every locked test person is still unscored.
+  Plan: [`analysis_plan_superdataset.md`](../docs/analysis_plan_superdataset.md). Results:
+  [`superdataset/`](superdataset/).

@@ -60,6 +60,20 @@ David et al. (2025) recorded 40 people with AD and 30 controls. The raw data are
 the authors on reasonable request, after a material transfer agreement with Imperial College
 London. We have not requested them.
 
+## Superdataset
+
+One table of 2,871 real people, built on 29 December 2026 from the datasets above. It has 2,395 people from
+ADNI, with no pupil data, and 476 with a pupil value: n-back 101, auditory oddball 93, ds008302 84,
+El Haj 48, ds001242 44, MCI oddball 43, ds003838 32 and Stroop 31. A second table has 80,377 pupil trials
+from 393 people. Nobody is matched to anyone else, nothing is filled in, and locked test people are left out.
+
+- **Built locally** with `scripts/build_superdataset.py`. It isn't in git.
+- **The ADNI part is private.** Never share or commit a file with `PRIVATE` in its name.
+- **N-back warning:** don't use the `acc_corrected` column. Its key presses are logged one trial late. Use the
+  authors' `hit` and `fa`.
+
+Results: [superdataset](../results/superdataset/).
+
 ## The gap
 
 We found no open dataset with pupil recordings and tau from the same people. The pupil datasets
