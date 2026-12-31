@@ -1,0 +1,9 @@
+SIMULATED experiment, 10 epochs, 10 seeds. Mild AD vs healthy, 48 real people.
+Simulated + real (main)      AUC 0.868 [0.750, 0.960]
+Real people only             AUC 0.859 [0.741, 0.957]
+Shuffled simulated + real    AUC 0.845 [0.718, 0.956]
+Main minus real people only           +0.009 [-0.017, +0.043]
+Main minus shuffled simulated + real  +0.023 [-0.044, +0.089]
+Simulated + real (main): caught 21 of 24 with mild AD, cleared 16 of 24 healthy
+Real people only: caught 20 of 24 with mild AD, cleared 18 of 24 healthy
+Shuffled simulated + real: caught 19 of 24 with mild AD, cleared 19 of 24 healthy
