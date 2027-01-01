@@ -16,7 +16,7 @@ Start
 Your data
 ---------
 Sessions are saved in the "data" folder next to this file. Each session with video is about
-300-400 MB, so use a drive with plenty of free space. Back up the "data" folder; it is never
+300-400 MB, or roughly twice that with Number Memory on, so use a drive with plenty of free space. Back up the "data" folder; it is never
 replaced by an update.
 
 Updating

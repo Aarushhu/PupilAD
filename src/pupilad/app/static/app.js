@@ -17,6 +17,14 @@ const TASKS_KEY = "pupilad.tasks";
 const CAMERA_KEY = "pupilad.camera";
 const CHECK_INTERVAL_MS = 700;
 const HOLD_TO_STOP_MS = 1500;
+// Ages in the healthy group the LC Effort Index compares with (ds003838).
+const HEALTHY_AGES = [18, 25];
+const RULER_MM = 50;
+const RULER_DELAY_S = 3;
+const RULER_MIN_PX = 20;
+// Engineering check: if the detected face would be narrower or wider than this, the marks are
+// probably not 50 mm apart.
+const FACE_WIDTH_MM = [90, 260];
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>';
 const ICON_WAIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>';
@@ -172,6 +180,18 @@ async function checkSubject() {
   }
 }
 
+function participantAge() {
+  const text = $("subject-age").value.trim();
+  return text === "" ? null : Number(text);
+}
+
+$("subject-age").addEventListener("input", () => {
+  const age = participantAge();
+  const [low, high] = HEALTHY_AGES;
+  $("age-note").hidden = age === null || !(age < low || age > high);
+  $("age-note").textContent = `The healthy group is ${low} to ${high} years old. At other ages, the LC Effort Index isn't a fair comparison.`;
+});
+
 const overwriteChecked = () => Boolean($("overwrite")?.checked);
 
 async function loadInfo() {
@@ -194,6 +214,7 @@ const camera = {
   history: [],
   canvas: document.createElement("canvas"),
   usable: false,
+  scale: null,
 };
 
 function closeCameraCheck(releaseStreams) {
@@ -221,6 +242,10 @@ function validateSetup() {
   if (!subjectId) return "Enter a participant ID first.";
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(subjectId)) return "Participant ID may only contain letters, digits, '-' and '_' (max 40).";
   if (!selectedTasks().length) return "Switch on at least one task.";
+  const age = participantAge();
+  if (age === null && $("subject-age").validity.badInput) return "Age must be a whole number from 1 to 120.";
+  if (age === null && selectedTasks().includes("loadspan")) return "Enter the age. Number Memory is compared with a healthy group of a known age.";
+  if (age !== null && !(Number.isInteger(age) && age >= 1 && age <= 120)) return "Age must be a whole number from 1 to 120.";
   if (existingFiles.length && !overwriteChecked()) return `${subjectId} already has recorded data. Tick "Replace the existing files" or use a different ID.`;
   return null;
 }
@@ -414,6 +439,136 @@ async function runCheck() {
   }
 }
 
+const ruler = { frame: document.createElement("canvas"), crop: null, points: [], timer: null };
+
+function resetRuler() {
+  clearInterval(ruler.timer);
+  camera.scale = null;
+  ruler.points = [];
+  $("ruler-panel").hidden = true;
+  $("ruler-block").hidden = !camera.usable || !selectedTasks().includes("loadspan");
+  $("ruler-status").textContent = "Not measured";
+  $("ruler-open").textContent = "Take a ruler picture";
+  $("ruler-open").disabled = false;
+}
+
+// The part of the picture around the face, so the ruler marks are larger and easier to tap.
+function rulerCrop(width, height) {
+  const face = camera.lastResult?.face;
+  if (!face) return { x: 0, y: 0, w: width, h: height };
+  const side = Math.round(Math.min(width, height, face.w * width * 1.6));
+  const limit = (value, max) => Math.round(Math.min(Math.max(0, value), max));
+  return {
+    x: limit((face.x + face.w / 2) * width - side / 2, width - side),
+    y: limit((face.y + face.h / 2) * height - side / 2, height - side),
+    w: side,
+    h: side,
+  };
+}
+
+function rulerResult() {
+  if (ruler.points.length < 2) return null;
+  const [a, b] = ruler.points;
+  const pixels = Math.hypot(a.x - b.x, a.y - b.y);
+  return pixels < RULER_MIN_PX ? null : { pixels, mmPerPx: RULER_MM / pixels };
+}
+
+function rulerMessage(result) {
+  if (ruler.points.length === 0) return "Tap the first ruler mark.";
+  if (ruler.points.length === 1) return `Now tap the mark ${RULER_MM} mm away.`;
+  if (!result) return "Those marks are too close together. Tap again, or retake the picture closer up.";
+  const faceMm = (camera.lastResult?.face?.w ?? 0) * ruler.frame.width * result.mmPerPx;
+  if (faceMm && (faceMm < FACE_WIDTH_MM[0] || faceMm > FACE_WIDTH_MM[1])) {
+    return `That would make the face ${(faceMm / 10).toFixed(0)} cm wide. Check that the marks are ${RULER_MM} mm (5 cm) apart.`;
+  }
+  return `${result.pixels.toFixed(0)} pixels = ${RULER_MM} mm. Tap again to move the nearest mark.`;
+}
+
+function drawRuler() {
+  const canvas = $("ruler-canvas");
+  const { x, y, w, h } = ruler.crop;
+  canvas.width = w;
+  canvas.height = h;
+  const context = canvas.getContext("2d");
+  context.drawImage(ruler.frame, x, y, w, h, 0, 0, w, h);
+  const unit = w / (canvas.clientWidth || w);
+  context.strokeStyle = "#FFD166";
+  context.lineWidth = 1.5 * unit;
+  const points = ruler.points.map((p) => ({ x: p.x - x, y: p.y - y }));
+  context.beginPath();
+  for (const p of points) {
+    context.moveTo(p.x - 10 * unit, p.y);
+    context.lineTo(p.x + 10 * unit, p.y);
+    context.moveTo(p.x, p.y - 10 * unit);
+    context.lineTo(p.x, p.y + 10 * unit);
+  }
+  if (points.length === 2) {
+    context.moveTo(points[0].x, points[0].y);
+    context.lineTo(points[1].x, points[1].y);
+  }
+  context.stroke();
+  const result = rulerResult();
+  $("ruler-save").disabled = !result;
+  $("ruler-text").textContent = rulerMessage(result);
+}
+
+function takeRulerPicture() {
+  const video = $("cam-video");
+  const button = $("ruler-open");
+  camera.scale = null;
+  $("ruler-status").textContent = "Not measured";
+  $("ruler-panel").hidden = true;
+  button.disabled = true;
+  let left = RULER_DELAY_S;
+  button.textContent = `Hold still… ${left}`;
+  clearInterval(ruler.timer);
+  ruler.timer = setInterval(() => {
+    left--;
+    if (left > 0) {
+      button.textContent = `Hold still… ${left}`;
+      return;
+    }
+    clearInterval(ruler.timer);
+    button.disabled = false;
+    button.textContent = "Retake the ruler picture";
+    if (!video.videoWidth) return;
+    grabFrame(video, ruler.frame, Infinity);
+    ruler.crop = rulerCrop(ruler.frame.width, ruler.frame.height);
+    ruler.points = [];
+    $("ruler-panel").hidden = false;
+    drawRuler();
+    $("ruler-panel").scrollIntoView({ block: "center" });
+  }, 1000);
+}
+
+$("ruler-open").addEventListener("click", takeRulerPicture);
+$("ruler-canvas").addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  const canvas = $("ruler-canvas");
+  const box = canvas.getBoundingClientRect();
+  const point = {
+    x: ruler.crop.x + ((event.clientX - box.left) / box.width) * canvas.width,
+    y: ruler.crop.y + ((event.clientY - box.top) / box.height) * canvas.height,
+  };
+  if (ruler.points.length < 2) ruler.points.push(point);
+  else {
+    const gaps = ruler.points.map((p) => Math.hypot(p.x - point.x, p.y - point.y));
+    ruler.points[gaps[0] <= gaps[1] ? 0 : 1] = point;
+  }
+  drawRuler();
+});
+$("ruler-save").addEventListener("click", () => {
+  const { mmPerPx } = rulerResult();
+  camera.scale = {
+    mm_per_px: mmPerPx,
+    frame_width: ruler.frame.width,
+    frame_height: ruler.frame.height,
+    ruler_mm: RULER_MM,
+  };
+  $("ruler-status").textContent = `${mmPerPx.toFixed(3)} mm per pixel`;
+  $("ruler-panel").hidden = true;
+});
+
 function animateMic() {
   if (!camera.meter) return;
   const level = camera.meter.level();
@@ -432,6 +587,7 @@ async function startCameraCheck() {
   camera.readyStreak = 0;
   camera.passedOnce = false;
   camera.lastResult = null;
+  resetRuler();
   renderChecks({ people: { state: "wait", detail: "Starting the camera" } });
   const needed = Math.round(minPupilRate() * 100);
   $("pupil-mark").style.left = `${needed}%`;
@@ -475,6 +631,7 @@ async function startCameraCheck() {
   video.srcObject = camera.stream;
   await video.play().catch(() => {});
   camera.usable = true;
+  resetRuler();
   populateCameraSelect();
   if (selectedTasks().includes("fluency") && !camera.microphone) {
     try {
@@ -615,6 +772,7 @@ async function startSession() {
   const tasks = selectedTasks();
   const record = camera.usable && camera.stream !== null;
   closeCameraCheck(false);
+  clearInterval(ruler.timer);
   camera.meter?.close();
   camera.meter = null;
   session.events = [];
@@ -649,6 +807,8 @@ async function startSession() {
       await api("/api/session/start", {
         subject_id: subjectId,
         session: $("session-number").value.trim(),
+        age: participantAge(),
+        size_scale: record ? camera.scale : null,
         notes: $("session-notes").value.trim(),
         record_webcam: record,
         overwrite: overwriteChecked(),
@@ -730,6 +890,8 @@ async function startSession() {
   $("subject-warning").hidden = true;
   if (!started) return showView("setup");
   $("subject-id").value = "";
+  $("subject-age").value = "";
+  $("age-note").hidden = true;
   showView("results");
   openSession(subjectId);
 }
@@ -800,6 +962,10 @@ function tile(taskId, label, value, sub) {
 
 function scoreTiles(summary, files) {
   const tiles = [];
+  if (summary.loadspan) {
+    const m = summary.loadspan;
+    tiles.push(tile("loadspan", "Number Memory", percent(m.recalled), `digits recalled · ${m.lists} lists`));
+  }
   if (summary.nback) {
     const n = summary.nback;
     tiles.push(tile("nback", "Letter Match", percent(n.accuracy), `hit rate ${percent(n.hit_rate)} · false alarms ${percent(n.false_alarm_rate)}`));
@@ -821,9 +987,64 @@ function scoreTiles(summary, files) {
   return tiles.length ? `<div class="tiles">${tiles.join("")}</div>` : '<p class="hint">No task results saved.</p>';
 }
 
+const mm = (value, digits = 2) => (value === null || value === undefined ? "–" : `${value.toFixed(digits)} mm`);
+
+function smallTile(label, value, sub) {
+  return `
+    <div class="mtile">
+      <span class="label">${escapeHtml(label)}</span>
+      <span class="value">${escapeHtml(value)}</span>
+      <span class="sub">${escapeHtml(sub)}</span>
+    </div>`;
+}
+
+function ofHealthy(percentile) {
+  if (percentile === null || percentile === undefined) return "no healthy comparison";
+  return `more than ${Math.min(99, Math.floor(percentile * 100))}% of the healthy group`;
+}
+
+function indexCard(data) {
+  if (!data.summary.loadspan) return "";
+  const score = data.score;
+  if (!score) {
+    return `
+    <section class="card">
+      <h3 class="h2">LC Effort Index</h3>
+      <p class="status-line">Not scored yet. It's worked out at the end of the pupil analysis, which needs a webcam recording.</p>
+    </section>`;
+  }
+  const index = score.index;
+  const tiles = [];
+  let pill = '<span class="pill plain">No index</span>';
+  if (index) {
+    const flagged = index.outside_healthy_range || index.flatter_rise_than_healthy;
+    pill = `<span class="pill ${flagged ? "warn" : ""}">${flagged ? "Outside the healthy range" : "Within the healthy range"}</span>`;
+    tiles.push(smallTile("Distance from healthy", index.lcei?.toFixed(1) ?? "–", ofHealthy(index.lcei_percentile)));
+    tiles.push(smallTile("Flatter effort rise", index.directed?.toFixed(2) ?? "–", ofHealthy(index.directed_percentile)));
+    tiles.push(smallTile("Rise per extra digit", mm(index.load_slope_mm_per_digit, 3), "extra effort as lists get longer"));
+    tiles.push(smallTile("Average effort", mm(index.mean_effort_mm), "pupil growth, memorize minus watch"));
+  }
+  const effort = Object.entries(score.effort_by_load || {}).map(([load, value]) => {
+    const size = value === null ? "–" : score.unit === "mm" ? mm(value) : `${value.toFixed(2)} px`;
+    return `${load} digits ${size}`;
+  });
+  const dropped = Object.entries(score.dropped || {}).map(([reason, count]) => `${count} ${reason}`);
+  const lists = `${score.lists_kept} of ${score.lists} lists used${dropped.length ? ` (left out: ${dropped.join(", ")})` : ""}`;
+  return `
+    <section class="card">
+      <div class="analysis-row"><h3 class="h2">LC Effort Index</h3>${pill}</div>
+      ${tiles.length ? `<div class="tiles">${tiles.join("")}</div>` : ""}
+      ${effort.length ? `<p class="meta-line">Effort by list length: ${escapeHtml(effort.join(" · "))}</p>` : ""}
+      <p class="meta-line">${escapeHtml(lists)}</p>
+      ${score.warnings?.length ? `<div class="notice warn">${score.warnings.map((w) => `<span>${escapeHtml(w)}</span>`).join("")}</div>` : ""}
+      <p class="hint">${escapeHtml(score.note)}</p>
+    </section>`;
+}
+
 function metaLine(meta) {
   const parts = [];
   if (meta.started_at) parts.push(`Started ${formatDate(meta.started_at)}`);
+  if (meta.age) parts.push(`Age ${meta.age}`);
   if (meta.device?.kind) parts.push(meta.device.kind);
   if (meta.webcam?.frames) {
     const fps = meta.webcam.mean_fps ? `${meta.webcam.mean_fps.toFixed(1)} fps` : "";
@@ -864,6 +1085,7 @@ async function openSession(subjectId) {
     </div>
     <p class="meta-line">${metaLine(meta)}</p>
     ${scoreTiles(data.summary, data.files)}
+    ${indexCard(data)}
     <section class="card">
       <div class="analysis-row">
         <h3 class="h2">Pupil size over the session</h3>

@@ -114,5 +114,45 @@ def test_older_person_gets_an_age_warning(tmp_path):
 
 
 def test_missing_files_say_what_to_run(tmp_path):
-    with pytest.raises(SystemExit, match="run_task_battery"):
+    with pytest.raises(SystemExit, match="Number Memory"):
         run(tmp_path)
+
+
+def add_ruler_scale(folder, frame_size, **scale):
+    path = folder / "S01_session.json"
+    info = json.loads(path.read_text())
+    info["size_scale"] = {"frame_width": 1280, "frame_height": 720, "ruler_mm": 50, **scale}
+    info["webcam"] = {"frame_size": frame_size}
+    path.write_text(json.dumps(info))
+
+
+def test_scale_with_no_pupil_found_is_not_blamed(tmp_path):
+    session(tmp_path, age=20)
+    path = tmp_path / "S01_pupil_trace.csv"
+    pd.read_csv(path).assign(pupil_diameter_px=np.nan).to_csv(path, index=False)
+    add_ruler_scale(tmp_path, [1280, 720], mm_per_px=MM_PER_PX)
+    result = run(tmp_path)
+    assert result["lists_kept"] == 0 and result["index"] is None
+    assert not any("scale" in warning for warning in result["warnings"])
+
+
+def test_saved_ruler_scale_is_used_and_fits_the_recorded_size(tmp_path):
+    session(tmp_path, age=20)
+    expected = run(tmp_path, "--mm-per-px", str(MM_PER_PX))
+    # The picture had twice the width of the recording, so its pixels were half the size.
+    add_ruler_scale(tmp_path, [640, 360], mm_per_px=MM_PER_PX / 2)
+    result = run(tmp_path)
+    assert result["mm_per_px"] == pytest.approx(MM_PER_PX)
+    assert result["index"]["lcei"] == pytest.approx(expected["index"]["lcei"])
+
+
+@pytest.mark.parametrize(
+    "frame_size, mm_per_px, reason",
+    [([720, 1280], MM_PER_PX, "shape"), ([1280, 720], 1.0, "median pupil"), (None, 0.05, "size")],
+)
+def test_unusable_ruler_scale_gives_pixels_and_says_why(tmp_path, frame_size, mm_per_px, reason):
+    session(tmp_path, age=20)
+    add_ruler_scale(tmp_path, frame_size, mm_per_px=mm_per_px)
+    result = run(tmp_path)
+    assert result["index"] is None and result["unit"] == "px" and result["mm_per_px"] is None
+    assert "ruler scale" in result["warnings"][0] and reason in result["warnings"][0]

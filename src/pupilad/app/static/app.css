@@ -157,6 +157,8 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
   .tip b { font-size: 13px; }
   .tip small { display: none; }
 }
+.ruler-panel { justify-items: start; }
+.ruler-panel canvas { width: 100%; max-width: 620px; border-radius: 14px; cursor: crosshair; touch-action: manipulation; }
 .setup-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .setup-step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 8px 10px; border-radius: 12px; font-size: 14.5px; }
 .setup-step .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--muted); font-size: 13px; font-weight: 650; }
@@ -369,6 +371,7 @@ kbd { font-family: inherit; font-size: 11.5px; font-weight: 500; border: 1px sol
   .h1.small { font-size: 26px; }
   .grid2 { grid-template-columns: 1fr 1fr; align-items: start; }
   .grid-fields { grid-template-columns: 120px 1fr; }
+  .grid-fields.three { grid-template-columns: 80px 80px 1fr; }
   .actions { flex-direction: row; justify-content: flex-end; }
   .actions .btn { width: auto; min-width: 220px; }
   .journey { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }

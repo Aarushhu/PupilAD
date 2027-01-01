@@ -1,12 +1,13 @@
 """Score one task battery session: pupil trace + load span log -> LC Effort Index.
 
-The load span task (scripts/run_task_battery.py) has the conditions and loads of the healthy
+The load span task (Number Memory in the app and in scripts/run_task_battery.py) has the conditions and loads of the healthy
 reference (ds003838), so its trials are cut and cleaned by the same code. What differs:
 - the small-baseline rule isn't used, because its 2.3 mm limit was chosen for ds003838 only;
 - digits are shown, not spoken, and there are far fewer trials per person.
 
-The reference is in mm. A webcam trace is in pixels, so it needs a scale (`--mm-per-px`) measured
-for that session. Without one, only effort in pixels is reported and there is no index.
+The reference is in mm. A webcam trace is in pixels, so it needs a scale measured for that session:
+the app's ruler step saves one, or `--mm-per-px` gives one. Without a scale, only effort in pixels
+is reported and there is no index.
 
 This is a screening signal, not a diagnosis. The index is not steady enough to judge one person
 (rubric row 3), and the webcam pupil size hasn't been checked against an eye tracker.
@@ -41,6 +42,9 @@ LOADS = (5, 9, 13)
 MIN_KEPT_PER_CELL = 2
 # Every gap between digits must be this close to 2 s. In ds003838 the gaps are 1.89-2.16 s.
 MAX_DIGIT_TIMING_ERROR_S = 0.2
+# Largest difference in shape between the ruler picture and the recorded video. More means the
+# picture was cropped or turned, so the scale can't be carried over.
+MAX_ASPECT_DIFFERENCE = 0.01
 HEALTHY_PERCENTILE = 0.95
 NOTE = "A screening signal, not a diagnosis. Not reliable enough to judge one person."
 
@@ -60,11 +64,12 @@ def load_trace(path, mm_per_px=None):
     if not mm_per_px > 0:
         raise ValueError("--mm-per-px must be above 0")
     diameters = pixels * mm_per_px
-    median = np.nanmedian(diameters) if np.isfinite(diameters).any() else np.nan
-    if not MIN_DIAMETER_MM <= median <= MAX_DIAMETER_MM:
+    found = diameters[np.isfinite(diameters)]
+    median = np.median(found) if len(found) else None
+    if median is not None and not MIN_DIAMETER_MM <= median <= MAX_DIAMETER_MM:
         raise ValueError(
             f"with this scale the median pupil is {median:.1f} mm, outside "
-            f"{MIN_DIAMETER_MM}-{MAX_DIAMETER_MM} mm; check --mm-per-px"
+            f"{MIN_DIAMETER_MM}-{MAX_DIAMETER_MM} mm; check the scale"
         )
     return times, diameters, "mm"
 
@@ -166,7 +171,7 @@ def score_session(log, trace, unit, subject, reference, age=None):
         "warnings": [],
     }
     if unit != "mm":
-        result["warnings"].append("No index: the trace is in pixels. Pass --mm-per-px.")
+        result["warnings"].append("No index: the trace is in pixels, with no usable size scale.")
     elif counts.min() < MIN_KEPT_PER_CELL:
         result["warnings"].append(
             f"No index: every condition and load needs {MIN_KEPT_PER_CELL} usable lists."
@@ -199,9 +204,62 @@ def score_session(log, trace, unit, subject, reference, age=None):
     return result, trials
 
 
-def session_age(logs_dir, subject):
+def session_info(logs_dir, subject):
     path = logs_dir / f"{subject}_session.json"
-    return json.loads(path.read_text(encoding="utf-8")).get("age") if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def saved_scale(info):
+    """mm per pixel of the recorded video, from the app's ruler step. None if it wasn't done.
+
+    The ruler is marked on a picture taken before recording, which can have a different resolution.
+    """
+    scale = info.get("size_scale")
+    if not scale:
+        return None
+    frame_size = (info.get("webcam") or {}).get("frame_size")
+    if not frame_size:
+        raise ValueError("the recorded video's size isn't saved, so the ruler scale can't be used")
+    width, height = frame_size
+    aspect_change = (width / height) / (scale["frame_width"] / scale["frame_height"])
+    if abs(aspect_change - 1) > MAX_ASPECT_DIFFERENCE:
+        raise ValueError("the video has a different shape from the ruler picture")
+    return scale["mm_per_px"] * scale["frame_width"] / width
+
+
+def score_files(logs_dir, subject, mm_per_px=None, reference_path=REFERENCE):
+    """Score a session's saved files and write `_battery_trials.csv` and `_battery_score.json`.
+
+    A bad `mm_per_px` raises ValueError. A bad saved scale gives effort in pixels and a warning.
+    """
+    info = session_info(logs_dir, subject)
+    trace_path = logs_dir / f"{subject}_pupil_trace.csv"
+    scale_warning = None
+    if mm_per_px is not None:
+        times, diameters, unit = load_trace(trace_path, mm_per_px)
+    else:
+        try:
+            mm_per_px = saved_scale(info)
+            times, diameters, unit = load_trace(trace_path, mm_per_px)
+        except ValueError as error:
+            scale_warning = f"The ruler scale wasn't used: {error}."
+            mm_per_px = None
+            times, diameters, unit = load_trace(trace_path)
+    trace = clean_trace(times, diameters, unit)
+    log = pd.read_csv(
+        logs_dir / f"{subject}_loadspan.csv",
+        dtype={"digits": str, "response": str, "digit_onsets": str},
+    )
+    reference = NormativeReference.from_json(reference_path)
+    result, trials = score_session(log, trace, unit, subject, reference, info.get("age"))
+    result["mm_per_px"] = mm_per_px
+    if scale_warning:
+        result["warnings"].insert(0, scale_warning)
+    trials.to_csv(logs_dir / f"{subject}_battery_trials.csv", index=False)
+    (logs_dir / f"{subject}_battery_score.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
+    return result
 
 
 def main(argv=None):
@@ -212,27 +270,21 @@ def main(argv=None):
     parser.add_argument(
         "--mm-per-px",
         type=float,
-        help="mm per video pixel at the eye, e.g. from a ruler held beside the eye in the video",
+        help="mm per video pixel at the eye, e.g. from a ruler held beside the eye in the video. "
+        "Default: the scale from the app's ruler step, if it was done",
     )
     args = parser.parse_args(argv)
     subject, logs = args.subject_id, args.logs_dir
     log_path, trace_path = logs / f"{subject}_loadspan.csv", logs / f"{subject}_pupil_trace.csv"
     if not log_path.exists():
-        raise SystemExit(f"No load span log for {subject}: run scripts/run_task_battery.py first.")
+        raise SystemExit(f"No load span log for {subject}: run the Number Memory task first.")
     if not trace_path.exists():
         raise SystemExit(f"No pupil trace for {subject}: run pupilad extract-webcam first.")
     try:
-        times, diameters, unit = load_trace(trace_path, args.mm_per_px)
-        trace = clean_trace(times, diameters, unit)
+        result = score_files(logs, subject, args.mm_per_px, args.reference)
     except ValueError as error:
         raise SystemExit(f"Can't score {subject}: {error}") from error
-    log = pd.read_csv(log_path, dtype={"digits": str, "response": str, "digit_onsets": str})
-    reference = NormativeReference.from_json(args.reference)
-    result, trials = score_session(log, trace, unit, subject, reference, session_age(logs, subject))
-    trials.to_csv(logs / f"{subject}_battery_trials.csv", index=False)
-    text = json.dumps(result, indent=2)
-    (logs / f"{subject}_battery_score.json").write_text(text + "\n", encoding="utf-8")
-    print(text)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

@@ -32,10 +32,12 @@
             <label class="field">Participant ID
               <input id="subject-id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. P001">
             </label>
-            <div class="grid-fields">
+            <div class="grid-fields three">
+              <label class="field">Age <input id="subject-age" type="number" min="1" max="120" step="1" inputmode="numeric" autocomplete="off"></label>
               <label class="field">Session <input id="session-number" value="1" inputmode="numeric"></label>
               <label class="field">Notes (optional) <input id="session-notes" autocomplete="off" placeholder="room, lighting, glasses…"></label>
             </div>
+            <p id="age-note" class="notice warn" hidden></p>
             <div id="subject-warning" class="notice warn" hidden></div>
             <div class="chips" id="device-chips"></div>
           </section>
@@ -96,9 +98,20 @@
               <div class="meter-row"><span>Microphone</span><span class="muted small" id="mic-status">Say something</span></div>
               <div class="meter"><i id="mic-meter"></i></div>
             </div>
+            <div class="meter-block" id="ruler-block" hidden>
+              <div class="meter-row"><span>Pupil size in mm</span><b id="ruler-status">Not measured</b></div>
+              <span class="muted small">Needed for the LC Effort Index. Sit where you'll stay for the session. Hold a ruler upright beside one eye, flat against the face, with its marks facing the camera.</span>
+              <button class="btn btn-ghost btn-small" id="ruler-open" type="button">Take a ruler picture</button>
+            </div>
             <label class="field" id="camera-select-wrap" hidden>Camera <select id="camera-select"></select></label>
           </section>
         </div>
+        <section class="card ruler-panel" id="ruler-panel" hidden>
+          <h2 class="h2">Mark 50 mm (5 cm) on the ruler</h2>
+          <p class="status-line" id="ruler-text" aria-live="polite"></p>
+          <canvas id="ruler-canvas"></canvas>
+          <button class="btn btn-primary" id="ruler-save" type="button" disabled>Use this size</button>
+        </section>
         <p id="camera-error" class="notice error" hidden></p>
         <div class="actions">
           <button class="btn btn-ghost" id="cam-back" type="button">Back</button>

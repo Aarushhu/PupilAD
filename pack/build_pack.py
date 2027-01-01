@@ -19,6 +19,8 @@ ZIP_NAME = "PupilAD-Pack.zip"
 REPO = Path(__file__).resolve().parents[1]
 PACK_FILES = Path(__file__).resolve().parent / "files"
 REQUIREMENTS = REPO / "requirements-app.txt"
+# The app scores the LC Effort Index against this file. pupilad.battery_score looks for it here.
+HEALTHY_REFERENCE = Path("results") / "lcei" / "reference_ds003838.json"
 
 
 def log(message):
@@ -98,6 +100,9 @@ def sync_tree(source, target):
 
 def copy_code(pack):
     sync_tree(REPO / "src" / "pupilad", pack / "src" / "pupilad")
+    target = pack / HEALTHY_REFERENCE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO / HEALTHY_REFERENCE, target)
     for item in PACK_FILES.iterdir():
         shutil.copy2(item, pack / item.name)
     (pack / "data").mkdir(exist_ok=True)
@@ -105,7 +110,7 @@ def copy_code(pack):
 
 def write_version(pack):
     commit = run("git", "rev-parse", "--short", "HEAD")
-    dirty = bool(run("git", "status", "--porcelain", "--", "src", "requirements-app.txt", "pack"))
+    dirty = bool(run("git", "status", "--porcelain", "--", "src", "requirements-app.txt", "pack", str(HEALTHY_REFERENCE)))
     info = {
         "commit": commit + ("+local-changes" if dirty else ""),
         "built": datetime.now().isoformat(timespec="seconds"),
@@ -126,6 +131,9 @@ def smoke_test(pack):
         "from pupilad.app.checks import inspect_frame;"
         "ok, jpg = cv2.imencode('.jpg', np.full((240, 320, 3), 128, np.uint8));"
         "assert inspect_frame(jpg.tobytes())['faces'] == 0;"
+        "from pupilad.battery_score import REFERENCE, NormativeReference;"
+        "import pupilad.webcam.trial_table;"
+        "assert NormativeReference.from_json(REFERENCE).age_range;"
         "import tempfile; app = create_app(tempfile.mkdtemp(), auto_process=False);"
         "assert app.test_client().get('/api/info').status_code == 200;"
         "print('ok', cv2.__version__, np.__version__, pandas.__version__, flask.__version__)"

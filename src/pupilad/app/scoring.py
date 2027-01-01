@@ -1,3 +1,4 @@
+import json
 import math
 
 import pandas as pd
@@ -58,6 +59,25 @@ def digit_span_summary(frame):
     }
 
 
+def load_span_summary(frame):
+    """Share of digits typed in the right position, over the memorize lists."""
+    memorize = frame[frame["condition"] == "memorize"]
+    digits = memorize["load"].sum()
+    return {
+        "lists": int(len(frame)),
+        "memorize_lists": int(len(memorize)),
+        "recalled": number(memorize["n_recalled"].sum() / digits) if digits else None,
+    }
+
+
+def battery_score(logs_dir, subject_id):
+    """The saved LC Effort Index result, or None. Missing numbers become None, as JSON needs."""
+    path = logs_dir / f"{subject_id}_battery_score.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda _: None)
+
+
 def stroop_summary(frame):
     correct = as_bool(frame["correct"])
     congruent = as_bool(frame["is_congruent"])
@@ -77,6 +97,9 @@ def stroop_summary(frame):
 
 def session_summary(logs_dir, subject_id):
     summary = {}
+    load_span = read_log(logs_dir / f"{subject_id}_loadspan.csv", ["digits", "response"])
+    if load_span is not None:
+        summary["loadspan"] = load_span_summary(load_span)
     nback = read_log(logs_dir / f"{subject_id}_nback.csv", ["letter"])
     if nback is not None:
         summary["nback"] = nback_summary(nback)

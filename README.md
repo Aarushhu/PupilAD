@@ -13,7 +13,7 @@ The repository has three parts:
 1. **Analysis of a public dataset.** It cleans pupil recordings from OpenNeuro
    [ds003838](https://openneuro.org/datasets/ds003838) and tests whether pupil size tracks memory
    load.
-2. **A task battery app.** It runs four memory and attention tasks on a laptop, phone or iPad while
+2. **A task battery app.** It runs five memory and attention tasks on a laptop, phone or iPad while
    the camera records the participant's eyes, then extracts pupil size from the video.
 3. **Support tools.** These read Tobii exports and include an LSTM model so far tested only on
    synthetic data. A pupillary light reflex reader is kept for reference but not used.
@@ -22,6 +22,7 @@ The repository has three parts:
 
 | Task                                            | Measures                           |
 | ----------------------------------------------- | ---------------------------------- |
+| Number Memory (memorize or just watch digits)   | effort for the LC Effort Index     |
 | Letter Match (2-back)                           | working memory updating            |
 | Number Recall (digit span, forward and reverse) | working memory capacity            |
 | Color Clash (Stroop)                            | attention and interference control |
@@ -29,8 +30,8 @@ The repository has three parts:
 
 The app checks camera framing and lighting before each session. Participants answer by tapping or
 by using the keyboard, and each task has an optional practice round. The video is recorded in the
-browser. After the session the app automatically saves the scores, a pupil-size trace and a
-per-trial pupil table. Details, output files and timing accuracy are in [`docs/app.md`](docs/app.md).
+browser. After the session the app automatically saves the scores, a pupil-size trace, a
+per-trial pupil table and, if a ruler picture was taken, the LC Effort Index. Details, output files and timing accuracy are in [`docs/app.md`](docs/app.md).
 
 ## LC Effort Index (LCEI)
 
@@ -99,8 +100,9 @@ removes the shared part of each person's signal.
 - Stroop and oddball are supported in the code, but no reference data exist for them yet.
   Without several load levels, only low-load effort and efficiency can be computed for a task.
 - The current task battery has no oddball task.
-- `scripts/run_task_battery.py` has a digit task that matches the reference. The browser app doesn't
-  yet, so its sessions can't get an LCEI ([how to score a session](results/battery_check/)).
+- The app and `scripts/run_task_battery.py` have a digit task that matches the reference, so their
+  sessions can get an LCEI. One session isn't steady enough to judge a person
+  ([check](results/battery_check/)), and no full session has been recorded yet.
 - The LCEI has not been tested against any diagnosis.
 
 ## Load decoding and peak dilation (rubric rows 4 and 7)
@@ -395,7 +397,7 @@ src/pupilad/
     static/                browser side
       index.html, app.css  page and styling
       app.js               screens and session flow
-      battery.js           the four tasks and their settings
+      battery.js           the five tasks and their settings
       media.js             camera, microphone, recording and upload
       chart.js             pupil trace chart on the Results tab
 

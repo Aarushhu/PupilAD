@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import math
 import re
 import secrets
 import threading
@@ -26,7 +27,20 @@ MAX_TRACE_POINTS = 1500
 ACCESS_COOKIE = "pupilad_key"
 LOOPBACK = {"127.0.0.1", "::1"}
 
+MAX_AGE = 120
+# A 50 mm gap on the ruler spans at least 20 pixels in the app, so the scale is at most 2.5.
+MAX_MM_PER_PX = 2.5
+
 TASK_COLUMNS = {
+    "loadspan": [
+        "trial",
+        "condition",
+        "load",
+        "digits",
+        "response",
+        "n_recalled",
+        "digit_onsets",
+    ],
     "nback": ["trial", "letter", "is_match", "responded", "rt", "correct", "onset_time", "response"],
     "digitspan": [
         "direction",
@@ -54,6 +68,7 @@ MEDIA_EXTENSIONS = (".webm", ".mp4")
 SESSION_FILE_SUFFIXES = [
     "_session.json",
     "_markers.csv",
+    "_loadspan.csv",
     "_nback.csv",
     "_digitspan.csv",
     "_stroop.csv",
@@ -65,11 +80,41 @@ SESSION_FILE_SUFFIXES = [
     "_fluency_audio.mp4",
     "_pupil_trace.csv",
     "_trial_pupil_table.csv",
+    "_battery_trials.csv",
+    "_battery_score.json",
 ]
 
 
 def media_extension(mime):
     return ".mp4" if "mp4" in str(mime or "").lower() else ".webm"
+
+
+def valid_age(value):
+    """Age in whole years, or None if it wasn't given."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= MAX_AGE:
+        abort(400, f"Age must be a whole number from 1 to {MAX_AGE}.")
+    return value
+
+
+def valid_scale(value):
+    """The ruler step's result: mm per pixel and the size of the picture it was measured on."""
+    if value is None:
+        return None
+    try:
+        scale = {
+            "mm_per_px": float(value["mm_per_px"]),
+            "frame_width": int(value["frame_width"]),
+            "frame_height": int(value["frame_height"]),
+            "ruler_mm": float(value["ruler_mm"]),
+        }
+    except (KeyError, TypeError, ValueError, OverflowError):
+        abort(400, "The ruler scale is incomplete.")
+    sizes = [scale["frame_width"], scale["frame_height"], scale["ruler_mm"]]
+    if not (0 < scale["mm_per_px"] <= MAX_MM_PER_PX and min(sizes) > 0 and math.isfinite(sum(sizes))):
+        abort(400, "The ruler scale is not possible. Measure it again.")
+    return scale
 
 
 def epoch_to_iso(epoch_ms):
@@ -283,6 +328,8 @@ def create_app(logs_dir=DEFAULT_LOGS_DIR, access_key=None, lan_url=None, auto_pr
     def session_start():
         body = request.json
         subject_id = valid_subject(body.get("subject_id"))
+        age = valid_age(body.get("age"))
+        size_scale = valid_scale(body.get("size_scale"))
         previous = state["session"]
         if previous is not None and not previous.finished:
             previous.finish(True, {"note": "superseded by a new session"})
@@ -298,6 +345,8 @@ def create_app(logs_dir=DEFAULT_LOGS_DIR, access_key=None, lan_url=None, auto_pr
             "app_version": APP_VERSION,
             "subject_id": subject_id,
             "session": body.get("session"),
+            "age": age,
+            "size_scale": size_scale,
             "notes": body.get("notes", ""),
             "started_at": datetime.now().isoformat(),
             "settings": body.get("settings", {}),
@@ -395,6 +444,7 @@ def create_app(logs_dir=DEFAULT_LOGS_DIR, access_key=None, lan_url=None, auto_pr
             meta=read_meta(logs_dir, subject_id),
             files={suffix: present for suffix, present in files.items()},
             summary=scoring.session_summary(logs_dir, subject_id),
+            score=scoring.battery_score(logs_dir, subject_id),
             trial_counts=trial_counts,
             job=jobs.get(subject_id),
         )
@@ -450,6 +500,16 @@ def create_app(logs_dir=DEFAULT_LOGS_DIR, access_key=None, lan_url=None, auto_pr
         )
         update_meta(logs_dir, subject_id, webcam=stats)
 
+    def score_number_memory(subject_id):
+        from pupilad.battery_score import score_files
+
+        (logs_dir / f"{subject_id}_battery_score.json").unlink(missing_ok=True)
+        try:
+            result = score_files(logs_dir, subject_id)
+        except ValueError as error:
+            return f"Number Memory not scored: {error}"
+        return "LC Effort Index ready" if result["index"] else "No LC Effort Index for this session"
+
     def extract_pupils(subject_id, job):
         from pupilad.webcam.trial_table import build_trial_table
         from pupilad.webcam.video_extraction import extract_pupil_trace
@@ -466,15 +526,21 @@ def create_app(logs_dir=DEFAULT_LOGS_DIR, access_key=None, lan_url=None, auto_pr
         )
         trace.to_csv(logs_dir / f"{subject_id}_pupil_trace.csv", index=False)
         job.update(progress=1.0, message="Matching trials to pupil samples")
+        number_memory = (logs_dir / f"{subject_id}_loadspan.csv").exists()
+        details = []
         try:
             table = build_trial_table(logs_dir, subject_id)
             table.to_csv(logs_dir / f"{subject_id}_trial_pupil_table.csv", index=False)
-            detail = f"{table['trial_id'].nunique()} trials matched"
+            details.append(f"{table['trial_id'].nunique()} trials matched")
         except SystemExit as reason:
-            detail = f"Trial table skipped: {reason}"
+            if not number_memory:
+                details.append(f"Trial table skipped: {str(reason).rstrip('.')}")
+        if number_memory:
+            job.update(message="Scoring Number Memory")
+            details.append(score_number_memory(subject_id))
         detected = float(trace["pupil_diameter_px"].notna().mean()) if len(trace) else 0.0
         update_meta(logs_dir, subject_id, pupil_detect_rate=round(detected, 4))
-        return f"Pupil found in {detected:.0%} of {len(trace)} frames. {detail}."
+        return f"Pupil found in {detected:.0%} of {len(trace)} frames. {'. '.join(details)}."
 
     def run_job(subject_id, force_video):
         job = jobs[subject_id]

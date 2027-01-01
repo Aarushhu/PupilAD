@@ -8,7 +8,11 @@ import pytest
 flask = pytest.importorskip("flask")
 cv2 = pytest.importorskip("cv2")
 
-from pupilad.app.server import TASK_COLUMNS, binned_trace, create_app
+from test_battery_score import MM_PER_PX
+from test_battery_score import session as write_session
+
+from pupilad.app.server import STATIC_DIR, TASK_COLUMNS, binned_trace, create_app
+from pupilad.battery_score import REFERENCE
 from pupilad.webcam.trial_table import build_trial_table
 
 START = 1234.5
@@ -94,6 +98,22 @@ def digit_rows(start):
     ]
 
 
+def load_span_rows(start):
+    lists = [("memorize", 5, "04791", "04719"), ("listen", 9, "123456789", "")]
+    return [
+        {
+            "trial": index + 1,
+            "condition": condition,
+            "load": load,
+            "digits": digits,
+            "response": response,
+            "n_recalled": 3 if condition == "memorize" else None,
+            "digit_onsets": " ".join(f"{start + 40 * index + 2 * i:.4f}" for i in range(load)),
+        }
+        for index, (condition, load, digits, response) in enumerate(lists)
+    ]
+
+
 def mark(client, label, t):
     return client.post(
         "/api/session/marker", json={"label": label, "t": t, "epoch_ms": EPOCH_MS + (t - START) * 1000}
@@ -113,6 +133,7 @@ def run_session(client, subject_id="T01"):
     mark(client, "NBACK_END", START + 16)
     client.post("/api/session/results", json={"task": "stroop", "rows": stroop_rows(START)})
     client.post("/api/session/results", json={"task": "digitspan", "rows": digit_rows(START)})
+    client.post("/api/session/results", json={"task": "loadspan", "rows": load_span_rows(START)})
     assert client.post("/api/session/finish", json={"aborted": False}).status_code == 200
     return START
 
@@ -138,7 +159,7 @@ def test_session_writes_battery_compatible_files(client):
     assert markers["psychopy_clock_time"].tolist() == [START, START + 16]
     meta = json.loads((logs / "T01_session.json").read_text())
     assert meta["aborted"] is False
-    assert sorted(meta["tasks_saved"]) == ["digitspan", "nback", "stroop"]
+    assert sorted(meta["tasks_saved"]) == ["digitspan", "loadspan", "nback", "stroop"]
 
 
 def test_existing_subject_requires_overwrite(client):
@@ -160,6 +181,7 @@ def test_summary_scores(client):
     assert summary["nback"]["false_alarm_rate"] == 0.2
     assert summary["nback"]["mean_hit_rt_ms"] == 410
     assert summary["digitspan"] == {"forward_span": 3, "backward_span": 3, "sequences": 3}
+    assert summary["loadspan"] == {"lists": 2, "memorize_lists": 1, "recalled": 0.6}
     assert summary["stroop"]["accuracy"] == pytest.approx(2 / 3, abs=1e-3)
     assert summary["stroop"]["interference_ms"] == 200
     listed = client.get("/api/sessions").json["sessions"]
@@ -270,3 +292,69 @@ def test_lan_access_requires_key(tmp_path):
         assert test_client.get("/api/info", environ_base=remote).json["lan_url"] is None
     with app.test_client() as local_client:
         assert local_client.get("/api/info").json["lan_url"].startswith("https://10.0.0.5")
+
+
+SCALE = {"mm_per_px": 0.1, "frame_width": 1280, "frame_height": 720, "ruler_mm": 50}
+
+
+def test_age_and_ruler_scale_are_saved_with_the_session(client):
+    response = start_session(client, age=17, size_scale=SCALE)
+    assert response.status_code == 200, response.json
+    meta = json.loads((client.logs_dir / "T01_session.json").read_text())
+    assert meta["age"] == 17
+    assert meta["size_scale"] == SCALE
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"age": 0},
+        {"age": 17.5},
+        {"age": "abc"},
+        {"size_scale": {"mm_per_px": 0.1}},
+        {"size_scale": {**SCALE, "mm_per_px": 0}},
+        {"size_scale": {**SCALE, "mm_per_px": float("nan")}},
+    ],
+)
+def test_impossible_age_or_scale_is_rejected_and_old_data_kept(client, extra):
+    run_session(client)
+    assert start_session(client, overwrite=True, **extra).status_code == 400
+    assert (client.logs_dir / "T01_nback.csv").exists()
+
+
+def test_healthy_ages_on_the_page_match_the_reference():
+    low, high = json.loads(REFERENCE.read_text())["age_range"]
+    assert f"const HEALTHY_AGES = [{low:g}, {high:g}];" in (STATIC_DIR / "app.js").read_text("utf-8")
+
+
+def test_number_memory_session_gets_an_index_after_pupil_analysis(client, tmp_path, monkeypatch):
+    source = tmp_path / "source"
+    source.mkdir()
+    write_session(source, "N01")
+    trace = pd.read_csv(source / "N01_pupil_trace.csv")
+    rows = json.loads(
+        pd.read_csv(source / "N01_loadspan.csv", dtype={"digits": str}).to_json(orient="records")
+    )
+    monkeypatch.setattr(
+        "pupilad.webcam.video_extraction.extract_pupil_trace", lambda *args, **kwargs: trace
+    )
+    video = make_video(tmp_path / "source.mp4")  # 160 x 120
+    scale = {"mm_per_px": MM_PER_PX / 2, "frame_width": 320, "frame_height": 240, "ruler_mm": 50}
+    assert start_session(client, "N01", record_webcam=True, age=20, size_scale=scale).status_code == 200
+    client.post("/api/session/results", json={"task": "loadspan", "rows": rows})
+    client.post("/api/session/media/video?seq=0&mime=video/mp4", data=video)
+    recording = {"mime": "video/mp4", "start_s": 0.0, "start_epoch_ms": EPOCH_MS, "duration_s": 1.5}
+    client.post("/api/session/finish", json={"aborted": False, "recording": recording})
+    client.post("/api/sessions/N01/analyze", json={})
+    for _ in range(300):
+        job = client.get("/api/sessions/N01/job").json
+        if job["state"] != "running":
+            break
+        time.sleep(0.1)
+    assert job["state"] == "done", job
+    assert "LC Effort Index ready" in job["message"]
+    assert "skipped" not in job["message"]
+    score = client.get("/api/sessions/N01").json["score"]
+    assert score["mm_per_px"] == pytest.approx(MM_PER_PX)
+    assert score["index"]["outside_healthy_range"] is False
+    assert score["warnings"] == []

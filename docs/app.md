@@ -1,9 +1,8 @@
 # PupilAD app
 
 A web app that runs the cognitive task battery in the browser on a laptop, phone or iPad. It
-records the front camera during the tasks, then scores them and extracts the pupil trace. It
-replaces `scripts/run_task_battery.py` for day-to-day use, with one exception: only the script has the
-Number Memory task (memorize vs just watch, 5, 9 and 13 digits) that the LC Effort Index needs.
+records the front camera during the tasks, then scores them, extracts the pupil trace and works out
+the LC Effort Index. It replaces `scripts/run_task_battery.py` for day-to-day use.
 
 ## Start
 
@@ -19,7 +18,7 @@ The app opens at <http://127.0.0.1:5050/>. Options: `--port`, `--logs_dir PATH`,
 
 `PupilAD-Pack` is a self-contained copy for 64-bit Windows: it carries its own Python 3.12 and
 packages, so it runs on any Windows PC without installing anything or going online. It is about
-230 MB unzipped. Copy the whole folder, then double-click `Start PupilAD.bat` or
+600 MB unzipped. Copy the whole folder, then double-click `Start PupilAD.bat` or
 `Start PupilAD for phones and tablets.bat`. Sessions are saved in its `data` folder.
 
 Build or update it from this repository with `pack\build_pack.bat` (needs Python 3.11+ and
@@ -52,7 +51,9 @@ link is shown on the New session page of the computer running the app.
 
 ## Running a session
 
-1. **New session.** Enter the participant ID (letters, digits, `-`, `_`). If the ID already has
+1. **New session.** Enter the participant ID (letters, digits, `-`, `_`) and the age in years. Age is
+   required for Number Memory, because the index compares with healthy people aged 18-25. The page
+   warns when the age is outside that range. If the ID already has
    data, tick "Replace the existing files" or choose a new ID. Switch tasks on or off; change
    timings under "Advanced settings". Settings are remembered in the browser and saved with each
    session.
@@ -73,6 +74,12 @@ link is shown on the New session page of the computer running the app.
    settings ("Camera setup: pupil found (%) needed to start"); 0 turns the pupil requirement off.
    The last check's values are saved in `session.json` under `device.setup_check`. The microphone
    level is also shown if Animal Sprint is on.
+
+   **Pupil size in mm (ruler step).** Shown when Number Memory is on. It can be skipped, but then
+   there is no LC Effort Index. Sit where you will stay, hold a ruler upright beside one eye and flat
+   against the face, and press **Take a ruler picture** (3 s delay). Then tap two marks 50 mm apart.
+   Moving closer to the camera or further away afterwards changes the scale: 5% closer makes the
+   pupil look 5% bigger. Changing the camera or going back clears the measurement.
 3. **Session map.** Shows the tasks and the estimated time. Pressing Start enters full screen,
    keeps the screen awake and starts recording.
 4. **Each task** opens with an instruction card. The participant can do a short practice round
@@ -90,12 +97,22 @@ tasks and the video recorded so far are kept.
 
 | Task | Original name | How to answer |
 | --- | --- | --- |
+| Number Memory | Load span | After a MEMORIZE list: on-screen keypad, or number keys, Backspace, Enter. After JUST WATCH: nothing |
 | Letter Match | 2-back | **Match** / **No match** buttons, or Space / N |
 | Number Recall | Digit span | On-screen keypad, or number keys, Backspace, Enter |
 | Color Clash | Stroop | Four colour buttons, or R / B / G / Y |
 | Animal Sprint | Verbal fluency | Speak; the microphone records, and animals are counted afterwards from the audio |
 
 Keyboard hints only appear on devices with a mouse.
+
+### Number Memory
+
+This is the task the LC Effort Index needs. Each list is shown with **MEMORIZE** or **JUST WATCH**
+(2 s), then a 3 s baseline, then 5, 9 or 13 digits, one every 2 s (on screen for 1 s), then 2 s more.
+By default there are 4 lists of each of the 6 kinds: 24 lists in 4 parts, about 12 minutes. The
+number of lists can be changed (2 to 9 of each kind), but the lengths and timing can't, because they
+must match the healthy group's. Results are saved after every list. Progress only moves between
+lists, so the screen doesn't change while digits are shown.
 
 ### Keeping pupil data clean
 
@@ -124,13 +141,15 @@ depend on distance from the camera, so compare them within a session only.
 
 Files go to `data/task_battery_logs/` with the same names and columns as the PsychoPy script:
 
-- `{id}_markers.csv`, `{id}_nback.csv`, `{id}_digitspan.csv`, `{id}_stroop.csv`
+- `{id}_markers.csv`, `{id}_loadspan.csv`, `{id}_nback.csv`, `{id}_digitspan.csv`, `{id}_stroop.csv`
 - `{id}_webcam.mp4` and `{id}_webcam_frame_timestamps.csv`, made from the browser recording
 - `{id}_webcam_raw.webm` (or `.mp4` on Safari): the recording exactly as the browser made it
 - `{id}_fluency_audio.webm` (or `.mp4`): the Animal Sprint recording
 - `{id}_pupil_trace.csv` and `{id}_trial_pupil_table.csv`, made by the automatic analysis. The trial
   table also has the cleaned pupil size and its change from the 5 s before each task, in pixels
-- `{id}_session.json`: settings, device type, screen and camera settings, recording details,
+- `{id}_battery_score.json`: the LC Effort Index, effort at each list length, lists used and left out,
+  and warnings. `{id}_battery_trials.csv`: the pupil response to each list
+- `{id}_session.json`: age, ruler scale, settings, device type, screen and camera settings, recording details,
   practice scores, page events (e.g. the participant switched apps) and the pupil detection rate
 
 `{id}_nback.csv` has one extra column, `response` (`match`, `no_match` or empty). `responded` still
@@ -138,7 +157,12 @@ means "said match" and no answer still counts as no match, so older scripts read
 `rt` is now filled for either answer.
 
 On the Results tab, **Run pupil analysis again** reruns the same code as
-`pupilad extract-webcam` and `pupilad webcam-trials`.
+`pupilad extract-webcam`, `pupilad webcam-trials` and `pupilad battery-score`.
+
+The LC Effort Index is a screening signal, not a diagnosis. One session isn't steady enough to judge a
+person, and the webcam pupil size hasn't been checked against an eye tracker
+([results](../results/battery_check/)). There is no index if the scale is missing or gives an
+impossible pupil size (median outside 1.5-9 mm), or if any kind of list has fewer than 2 usable lists.
 
 ## Timing
 

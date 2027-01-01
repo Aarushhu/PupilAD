@@ -82,7 +82,9 @@ hasn't been run.** Results: [`results/superdataset/`](../results/superdataset/).
    - Which number decides row 3: odd/even or the median of random splits?
    - What result would count as success, written down before scoring?
 2. **Run the whole battery once on Aarush**, from recording to index. The code is ready and checked
-   ([results](../results/battery_check/)); the session itself is not done. About 20 minutes:
+   ([results](../results/battery_check/)); the session itself is not done. The easiest way is the
+   [browser app](app.md): enter the age, take the ruler picture, and the index appears on the Results
+   page. Or use the PsychoPy script, about 20 minutes:
 
    ```
    python -m venv .venv-psychopy          # Python 3.12, once

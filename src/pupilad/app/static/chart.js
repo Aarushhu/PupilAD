@@ -3,6 +3,7 @@ const WIDTH = 900;
 const HEIGHT = 300;
 const MARGIN = { top: 28, right: 12, bottom: 28, left: 44 };
 const TASK_NAMES = {
+  LOADSPAN: "Number Memory",
   NBACK: "Letter Match",
   DIGITSPAN: "Number Recall",
   STROOP: "Color Clash",

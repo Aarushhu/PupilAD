@@ -1,6 +1,7 @@
 import { Recorder, levelMeter } from "./media.js";
 
 export const DEFAULT_SETTINGS = {
+  loadSpanRepeats: 4,
   nbackN: 2,
   nbackTrials: 20,
   nbackLetterDurationS: 0.5,
@@ -21,6 +22,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const SETTING_LABELS = {
+  loadSpanRepeats: "Number Memory: lists per type (2 to 9)",
   nbackN: "Letter Match: N (how many back)",
   nbackTrials: "Letter Match: letters",
   nbackLetterDurationS: "Letter Match: letter on screen (s)",
@@ -41,6 +43,7 @@ export const SETTING_LABELS = {
 };
 
 const ICONS = {
+  loadspan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20v-5M12 20v-9M19 20V5"/></svg>',
   nback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg>',
   digitspan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h4M6 5v12M11 9a2 2 0 1 1 4 0c0 2-4 3-4 6h4M18 7h3l-2 4a2 2 0 1 1-1 4"/></svg>',
   stroop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="14" r="5"/></svg>',
@@ -51,7 +54,35 @@ const ARROW_RIGHT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ARROW_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const DELETE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4"/></svg>';
 
+// Fixed, because the LC Effort Index compares each list with the healthy group's lists of the same
+// kind (ds003838: 5, 9 and 13 digits, one digit every 2 s). Same values as run_task_battery.py.
+const LOAD_SPAN = {
+  loads: [5, 9, 13],
+  conditions: ["memorize", "listen"],
+  cueMs: 2000,
+  baselineMs: 3000,
+  digitMs: 2000,
+  digitOnMs: 1000,
+  afterMs: 2000,
+};
+const LOAD_SPAN_MINUTES_PER_PART = 3;
+const PRACTICE_LOAD_SPAN_DIGITS = 3;
+
+// The index needs at least 2 usable lists of every kind.
+function loadSpanRepeats(s) {
+  const repeats = Math.round(Number(s.loadSpanRepeats));
+  return Number.isFinite(repeats) ? Math.min(9, Math.max(2, repeats)) : DEFAULT_SETTINGS.loadSpanRepeats;
+}
+
 export const TASKS = [
+  {
+    id: "loadspan",
+    name: "Number Memory",
+    science: "Load span",
+    blurb: "Memorize some number lists, just watch others",
+    tone: "t2",
+    minutes: (s) => loadSpanRepeats(s) * LOAD_SPAN_MINUTES_PER_PART,
+  },
   {
     id: "nback",
     name: "Letter Match",
@@ -475,6 +506,110 @@ async function digitMeasured(ctx, task) {
   return results;
 }
 
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function loadSpanBlocks(repeats) {
+  const kinds = LOAD_SPAN.conditions.flatMap((condition) => LOAD_SPAN.loads.map((load) => ({ condition, load })));
+  return Array.from({ length: repeats }, () => shuffled(kinds));
+}
+
+// No digit twice in a row, so each new digit is visible as a change.
+function loadSpanDigits(length) {
+  const digits = [];
+  while (digits.length < length) {
+    const [digit] = randomDigits(1);
+    if (digit !== digits[digits.length - 1]) digits.push(digit);
+  }
+  return digits;
+}
+
+// Nothing else on the screen changes while a list runs, because light changes pupil size.
+async function loadSpanList(condition, digits) {
+  const center = byId("st-center");
+  await paint(() => {
+    center.innerHTML = `<div class="stage-card"><h2>${condition === "memorize" ? "MEMORIZE" : "JUST WATCH"}</h2></div>`;
+  });
+  await sleep(LOAD_SPAN.cueMs);
+  const slot = document.createElement("div");
+  slot.className = "digitbig";
+  slot.append(fixation());
+  const start = (await paint(() => center.replaceChildren(slot))) + LOAD_SPAN.baselineMs;
+  const onsets = [];
+  for (const [index, digit] of digits.entries()) {
+    const planned = start + index * LOAD_SPAN.digitMs;
+    await sleepUntil(planned - FRAME_LEAD_MS);
+    onsets.push(await paint(() => (slot.textContent = digit)));
+    await sleepUntil(planned + LOAD_SPAN.digitOnMs - FRAME_LEAD_MS);
+    await paint(() => slot.replaceChildren(fixation()));
+  }
+  await sleepUntil(start + digits.length * LOAD_SPAN.digitMs + LOAD_SPAN.afterMs);
+  let response = "";
+  let recalled = null;
+  if (condition === "memorize") {
+    ({ response } = await collectDigits(digits.length, "forward"));
+    recalled = digits.filter((digit, i) => digit === response[i]).length;
+    await paint(() => center.replaceChildren());
+  }
+  return {
+    condition,
+    load: digits.length,
+    digits: digits.join(""),
+    response,
+    n_recalled: recalled,
+    digit_onsets: onsets.map((onset) => (onset / 1000).toFixed(4)).join(" "),
+  };
+}
+
+async function loadSpanPractice(ctx, task) {
+  stageScreen(task, { practice: true });
+  await countdown(task, 3);
+  const row = await loadSpanList("memorize", loadSpanDigits(PRACTICE_LOAD_SPAN_DIGITS));
+  const correct = row.n_recalled === row.load;
+  byId("st-center").innerHTML = correct
+    ? `<div class="stage-card"><div class="big-check good">${CHECK}</div><h2>Correct</h2><p>Next, a list to just watch.</p></div>`
+    : `<div class="stage-card"><h2>Not quite</h2><p>The answer was <b>${row.digits.split("").join(" ")}</b></p><p>Next, a list to just watch.</p></div>`;
+  await sleep(PRACTICE_FEEDBACK_MS + 1200);
+  await loadSpanList("listen", loadSpanDigits(PRACTICE_LOAD_SPAN_DIGITS));
+  return { correct: correct ? 1 : 0, total: 1 };
+}
+
+async function loadSpanMeasured(ctx, task) {
+  const blocks = loadSpanBlocks(loadSpanRepeats(ctx.settings));
+  const total = blocks.length * blocks[0].length;
+  const results = [];
+  stageScreen(task);
+  setProgress(0, `0 / ${total}`);
+  await countdown(task, ctx.settings.countdownS);
+  ctx.marker("LOADSPAN_START");
+  for (const [index, block] of blocks.entries()) {
+    for (const { condition, load } of block) {
+      const row = await loadSpanList(condition, loadSpanDigits(load));
+      results.push({ trial: results.length + 1, ...row });
+      setProgress(results.length / total, `${results.length} / ${total}`);
+      // Saved after every list, so a stopped session keeps them. The last save reports errors.
+      if (results.length < total) await ctx.saveResults(task.id, results).catch(() => {});
+    }
+    if (index + 1 < blocks.length) {
+      byId("st-center").innerHTML = `
+        <div class="stage-card">
+          <h2>Part ${index + 1} of ${blocks.length} done</h2>
+          <p>Rest your eyes for a moment. Keep your head where it is.</p>
+          <button class="btn btn-stage" type="button" data-action="go">Continue</button>
+        </div>`;
+      await waitAction({ Enter: "go", " ": "go" });
+    }
+  }
+  ctx.marker("LOADSPAN_END");
+  return results;
+}
+
 function stroopTrials(count, practice) {
   return Array.from({ length: count }, (_, index) => {
     const word = randomItem(STROOP_COLORS);
@@ -603,6 +738,14 @@ async function fluencyMeasured(ctx, task) {
 }
 
 function exampleFor(task, s) {
+  if (task.id === "loadspan") {
+    return `
+      <div class="example-rows">
+        <div class="example-row"><span class="example-label">MEMORIZE</span><div class="mini-tiles good"><span>4</span><span>7</span><span>2</span></div></div>
+        <div class="example-row"><span class="example-label">JUST WATCH</span><div class="mini-tiles"><span>8</span><span>1</span><span>5</span></div></div>
+      </div>
+      <p class="lede center">Tap back <b>4 7 2</b>. After a list you just watch, there's nothing to do.</p>`;
+  }
   if (task.id === "nback") {
     return `
       <div class="howto" aria-label="Example: K, M, K. The second K matches the K two steps back.">
@@ -631,6 +774,14 @@ function exampleFor(task, s) {
 }
 
 function stepsFor(task, s, ctx) {
+  if (task.id === "loadspan") {
+    return [
+      "Before each list you see <b>MEMORIZE</b> or <b>JUST WATCH</b>.",
+      "Digits then appear slowly, one at a time. Keep looking at the middle of the screen.",
+      "After a <b>MEMORIZE</b> list, tap the digits in the same order and press <b>Done</b>. After <b>JUST WATCH</b>, don't try to remember them.",
+      `Lists have 5, 9 or 13 digits. 13 is meant to be too many, so get as many as you can. There are ${loadSpanRepeats(s)} parts with a rest in between.`,
+    ];
+  }
   if (task.id === "nback") {
     return [
       `Letters appear one at a time, every ${s.nbackSoaS} seconds.`,
@@ -660,6 +811,10 @@ function stepsFor(task, s, ctx) {
 }
 
 const PRACTICE = {
+  loadspan: {
+    label: () => "Practice (2 short lists)",
+    run: loadSpanPractice,
+  },
   nback: {
     label: (s) => `Practice (${PRACTICE_NBACK_TRIALS} letters)`,
     run: async (ctx, task) => {
@@ -729,6 +884,15 @@ function meanRt(rows) {
 }
 
 function taskStats(task, rows, ctx) {
+  if (task.id === "loadspan") {
+    const lists = rows.filter((r) => r.condition === "memorize");
+    const shown = lists.reduce((sum, r) => sum + r.load, 0);
+    const recalled = lists.reduce((sum, r) => sum + r.n_recalled, 0);
+    return {
+      stats: [[`${recalled}/${shown}`, "digits recalled"], [lists.length, "lists memorized"], [rows.length - lists.length, "lists watched"]],
+      good: recalled / Math.max(1, shown) >= 0.5,
+    };
+  }
   if (task.id === "digitspan") {
     const span = (direction) => Math.max(0, ...rows.filter((r) => r.direction === direction && r.correct).map((r) => r.length));
     return {
@@ -804,6 +968,7 @@ export function journeyMarkup(tasks, settings, nextId = null) {
 }
 
 const MEASURED = {
+  loadspan: loadSpanMeasured,
   nback: (ctx, task) => nbackBlock(ctx, task, nbackLetters(ctx.settings, ctx.settings.nbackTrials), false),
   digitspan: digitMeasured,
   stroop: (ctx, task) => stroopBlock(ctx, task, stroopTrials(ctx.settings.stroopTrials, false), false),
@@ -822,7 +987,7 @@ export async function runBattery(ctx) {
       `About ${Math.max(1, Math.round(totalMinutes + total))} minutes`,
       `
       <div>
-        <h1 class="h1">${total === 1 ? "One short challenge" : `${["", "", "Two", "Three", "Four"][total]} short challenges`}</h1>
+        <h1 class="h1">${total === 1 ? "One challenge" : `${["", "", "Two", "Three", "Four", "Five"][total]} challenges`}</h1>
         <p class="lede">Each one starts with a quick explanation and an optional practice round. You get a short break after every challenge.</p>
       </div>
       <div class="journey">${journeyMarkup(tasks, ctx.settings, tasks[0].id)}</div>
